@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript. No build step.
 | `hub/custom_components/shc/` | Home Assistant integration: checks door codes, keeps bookings, limits guests to guest devices. |
 | `hub/dev_server.py` | Pretend hub for testing on a laptop, using the same rules as the real integration. |
 | `hub/tests/` | Tests for the guest rules: `python3 -m pytest hub/tests` |
+| `tv/` | Android TV / Google TV home screen: chosen apps plus home control with the remote. See `tv/README.md`. |
 | `manifest.webmanifest`, `sw.js`, icons, `qrcode.js` | Install support, offline shell, QR drawing (qrcode-generator, MIT). |
 
 ## Try it on a laptop (no hub needed)
