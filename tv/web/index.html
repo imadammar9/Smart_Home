@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Smart Home Co. TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* TV launcher. Same direction as the phone app: deep graphite, warm bronze glow, champagne gold accent,
+   large tight type. Sized in rem where 1rem = 1/96 of the screen width (20px on a 1080p TV).
+   No backdrop blur: TV boxes are slow at it. Focus is drawn by the .foc class, moved by the remote. */
+:root{
+  --bg:#0A0A0C; --glow1:#3B2D1E; --glow2:#15171C;
+  --surface:rgba(255,255,255,.07); --surface-2:#1B1A1D; --field:rgba(255,255,255,.08);
+  --ink:#F6F3EE; --muted:rgba(246,243,238,.6); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+  --accent:#DDBB82; --accent-2:#B8935A; --accent-ink:#1A1306; --accent-soft:rgba(221,187,130,.14);
+  --on-bg:#F7F4EE; --on-ink:#161517; --on-muted:rgba(22,21,23,.6);
+  --crit:#FF7468; --crit-bg:rgba(255,116,104,.14); --ok:#7FD8A8;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --pad:4.8rem;
+}
+*{box-sizing:border-box}
+html{font-size:calc(100vw / 96);color-scheme:dark}
+body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.2rem;line-height:1.35;-webkit-font-smoothing:antialiased;cursor:default;user-select:none;-webkit-user-select:none}
+.bg{position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(70% 55% at 30% 0%,var(--glow1) 0%,transparent 62%),radial-gradient(60% 50% at 100% 100%,var(--glow2) 0%,transparent 60%);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(6%,3%,0) scale(1.08)}}
+svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,p{margin:0}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* ----- focus ----- */
+.f{position:relative;transition:transform .28s var(--ease),box-shadow .28s var(--ease),background .3s var(--ease),color .3s var(--ease);scroll-margin:8rem 6rem;outline:0}
+.f.foc{transform:scale(1.07);z-index:2;box-shadow:0 0 0 .14rem var(--accent),0 1.4rem 3.2rem rgba(0,0,0,.6),0 0 3.4rem rgba(221,187,130,.22)}
+
+/* ----- top bar ----- */
+#top{position:relative;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2.4rem var(--pad) 1rem}
+.brand{font-size:.95rem;font-weight:600;color:var(--accent);text-transform:uppercase}
+:root:not([lang="ar"]) .brand{letter-spacing:.16em}
+.tabs{display:flex;gap:.3rem;padding:.35rem;border-radius:99rem;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge)}
+.tab{display:flex;align-items:center;gap:.55rem;padding:.6rem 1.4rem;border-radius:99rem;font-size:1.1rem;font-weight:600;color:var(--muted)}
+.tab.sel{color:var(--accent)}
+.tab.foc{background:var(--on-bg);color:var(--on-ink);transform:scale(1.05);box-shadow:0 .8rem 2rem rgba(0,0,0,.5)}
+.meta{display:flex;justify-content:flex-end;align-items:center;gap:1.2rem;font-size:1.15rem;color:var(--muted);white-space:nowrap}
+.meta b{font-size:1.6rem;font-weight:600;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:.45rem;font-size:.9rem;font-weight:600;padding:.35rem .8rem;border-radius:99rem;background:var(--surface);border:1px solid var(--line)}
+.pill i{width:.45rem;height:.45rem;border-radius:50%;background:var(--muted)}
+.pill.ok i{background:var(--ok);box-shadow:0 0 .5rem var(--ok)} .pill.bad i{background:var(--crit)} .pill.demo i{background:var(--accent);box-shadow:0 0 .5rem var(--accent)}
+
+/* ----- main ----- */
+#main{position:absolute;inset:6.6rem 0 0 0;overflow:hidden;padding:0 var(--pad) 6rem;scroll-behavior:smooth}
+.view{display:flex;flex-direction:column;gap:.6rem;animation:in .45s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(1.2rem)}}
+.hero{padding:.9rem 0 .2rem}
+.hero h1{font-size:3.5rem;line-height:1.08;font-weight:700}
+:root:not([lang="ar"]) .hero h1{letter-spacing:-.025em}
+.hero p{font-size:1.35rem;color:var(--muted);margin-top:.6rem;display:flex;gap:1.6rem;flex-wrap:wrap;align-items:center}
+.hero p span{display:inline-flex;align-items:center;gap:.5rem}
+.hero p svg{color:var(--accent)}
+h2{font-size:1.25rem;font-weight:600;color:var(--muted);margin-top:.6rem}
+.row{display:flex;gap:1.4rem;overflow:hidden;padding:1.1rem var(--pad) 1.4rem;margin:0 calc(-1 * var(--pad));scroll-behavior:smooth}
+.alert{background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit);border-radius:1.2rem;padding:.9rem 1.3rem;display:flex;gap:.8rem;align-items:center;font-weight:600;margin-top:.8rem}
+
+.scene{flex:none;width:13.4rem;height:6.6rem;border-radius:1.5rem;padding:1.1rem 1.2rem;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge);font-size:1.3rem;font-weight:600}
+.scene svg{width:2rem;height:2rem;color:var(--accent)}
+.scene.foc{background:linear-gradient(145deg,#2a231a,#1b1a1d)}
+.scene.done{animation:pulse .6s var(--ease)}
+@keyframes pulse{40%{background:var(--accent);color:var(--accent-ink)}}
+
+.app{flex:none;width:17rem;display:flex;flex-direction:column;gap:.7rem;transition:transform .28s var(--ease)}
+.app .art{position:relative;height:9.56rem;border-radius:1.3rem;overflow:hidden;background:linear-gradient(150deg,#2b2a2f,#141416) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;transition:box-shadow .28s var(--ease)}
+.app .art.ico{background-size:4.4rem;background-color:#1d1c20}
+.app .mono{font-size:3.2rem;font-weight:700;color:var(--accent);opacity:.9}
+.app .lbl{font-size:1.05rem;font-weight:600;text-align:center;color:var(--muted);opacity:0;transform:translateY(-.3rem);transition:opacity .25s,transform .25s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.foc{transform:scale(1.1);box-shadow:none}
+.app.foc .art{box-shadow:0 0 0 .14rem var(--accent),0 1.4rem 3.2rem rgba(0,0,0,.6),0 0 3.4rem rgba(221,187,130,.22)}
+.app.foc .lbl{opacity:1;transform:none;color:var(--ink)}
+.app .tick{position:absolute;top:.6rem;inset-inline-end:.6rem;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem}
+.app.off .art{opacity:.4}
+.app .art.h1{background-image:linear-gradient(150deg,#3a2c1c,#151416)} .app .art.h2{background-image:linear-gradient(150deg,#1f2a33,#131416)}
+.app .art.h3{background-image:linear-gradient(150deg,#2d2233,#141316)} .app .art.h4{background-image:linear-gradient(150deg,#1f2e27,#131514)}
+
+.tile{flex:none;width:14.2rem;height:9.2rem;border-radius:1.5rem;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.15rem;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge);min-width:0}
+.tile .ic{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--muted);margin-bottom:auto}
+.tile .nm{font-weight:600;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .st{font-size:1rem;color:var(--muted)}
+.tile.on{background:var(--on-bg);color:var(--on-ink);border-color:transparent}
+.tile.on .ic{background:linear-gradient(145deg,var(--accent-2),var(--accent));color:var(--accent-ink)}
+.tile.on .st{color:var(--on-muted)}
+.tile.na{opacity:.45}
+.tile.wide{width:auto;flex:1;height:auto;min-height:7rem;flex-direction:row;align-items:center;gap:1.2rem}
+.tile.wide .ic{margin:0}
+
+/* ----- rooms ----- */
+.rooms{display:grid;grid-template-columns:17rem 1fr;gap:2.6rem;padding-top:1.4rem}
+.rail{display:flex;flex-direction:column;gap:.6rem}
+.rail .rm{padding:.85rem 1.3rem;border-radius:1.1rem;font-size:1.3rem;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.rail .rm small{font-size:.95rem;font-weight:500;opacity:.8}
+.rail .rm.sel{color:var(--ink);background:var(--surface)}
+.rail .rm.foc{background:var(--on-bg);color:var(--on-ink);transform:scale(1.04)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;align-content:start}
+.grid .tile{width:auto}
+.sens{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem;grid-column:1/-1}
+.sens .pill{font-size:1rem;padding:.5rem 1rem}
+
+/* ----- settings ----- */
+.set{max-width:54rem;margin:0 auto;width:100%;padding-top:1.4rem;display:flex;flex-direction:column;gap:.8rem}
+.opt{display:flex;align-items:center;gap:1.2rem;padding:1.05rem 1.5rem;border-radius:1.2rem;background:var(--surface);border:1px solid var(--line);min-height:4.4rem}
+.opt>svg{color:var(--accent)}
+.opt .g{flex:1;min-width:0}
+.opt .g b{display:block;font-weight:600;font-size:1.2rem}
+.opt .g small{display:block;color:var(--muted);font-size:1rem}
+.opt .v{color:var(--accent);font-weight:600;font-size:1.15rem;max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt input{background:var(--field);border:1px solid transparent;border-radius:.8rem;padding:.6rem .9rem;font:inherit;font-size:1.1rem;color:var(--ink);width:24rem;direction:ltr}
+.opt input:focus{outline:none;border-color:var(--accent)}
+.opt.foc{transform:scale(1.025);background:#242226}
+.note{font-size:1rem;color:var(--muted);padding:0 1.5rem}
+.gate{margin:6rem auto 0;display:flex;flex-direction:column;align-items:center;gap:1.4rem;text-align:center;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem 1.8rem;border-radius:99rem;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:1.2rem;color:var(--ink);min-height:3.6rem}
+.btn.foc{background:var(--on-bg);color:var(--on-ink)}
+.btn.sel{color:var(--accent);border-color:var(--accent)}
+.btn.sel.foc{color:var(--on-ink)}
+.btn.danger.foc{background:var(--crit);color:#fff;box-shadow:0 0 0 .14rem var(--crit),0 1.4rem 3.2rem rgba(0,0,0,.6)}
+
+/* ----- side panel ----- */
+.scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.panel{position:absolute;top:0;bottom:0;inset-inline-end:0;width:36rem;background:var(--surface-2);border-inline-start:1px solid var(--line);box-shadow:-2rem 0 5rem rgba(0,0,0,.5);padding:4.2rem 3rem 3rem;display:flex;flex-direction:column;gap:1.6rem;animation:slide .4s var(--ease) both}
+@keyframes slide{from{transform:translateX(30%);opacity:0}}
+[dir="rtl"] .panel{animation-name:slideR}
+@keyframes slideR{from{transform:translateX(-30%);opacity:0}}
+.panel h1{font-size:2.2rem;font-weight:700;line-height:1.15}
+.panel .sub{color:var(--muted);font-size:1.2rem;margin-top:-.9rem}
+.panel .btns{display:flex;gap:.9rem;flex-wrap:wrap}
+.panel .btns .btn{flex:1}
+.big{font-size:6.4rem;font-weight:700;line-height:1;text-align:center;padding:.6rem 0}
+.big small{font-size:1.2rem;font-weight:500;color:var(--muted);display:block;margin-top:.7rem}
+.slider{padding:1.2rem 1.4rem;border-radius:1.2rem;background:var(--surface);border:1px solid var(--line)}
+.slider .hd{display:flex;justify-content:space-between;font-weight:600;margin-bottom:.9rem}
+.slider .tr{height:.7rem;border-radius:99rem;background:var(--field);overflow:hidden}
+.slider .tr i{display:block;height:100%;border-radius:99rem;background:var(--muted);transition:width .25s var(--ease)}
+.slider.foc{transform:scale(1.03);background:#242226}
+.slider.foc .tr i{background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.hint{margin-top:auto;color:var(--muted);font-size:1rem}
+
+/* ----- modal (keypad, app picker) ----- */
+.modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface-2);border:1px solid var(--line);border-radius:2rem;box-shadow:0 3rem 8rem rgba(0,0,0,.7);padding:2.6rem 3rem;display:flex;flex-direction:column;gap:1.4rem;animation:pop .35s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+.modal h1{font-size:1.9rem;font-weight:700;text-align:center}
+.modal .sub{color:var(--muted);text-align:center;font-size:1.1rem;max-width:26rem;margin:-.6rem auto 0}
+.modal .err{color:var(--crit);text-align:center;font-weight:600;font-size:1.1rem;min-height:1.5rem}
+.dots{display:flex;gap:.9rem;justify-content:center;direction:ltr}
+.dots i{width:1.1rem;height:1.1rem;border-radius:50%;border:.12rem solid var(--muted)}
+.dots i.fill{background:var(--accent);border-color:var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(3,5.6rem);gap:.8rem;justify-content:center;direction:ltr}
+.key{height:4.2rem;border-radius:1.1rem;display:grid;place-items:center;font-size:1.8rem;font-weight:600;background:var(--surface);border:1px solid var(--line)}
+.key.foc{background:var(--on-bg);color:var(--on-ink)}
+.picker{width:82rem;max-height:86vh}
+.picker .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem 1.4rem;overflow:hidden;padding:1.4rem 1.6rem;margin:0 -1.6rem;scroll-behavior:smooth}
+.picker .pg{flex:1;min-height:0}
+.picker .app{width:auto}
+.picker .app .lbl{opacity:1;transform:none}
+#toast{position:fixed;bottom:3rem;left:50%;transform:translate(-50%,2rem);z-index:20;background:var(--on-bg);color:var(--on-ink);padding:.8rem 1.6rem;border-radius:99rem;font-weight:600;opacity:0;transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="icons"></style>
+</head>
+<body>
+<div class="bg"></div>
+<header id="top"></header>
+<main id="main" data-row="main"></main>
+<div id="layer"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+/* ---------- text ---------- */
+const T={
+en:{
+ home:'Home',rooms:'Rooms',settings:'Settings',morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
+ welcome:'Welcome',welcomeTo:n=>`Welcome to ${n}`,stayUntil:d=>`Your stay runs until ${d}`,
+ scenes:'Scenes',apps:'Apps',controls:'Controls',noApps:'No apps chosen yet. Pick them in Settings.',
+ lightsOn:n=>n===0?'All lights off':n===1?'1 light on':`${n} lights on`,doorLocked:'Door locked',doorOpen:'Door unlocked',
+ on:'On',off:'Off',open:'Open',closed:'Closed',stop:'Stop',close:'Close',unavailable:'Not available',locked:'Locked',unlocked:'Unlocked',
+ cool:'Cooling',heat:'Heating',auto:'Auto',dry:'Dry',fan_only:'Fan',heat_cool:'Auto',
+ mCool:'Cool',mHeat:'Heat',mOff:'Off',mAuto:'Auto',
+ brightness:'Brightness',position:'Position',target:'Target',now:t=>`Now ${t}°`,power:'Power',turnOn:'Turn on',turnOff:'Turn off',
+ openIt:'Open',lock:'Lock',unlock:'Unlock',unlockAgain:'Press OK again to unlock',
+ hintSlide:'Left and right to adjust. Back to close.',hintBack:'Back to close.',
+ leak:'Water leak',smoke:'Smoke',gas:'Gas',other:'Other',
+ demo:'Demo home',online:'Connected',offline:'Offline',connecting:'Connecting',
+ guestGate:'Enter your door code',guestGateSub:'Lights, curtains and air conditioning unlock with the code for your stay.',
+ codeTitle:'Door code',codeSub:'The 6 digits you use on the front door.',badCode:'That code is not active.',tooMany:'Too many tries. Wait a minute.',cantReach:'Cannot reach the home hub.',authBad:'The hub refused the access token.',
+ pinTitle:'Settings PIN',pinSub:'Settings are locked on this TV.',pinNew:'Choose a 4-digit PIN',pinBad:'Wrong PIN.',pinLocked:'Settings are locked.',enterPin:'Enter PIN',
+ language:'Language',langName:'English',mode:'Home connection',modeDemo:'Demo home',modeOwner:'Owner (full control)',modeGuest:'Guest (door code)',
+ modeHelp:'Owner shows everything. Guest asks for the door code and shows only guest devices.',
+ hub:'Hub address',token:'Access token',tokenSet:'Saved',tokenNone:'Not set',connect:'Connect',
+ chooseApps:'Choose apps',chooseAppsSub:n=>n?`${n} on the home screen`:'Showing all TV apps',pickerSub:'Apps appear in the order you tick them. Back when done.',
+ pin:'Settings PIN',pinOn:'On',pinOff:'Off',pinHelp:'Keeps guests out of Settings.',
+ device:'TV settings',deviceSub:'Wi-Fi, display, sound, accounts',signOut:'Sign out guest',about:'About',press:'Press OK to change',pressEdit:'Press OK to type',
+ pvOnly:'Available on the TV itself'
+},
+ar:{
+ home:'الرئيسية',rooms:'الغرف',settings:'الإعدادات',morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',
+ welcome:'أهلاً وسهلاً',welcomeTo:n=>`أهلاً بك في ${n}`,stayUntil:d=>`إقامتك حتى ${d}`,
+ scenes:'المشاهد',apps:'التطبيقات',controls:'التحكم',noApps:'لم يتم اختيار تطبيقات بعد. اخترها من الإعدادات.',
+ lightsOn:n=>n===0?'كل الأضواء مطفأة':n===1?'ضوء واحد مضاء':`${n} أضواء مضاءة`,doorLocked:'الباب مقفل',doorOpen:'الباب غير مقفل',
+ on:'يعمل',off:'مطفأ',open:'مفتوح',closed:'مغلق',stop:'إيقاف',close:'إغلاق',unavailable:'غير متاح',locked:'مقفل',unlocked:'غير مقفل',
+ cool:'تبريد',heat:'تدفئة',auto:'تلقائي',dry:'تجفيف',fan_only:'مروحة',heat_cool:'تلقائي',
+ mCool:'تبريد',mHeat:'تدفئة',mOff:'إطفاء',mAuto:'تلقائي',
+ brightness:'السطوع',position:'الموضع',target:'المطلوب',now:t=>`الآن ${t}°`,power:'التشغيل',turnOn:'تشغيل',turnOff:'إطفاء',
+ openIt:'فتح',lock:'قفل',unlock:'فتح القفل',unlockAgain:'اضغط موافق مرة أخرى لفتح القفل',
+ hintSlide:'يمين ويسار للتعديل. رجوع للإغلاق.',hintBack:'رجوع للإغلاق.',
+ leak:'تسرب ماء',smoke:'دخان',gas:'غاز',other:'أخرى',
+ demo:'منزل تجريبي',online:'متصل',offline:'غير متصل',connecting:'جارٍ الاتصال',
+ guestGate:'أدخل رمز الباب',guestGateSub:'الإضاءة والستائر والتكييف تعمل برمز إقامتك.',
+ codeTitle:'رمز الباب',codeSub:'الأرقام الستة التي تستخدمها على الباب الرئيسي.',badCode:'هذا الرمز غير فعّال.',tooMany:'محاولات كثيرة. انتظر دقيقة.',cantReach:'تعذر الوصول إلى مركز المنزل.',authBad:'رفض المركز رمز الوصول.',
+ pinTitle:'رمز الإعدادات',pinSub:'الإعدادات مقفلة على هذا التلفاز.',pinNew:'اختر رمزاً من 4 أرقام',pinBad:'رمز خاطئ.',pinLocked:'الإعدادات مقفلة.',enterPin:'أدخل الرمز',
+ language:'اللغة',langName:'العربية',mode:'الاتصال بالمنزل',modeDemo:'منزل تجريبي',modeOwner:'المالك (تحكم كامل)',modeGuest:'ضيف (رمز الباب)',
+ modeHelp:'وضع المالك يعرض كل شيء. وضع الضيف يطلب رمز الباب ويعرض أجهزة الضيوف فقط.',
+ hub:'عنوان المركز',token:'رمز الوصول',tokenSet:'محفوظ',tokenNone:'غير محدد',connect:'اتصال',
+ chooseApps:'اختيار التطبيقات',chooseAppsSub:n=>n?`${n} على الشاشة الرئيسية`:'عرض كل تطبيقات التلفاز',pickerSub:'تظهر التطبيقات بترتيب اختيارها. اضغط رجوع عند الانتهاء.',
+ pin:'رمز الإعدادات',pinOn:'مفعّل',pinOff:'غير مفعّل',pinHelp:'يمنع الضيوف من دخول الإعدادات.',
+ device:'إعدادات التلفاز',deviceSub:'الشبكة والعرض والصوت والحسابات',signOut:'تسجيل خروج الضيف',about:'حول',press:'اضغط موافق للتغيير',pressEdit:'اضغط موافق للكتابة',
+ pvOnly:'متاح على التلفاز نفسه'
+}
+};
+const IC={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+rooms:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+light:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+switch:'<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+cover:'<path d="M3 4h18M5 4v16M19 4v16M5 4c0 6 3 9 7 9M19 4c0 6-3 9-7 9"/>',
+climate:'<path d="M12 4a2 2 0 0 0-2 2v8.5a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2z"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+leave:'<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M14 8l4 4-4 4M18 12H9"/>',
+spark:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5h.01"/>',
+warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+grid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+back:'<path d="M9 6l-6 6 6 6M3 12h18"/>'
+};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.spark}</svg>`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- state ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('shctv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('shctv.'+k):localStorage.setItem('shctv.'+k,JSON.stringify(v))}catch(e){}}};
+const NATIVE=window.SHCNative||null;
+const S={lang:LS.get('lang',(navigator.language||'').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),url:LS.get('url',''),token:LS.get('token',''),
+  gtok:LS.get('gtok',null),pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
+  ents:{},areas:[],entArea:{},hidden:{},homeName:'',guest:null,until:null,info:{},conn:'demo',err:'',
+  mem:{},panel:null,pad:null,picker:false,unlocked:false,confirm:false,apps:[],flash:null};
+const t=(k,...a)=>{const v=(T[S.lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
+const dom=id=>id.split('.')[0];
+const nm=e=>(S.lang==='ar'&&e.attributes.name_ar)||e.attributes.friendly_name||e.entity_id;
+const list=d=>Object.values(S.ents).filter(e=>dom(e.entity_id)===d&&!S.hidden[e.entity_id]).sort((a,b)=>a.entity_id.localeCompare(b.entity_id));
+const dimmable=e=>(e.attributes.supported_color_modes||[]).some(m=>m!=='onoff');
+const pct=e=>Math.round((e.attributes.brightness||0)/255*100);
+const isOn=e=>{const d=dom(e.entity_id),s=e.state;if(s==='unavailable')return false;if(d==='cover')return s!=='closed';if(d==='climate')return s!=='off';if(d==='lock')return s==='unlocked';return s==='on'};
+const CTRL=['climate','cover','light','switch','lock'];
+const ALERT=['moisture','smoke','gas'];
+const loc=()=>S.lang==='ar'?'ar-JO-u-nu-latn':'en-GB';
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
+
+/* ---------- demo home (Studio 36) ---------- */
+function demoInit(){
+  S.homeName='Studio 36';S.conn='demo';S.ents={};S.entArea={};S.hidden={};
+  S.areas=[{id:'living',name:'Living',name_ar:'المعيشة'},{id:'bedroom',name:'Bedroom',name_ar:'غرفة النوم'},{id:'kitchen',name:'Kitchen',name_ar:'المطبخ'},{id:'bath',name:'Bathroom',name_ar:'الحمام'},{id:'entry',name:'Entrance',name_ar:'المدخل'}];
+  const E=(id,area,state,en,ar,attrs)=>{S.ents[id]={entity_id:id,state,attributes:Object.assign({friendly_name:en,name_ar:ar},attrs||{})};if(area)S.entArea[id]=area};
+  const dim={supported_color_modes:['brightness'],brightness:153},oo={supported_color_modes:['onoff']};
+  E('light.living_ceiling','living','on','Living room ceiling','سقف المعيشة',oo);
+  E('light.living_led','living','on','TV wall LED','إضاءة جدار التلفاز',dim);
+  E('light.bedroom_ceiling','bedroom','off','Bedroom ceiling','سقف غرفة النوم',oo);
+  E('light.bedroom_bedside','bedroom','off','Bedside lamps','إضاءة جانب السرير',Object.assign({},dim,{brightness:90}));
+  E('light.kitchen_counter','kitchen','on','Counter lights','إضاءة سطح المطبخ',oo);
+  E('light.bath_mirror','bath','off','Mirror light','إضاءة المرآة',oo);
+  E('light.entry','entry','off','Entrance light','إضاءة المدخل',oo);
+  E('cover.living_curtain','living','open','Curtain','الستارة',{current_position:100});
+  E('cover.bedroom_blackout','bedroom','closed','Blackout blind','ستارة التعتيم',{current_position:0});
+  E('climate.living_ac','living','heat','Air conditioner','المكيف',{temperature:23,current_temperature:21.5,hvac_modes:['off','cool','heat','auto'],min_temp:16,max_temp:30});
+  E('switch.water_heater','bath','on','Water heater','سخان الماء',{});
+  E('lock.front_door','entry','locked','Front door','الباب الرئيسي',{});
+  E('binary_sensor.kitchen_leak','kitchen','off','Kitchen leak sensor','حساس تسرب المطبخ',{device_class:'moisture'});
+  E('binary_sensor.smoke','kitchen','off','Smoke detector','كاشف الدخان',{device_class:'smoke'});
+  E('sensor.living_temp','living','21.5','Temperature','الحرارة',{device_class:'temperature',unit_of_measurement:'°C'});
+  E('sensor.living_hum','living','44','Humidity','الرطوبة',{device_class:'humidity',unit_of_measurement:'%'});
+  E('scene.welcome','','scening','Welcome','ترحيب',{});
+  E('scene.evening','','scening','Evening','مساء',{});
+  E('scene.movie','','scening','Movie','فيلم',{});
+  E('scene.sleep','','scening','Sleep','نوم',{});
+  E('scene.away','','scening','Leaving','مغادرة',{});
+}
+const seasonMode=()=>{const m=new Date().getMonth();return (m>=10||m<=2)?'heat':'cool'};
+function demoSet(id,state,attrs){const e=S.ents[id];if(!e)return;e.state=state;if(attrs)Object.assign(e.attributes,attrs)}
+const DSC={
+ welcome(){demoSet('light.living_ceiling','on');demoSet('light.living_led','on',{brightness:200});demoSet('light.entry','on');demoSet('cover.living_curtain','open',{current_position:100})},
+ evening(){list('light').forEach(l=>demoSet(l.entity_id,'off'));demoSet('light.living_led','on',{brightness:128});demoSet('light.bedroom_bedside','on',{brightness:102});demoSet('cover.living_curtain','closed',{current_position:0})},
+ movie(){list('light').forEach(l=>demoSet(l.entity_id,'off'));demoSet('light.living_led','on',{brightness:38});demoSet('cover.living_curtain','closed',{current_position:0})},
+ sleep(){list('light').forEach(l=>demoSet(l.entity_id,'off'));list('cover').forEach(c=>demoSet(c.entity_id,'closed',{current_position:0}));demoSet('lock.front_door','locked')},
+ away(){list('light').forEach(l=>demoSet(l.entity_id,'off'));demoSet('climate.living_ac','off');demoSet('lock.front_door','locked')}
+};
+function demoCall(d,svc,data){
+  [].concat(data.entity_id||[]).forEach(id=>{const e=S.ents[id];if(!e)return;
+    if(d==='scene'){(DSC[id.split('.')[1]]||(()=>{}))();return}
+    if(d==='light'||d==='switch'){
+      if(svc==='turn_on')demoSet(id,'on',data.brightness!=null?{brightness:data.brightness}:null);
+      else if(svc==='turn_off')demoSet(id,'off');else demoSet(id,e.state==='on'?'off':'on');
+    }else if(d==='cover'){
+      if(svc==='open_cover')demoSet(id,'open',{current_position:100});
+      else if(svc==='close_cover')demoSet(id,'closed',{current_position:0});
+      else if(svc==='set_cover_position')demoSet(id,data.position>0?'open':'closed',{current_position:data.position});
+    }else if(d==='climate'){
+      if(svc==='set_temperature')demoSet(id,e.state,{temperature:data.temperature});
+      else if(svc==='set_hvac_mode')demoSet(id,data.hvac_mode);
+      else if(svc==='turn_off')demoSet(id,'off');else if(svc==='turn_on')demoSet(id,seasonMode());
+    }else if(d==='lock'){demoSet(id,svc==='lock'?'locked':'unlocked')}
+  });
+}
+
+/* ---------- owner: Home Assistant websocket (same protocol as the phone app) ---------- */
+let ws=null,wsId=0,wsCb={},wsRetry=null,wsTries=0,soonT=null;
+const soon=()=>{clearTimeout(soonT);soonT=setTimeout(render,80)};
+const hubUrl=()=>{let u=(S.url||'').trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//.test(u))u='http://'+u;return u};
+function haConnect(){
+  haClose();S.err='';const u=hubUrl();
+  if(!u||!S.token){S.conn='offline';render();return}
+  S.conn='connecting';render();
+  let sock;try{sock=new WebSocket(u.replace(/^http/,'ws')+'/api/websocket')}catch(e){S.conn='offline';S.err='cantReach';render();return}
+  ws=sock;wsId=0;wsCb={};
+  sock.onmessage=ev=>{if(sock!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.type==='auth_required')sock.send(JSON.stringify({type:'auth',access_token:S.token}));
+    else if(m.type==='auth_invalid'){S.conn='offline';S.err='authBad';ws=null;sock.close();render()}
+    else if(m.type==='auth_ok'){wsTries=0;S.conn='online';haBoot()}
+    else if(m.type==='result'&&wsCb[m.id]){const cb=wsCb[m.id];delete wsCb[m.id];cb(m.success?m.result:null)}
+    else if(m.type==='event'&&m.event&&m.event.event_type==='state_changed'){const d=m.event.data;
+      if(!d.new_state)delete S.ents[d.entity_id];else S.ents[d.entity_id]=d.new_state;soon()}
+  };
+  sock.onclose=()=>{if(sock!==ws)return;ws=null;if(S.mode!=='owner')return;S.conn='offline';if(!S.err)S.err='cantReach';render();
+    wsTries++;wsRetry=setTimeout(haConnect,Math.min(30000,2000*wsTries))};
+  sock.onerror=()=>{};
+}
+function haClose(){clearTimeout(wsRetry);if(ws){const s=ws;ws=null;try{s.close()}catch(e){}}}
+function haSend(msg,cb){if(!ws||ws.readyState!==1)return false;msg.id=++wsId;if(cb)wsCb[msg.id]=cb;ws.send(JSON.stringify(msg));return true}
+function haBoot(){
+  S.ents={};S.areas=[];S.entArea={};S.hidden={};
+  haSend({type:'get_config'},r=>{if(r&&r.location_name){S.homeName=r.location_name;soon()}});
+  haSend({type:'get_states'},r=>{(r||[]).forEach(e=>S.ents[e.entity_id]=e);soon()});
+  haSend({type:'subscribe_events',event_type:'state_changed'});
+  let devArea={},entReg=null,done=0;
+  const join=()=>{if(++done<3||!entReg)return;entReg.forEach(e=>{const a=e.area_id||devArea[e.device_id];if(a)S.entArea[e.entity_id]=a;if(e.hidden_by||e.disabled_by||e.entity_category)S.hidden[e.entity_id]=1});soon()};
+  haSend({type:'config/area_registry/list'},r=>{S.areas=(r||[]).map(a=>({id:a.area_id,name:a.name}));join()});
+  haSend({type:'config/device_registry/list'},r=>{(r||[]).forEach(d=>devArea[d.id]=d.area_id);join()});
+  haSend({type:'config/entity_registry/list'},r=>{entReg=r||[];join()});
+  render();
+}
+
+/* ---------- guest: the hub's guest gateway (door code -> limited session) ---------- */
+let gTimer=null,gLast='';
+async function gApi(path,body){
+  const o={method:body?'POST':'GET',headers:{},cache:'no-store'};
+  if(S.gtok)o.headers['X-SHC-Guest']=S.gtok;
+  if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  try{const r=await fetch(hubUrl()+'/api/shc/guest/'+path,o);let j={};try{j=await r.json()}catch(e){}return [r.status,j]}catch(e){return [0,{}]}
+}
+function gSignedOut(){S.gtok=null;LS.set('gtok',null);S.guest=null;S.until=null;S.info={};S.ents={};S.areas=[];S.entArea={};gLast=''}
+async function gRefresh(){
+  if(S.mode!=='guest')return;
+  if(!S.gtok){const [st,j]=await gApi('hello');S.conn=st===200?'online':'offline';if(j.home)S.homeName=j.home;render();return}
+  const [st,j]=await gApi('state');
+  if(st===200){S.conn='online';const raw=JSON.stringify(j);if(raw===gLast)return;gLast=raw;
+    S.homeName=j.home||S.homeName;S.guest=j.guest;S.until=j.until;S.info=j.info||{};S.ents={};S.entArea={};const seen={};
+    (j.entities||[]).forEach(e=>{S.ents[e.entity_id]=e;if(e.area){S.entArea[e.entity_id]=e.area;seen[e.area]=1}});
+    S.areas=Object.keys(seen).map(a=>({id:a,name:a.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}));
+  }else if(st===401){gSignedOut()}else{S.conn='offline'}
+  render();
+}
+function gStart(){clearInterval(gTimer);gRefresh();gTimer=setInterval(gRefresh,4000)}
+
+function call(d,svc,data){
+  if(S.mode==='demo'){demoCall(d,svc,data);render();return}
+  if(S.mode==='guest'){gApi('call',{domain:d,service:svc,data}).then(([st])=>{if(st===401)gSignedOut();if(st===0)toast(t('cantReach'));if(st===403)toast(t('unavailable'));setTimeout(gRefresh,350)});return}
+  const sd=Object.assign({},data),target={entity_id:sd.entity_id};delete sd.entity_id;
+  if(!haSend({type:'call_service',domain:d,service:svc,service_data:sd,target}))toast(t('offline'));
+}
+function applyMode(){
+  haClose();clearInterval(gTimer);S.ents={};S.areas=[];S.entArea={};S.hidden={};S.guest=null;S.err='';S.area=null;gLast='';
+  if(S.mode==='demo')demoInit();else if(S.mode==='owner'){S.homeName='';haConnect()}else{S.homeName='';S.conn='connecting';gStart()}
+  render();
+}
+
+/* ---------- apps ---------- */
+const DEMO_APPS=['Netflix','YouTube','Shahid','OSN+','Prime Video','Spotify','TOD','Anghami','Live TV'].map((l,i)=>({p:'demo.'+i,l}));
+const ART={};   /* package -> {art, css}; pictures are fetched from the TV once */
+function loadApps(){
+  let apps=DEMO_APPS;
+  if(NATIVE){try{apps=JSON.parse(NATIVE.apps())}catch(e){apps=[]}
+    let css='';apps.forEach(a=>{
+      if(!ART[a.p]){ART[a.p]={art:'',css:''};try{const r=JSON.parse(NATIVE.icon(a.p));if(r.d&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.d))ART[a.p]={art:r.b?'ban':'ico',css:`.art[data-p="${a.p.replace(/[^\w.]/g,'')}"]{background-image:url(${r.d})}`}}catch(e){}}
+      a.art=ART[a.p].art;css+=ART[a.p].css});
+    if($('#icons').textContent!==css)$('#icons').textContent=css}
+  S.apps=apps;
+}
+function shownApps(){
+  const by={};S.apps.forEach(a=>by[a.p]=a);
+  const sel=S.picked.map(p=>by[p]).filter(Boolean);
+  return sel.length?sel:S.apps.filter(a=>a.tv!==false);
+}
+function appCard(a,key,extra){
+  const i=S.apps.indexOf(a),has=!!a.art;
+  return `<div class="f app${S.fk===key?' foc':''}${extra&&extra.off?' off':''}" data-k="${key}" data-act="${extra?'pick':'app'}" data-id="${esc(a.p)}">
+    <div class="art ${has?(a.art==='ico'?'ico':''):'h'+(i%4+1)}" data-p="${esc(a.p)}">${has?'':`<span class="mono">${esc(a.l.slice(0,1))}</span>`}${extra&&extra.n?`<span class="tick num">${extra.n}</span>`:''}</div>
+    <div class="lbl" dir="auto">${esc(a.l)}</div></div>`;
+}
+
+/* ---------- pieces ---------- */
+function statusOf(e){
+  const d=dom(e.entity_id),s=e.state,a=e.attributes;
+  if(s==='unavailable')return t('unavailable');
+  if(d==='light')return s==='on'?(dimmable(e)?`<span class="num">${pct(e)}%</span>`:t('on')):t('off');
+  if(d==='switch')return s==='on'?t('on'):t('off');
+  if(d==='cover')return s==='closed'?t('closed'):(a.current_position!=null&&a.current_position<100?`<span class="num">${a.current_position}%</span>`:t('open'));
+  if(d==='climate')return s==='off'?t('off'):`${esc(t(s))} · <span class="num">${a.temperature!=null?a.temperature+'°':''}</span>`;
+  if(d==='lock')return s==='unlocked'?t('unlocked'):t('locked');
+  return esc(s);
+}
+function tile(e,key){
+  const d=dom(e.entity_id),on=isOn(e),direct=(d==='light'&&!dimmable(e))||d==='switch';
+  const icon=d==='lock'?(on?'unlock':'lock'):d;
+  return `<div class="f tile${on?' on':''}${e.state==='unavailable'?' na':''}${S.fk===key?' foc':''}" data-k="${key}" data-act="${direct?'toggle':'panel'}" data-id="${esc(e.entity_id)}">
+    <span class="ic">${ic(icon)}</span><span class="nm">${esc(nm(e))}</span><span class="st">${statusOf(e)}</span></div>`;
+}
+const SCI={welcome:'spark',evening:'sun',movie:'film',sleep:'moon',away:'leave'};
+function alertsHtml(){
+  return list('binary_sensor').filter(e=>e.state==='on'&&ALERT.includes(e.attributes.device_class))
+    .map(a=>`<div class="alert" role="alert">${ic('warn')}<span>${esc(t(a.attributes.device_class==='moisture'?'leak':a.attributes.device_class))} · ${esc(nm(a))}</span></div>`).join('');
+}
+function greeting(){const h=new Date().getHours();return t(h<12?'morning':h<17?'afternoon':'evening')}
+const areaName=a=>(S.lang==='ar'&&a.name_ar)||a.name;
+const fmtDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}catch(e){return s}};
+
+/* ---------- views ---------- */
+function vTop(){
+  const tab=(k,icn)=>`<div class="f tab${S.view===k?' sel':''}${S.fk==='tab:'+k?' foc':''}" data-k="tab:${k}" data-act="tab" data-id="${k}">${ic(icn)}<span>${esc(t(k))}</span></div>`;
+  const temp=list('sensor').find(e=>e.attributes.device_class==='temperature'&&!isNaN(parseFloat(e.state)));
+  const pill=S.conn==='demo'?`<span class="pill demo"><i></i>${esc(t('demo'))}</span>`:S.conn==='online'?'':`<span class="pill ${S.conn==='offline'?'bad':''}"><i></i>${esc(t(S.conn))}</span>`;
+  return `<div class="brand">${esc(S.homeName||'Smart Home Co.')}</div>
+  <div class="tabs">${tab('home','home')}${tab('rooms','rooms')}${tab('settings','settings')}</div>
+  <div class="meta">${pill}${temp?`<span class="num">${Math.round(parseFloat(temp.state)*10)/10}°</span>`:''}<b class="num" id="clock"></b></div>`;
+}
+function vHome(){
+  const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
+  const gate=S.mode==='guest'&&!S.gtok,sc=list('scene').sort((a,b)=>so(a)-so(b)),lights=list('light'),locks=list('lock'),cl=list('climate')[0];
+  const on=lights.filter(l=>l.state==='on').length;
+  const head=S.mode==='guest'?(S.guest?`${t('welcome')}${S.lang==='ar'?'، ':', '}${S.guest}`:(S.homeName?t('welcomeTo',S.homeName):t('welcome'))):greeting();
+  let sub='';
+  if(gate)sub=`<span>${esc(t('guestGateSub'))}</span>`;
+  else{
+    if(S.until)sub+=`<span>${esc(t('stayUntil',fmtDate(S.until)))}</span>`;
+    if(lights.length)sub+=`<span>${ic('light')}${esc(t('lightsOn',on))}</span>`;
+    if(cl&&cl.state!=='off'&&cl.state!=='unavailable')sub+=`<span>${ic('climate')}${esc(t(cl.state))} <span class="num">${cl.attributes.temperature??''}°</span></span>`;
+    if(locks.length)sub+=`<span>${ic(locks.some(l=>l.state==='unlocked')?'unlock':'lock')}${esc(t(locks.some(l=>l.state==='unlocked')?'doorOpen':'doorLocked'))}</span>`;
+    if(S.info&&S.info.wifi)sub+=`<span>${ic('wifi')}<span class="num">${esc(S.info.wifi)}${S.info.pass?' · '+esc(S.info.pass):''}</span></span>`;
+  }
+  const apps=shownApps();
+  const ctl=CTRL.flatMap(d=>list(d)).slice(0,14);
+  return `<div class="view">
+  <div class="hero"><h1>${esc(head)}</h1><p>${sub}</p>${alertsHtml()}</div>
+  ${gate?`<div class="row" data-row="gate"><div class="f scene${S.fk==='gate'?' foc':''}" style="width:27rem" data-k="gate" data-act="code">${ic('key')}<span>${esc(t('guestGate'))}</span></div></div>`
+    :sc.length?`<div class="row" data-row="scenes">${sc.map(e=>{const k='sc:'+e.entity_id;return `<div class="f scene${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`}).join('')}</div>`:''}
+  <h2>${esc(t('apps'))}</h2>
+  ${apps.length?`<div class="row" data-row="apps">${apps.map(a=>appCard(a,'app:'+a.p)).join('')}</div>`:`<p class="note" style="padding:1.4rem 0">${esc(t('noApps'))}</p>`}
+  ${ctl.length?`<h2>${esc(t('controls'))}</h2><div class="row" data-row="ctl">${ctl.map(e=>tile(e,'h:'+e.entity_id)).join('')}</div>`:''}
+  </div>`;
+}
+function vRooms(){
+  if(S.mode==='guest'&&!S.gtok)return `<div class="view"><div class="gate">${ic('key')}<p>${esc(t('guestGateSub'))}</p><div class="f btn${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${esc(t('guestGate'))}</div></div></div>`;
+  const by={};Object.values(S.ents).forEach(e=>{if(S.hidden[e.entity_id])return;const d=dom(e.entity_id);if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(by[a]=by[a]||[]).push(e)});
+  const areas=S.areas.filter(a=>by[a.id]&&by[a.id].some(e=>CTRL.includes(dom(e.entity_id))));
+  if(by._other&&by._other.some(e=>CTRL.includes(dom(e.entity_id))))areas.push({id:'_other',name:t('other')});
+  if(!areas.find(a=>a.id===S.area))S.area=areas[0]?areas[0].id:null;
+  const es=(by[S.area]||[]).slice().sort((a,b)=>CTRL.indexOf(dom(a.entity_id))-CTRL.indexOf(dom(b.entity_id))||a.entity_id.localeCompare(b.entity_id));
+  const ctrl=es.filter(e=>CTRL.includes(dom(e.entity_id))),sens=S.area==='_other'?[]:es.filter(e=>!CTRL.includes(dom(e.entity_id))).slice(0,8);
+  return `<div class="view rooms" style="flex-direction:initial">
+  <div class="rail">${areas.map(a=>{const k='rm:'+a.id,n=(by[a.id]||[]).filter(e=>CTRL.includes(dom(e.entity_id))&&isOn(e)&&dom(e.entity_id)!=='lock').length;
+    return `<div class="f rm${S.area===a.id?' sel':''}${S.fk===k?' foc':''}" data-k="${k}" data-act="room" data-id="${esc(a.id)}"><span>${esc(areaName(a))}</span>${n?`<small class="num">${n}</small>`:''}</div>`}).join('')}</div>
+  <div><div class="grid">${ctrl.map(e=>tile(e,'r:'+e.entity_id)).join('')}
+  ${sens.length?`<div class="sens">${sens.map(e=>{const dc=e.attributes.device_class,bad=e.state==='on'&&ALERT.includes(dc);
+    const v=dom(e.entity_id)==='sensor'?`<span class="num">${esc(e.state)}${esc(e.attributes.unit_of_measurement||'')}</span>`:esc(t(e.state==='on'?'on':'off'));
+    return `<span class="pill ${bad?'bad':''}">${esc(nm(e))} · ${v}</span>`}).join('')}</div>`:''}</div></div></div>`;
+}
+function opt(key,icn,title,sub,value,act,extra){
+  return `<div class="f opt${S.fk===key?' foc':''}" data-k="${key}" data-act="${act}" ${extra||''}>${ic(icn)}<div class="g"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>${value||''}</div>`;
+}
+function vSettings(){
+  if(S.pin&&!S.unlocked)return `<div class="view"><div class="gate">${ic('lock')}<p>${esc(t('pinLocked'))}</p><div class="f btn${S.fk==='pin'?' foc':''}" data-k="pin" data-act="askpin">${esc(t('enterPin'))}</div></div></div>`;
+  const modeName={demo:t('modeDemo'),owner:t('modeOwner'),guest:t('modeGuest')}[S.mode];
+  const st=S.mode==='demo'?'':`<span class="pill ${S.conn==='online'?'ok':S.conn==='offline'?'bad':''}"><i></i>${esc(S.err?t(S.err):t(S.conn))}</span>`;
+  return `<div class="view"><div class="set">
+  ${opt('s:lang','globe',t('language'),t('press'),`<span class="v">${esc(t('langName'))}</span>`,'lang')}
+  ${opt('s:mode','home',t('mode'),t('modeHelp'),`${st}<span class="v">${esc(modeName)}</span>`,'mode')}
+  ${S.mode!=='demo'?opt('s:url','wifi',t('hub'),t('pressEdit'),`<input data-in="url" value="${esc(S.url)}" placeholder="192.168.1.10:8123" tabindex="-1" autocomplete="off" spellcheck="false">`,'edit'):''}
+  ${S.mode==='owner'?opt('s:token','key',t('token'),S.token?t('tokenSet'):t('tokenNone'),`<input data-in="token" type="password" value="${esc(S.token)}" tabindex="-1" autocomplete="off">`,'edit'):''}
+  ${S.mode==='guest'&&S.gtok?opt('s:out','leave',t('signOut'),S.guest||'','','signout'):''}
+  ${opt('s:apps','grid',t('chooseApps'),t('chooseAppsSub',shownApps().length&&S.picked.length?shownApps().length:0),'','picker')}
+  ${opt('s:pin','lock',t('pin'),t('pinHelp'),`<span class="v">${esc(t(S.pin?'pinOn':'pinOff'))}</span>`,'setpin')}
+  ${opt('s:dev','tv',t('device'),NATIVE?t('deviceSub'):t('pvOnly'),'','device')}
+  <p class="note">Smart Home Co. TV ${esc(NATIVE?safe(()=>NATIVE.version(),''):'preview')}</p>
+  </div></div>`;
+}
+const safe=(f,d)=>{try{return f()}catch(e){return d}};
+
+function vPanel(){
+  const e=S.ents[S.panel];if(!e)return '';
+  const d=dom(e.entity_id),a=e.attributes,on=isOn(e);
+  const B=(k,label,act,s,cls)=>`<div class="f btn ${cls||''}${S.fk===k?' foc':''}" data-k="${k}" data-act="${act}" data-id="${esc(e.entity_id)}" ${s!=null?`data-s="${s}"`:''}>${label}</div>`;
+  const SL=(k,label,val,kind)=>`<div class="f slider${S.fk===k?' foc':''}" data-k="${k}" data-range="${kind}" data-id="${esc(e.entity_id)}" data-v="${val}"><div class="hd"><span>${esc(label)}</span><span class="num">${val}%</span></div><div class="tr"><i style="width:${val}%"></i></div></div>`;
+  let body='',hint=t('hintBack');
+  if(d==='light'){body=`<div class="btns">${B('p:power',esc(t(on?'turnOff':'turnOn')),'toggle')}</div>${SL('p:bri',t('brightness'),on?pct(e):0,'bri')}`;hint=t('hintSlide')}
+  else if(d==='cover'){body=`<div class="btns">${B('p:open',esc(t('openIt')),'cover','open_cover')}${B('p:stop',esc(t('stop')),'cover','stop_cover')}${B('p:close',esc(t('close')),'cover','close_cover')}</div>${SL('p:pos',t('position'),a.current_position!=null?a.current_position:(on?100:0),'pos')}`;hint=t('hintSlide')}
+  else if(d==='climate'){
+    const modes=(a.hvac_modes||['off','cool','heat']).filter(m=>['off','cool','heat','auto'].includes(m));
+    body=`<div class="big num">${a.temperature!=null?a.temperature:'--'}°<small>${esc(t('target'))}${a.current_temperature!=null?' · '+esc(t('now',a.current_temperature)):''}</small></div>
+    <div class="btns">${B('p:minus','−','temp',-1)}${B('p:plus','+','temp',1)}</div>
+    <div class="btns">${modes.map(m=>B('p:m:'+m,esc(t('m'+m[0].toUpperCase()+m.slice(1))),'hvac',m,e.state===m?'sel':'')).join('')}</div>`}
+  else if(d==='lock'){body=`<div class="btns">${on?B('p:lock',esc(t('lock')),'lock'):B('p:unlock',esc(t(S.confirm?'unlockAgain':'unlock')),'unlock',null,'danger')}</div>`}
+  return `<div class="scrim" data-act="closepanel"><aside class="panel" data-scope><div><h1>${esc(nm(e))}</h1></div><p class="sub">${statusOf(e)}</p>${body}<p class="hint">${esc(hint)}</p></aside></div>`;
+}
+function vPad(){
+  const p=S.pad,len=p.kind==='code'?6:4;
+  const title=p.kind==='code'?t('codeTitle'):p.kind==='setpin'?t('pinNew'):t('pinTitle');
+  const sub=p.kind==='code'?t('codeSub'):p.kind==='pin'?t('pinSub'):'';
+  const K=(k,l)=>`<div class="f key${S.fk==='k:'+k?' foc':''}" data-k="k:${k}" data-act="key" data-id="${k}">${l}</div>`;
+  return `<div class="scrim"><div class="modal" data-scope><h1>${esc(title)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}
+  <div class="dots">${Array.from({length:len},(_,i)=>`<i class="${i<p.v.length?'fill':''}"></i>`).join('')}</div>
+  <div class="err" role="alert">${esc(p.err?t(p.err):'')}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>K(n,n)).join('')}${K('del',ic('back'))}${K(0,0)}<span></span></div></div></div>`;
+}
+function vPicker(){
+  return `<div class="scrim"><div class="modal picker" data-scope><h1>${esc(t('chooseApps'))}</h1><p class="sub" style="max-width:none">${esc(t('pickerSub'))}</p>
+  <div class="pg" data-row="picker">${S.apps.map(a=>{const n=S.picked.indexOf(a.p)+1;return appCard(a,'pk:'+a.p,{n,off:S.picked.length&&!n})}).join('')}</div></div></div>`;
+}
+
+/* ---------- render (keeps scroll positions; focus is a class, so nothing flickers) ---------- */
+function render(){
+  const keep={};document.querySelectorAll('[data-row]').forEach(r=>keep[r.dataset.row]=[r.scrollLeft,r.scrollTop]);
+  const sameView=render.v===S.view+S.lang;render.v=S.view+S.lang;
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  $('#top').innerHTML=vTop();tick();
+  $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():vHome();
+  if(sameView){const v=$('#main .view');if(v)v.style.animation='none'}
+  const layerKey=S.pad?'pad':S.picker?'picker':S.panel?'panel':'';
+  const L=$('#layer');L.innerHTML=S.pad?vPad():S.picker?vPicker():S.panel?vPanel():'';
+  if(layerKey&&render.l===layerKey)L.querySelectorAll('.scrim,.panel,.modal').forEach(x=>x.style.animation='none');
+  render.l=layerKey;
+  const sb=document.documentElement.style.scrollBehavior;
+  document.querySelectorAll('[data-row]').forEach(r=>{const k=keep[r.dataset.row];if(k&&sameView){r.style.scrollBehavior='auto';r.scrollLeft=k[0];r.scrollTop=k[1];r.style.scrollBehavior=''}});
+  S.flash=null;
+  if(!scope().querySelector('.foc')){const sc=scope(),first=(sc===document.body&&sc.querySelector('#main .f'))||sc.querySelector('.f');if(first)focusEl(first,true)}
+}
+function tick(){const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}
+setInterval(tick,15000);
+
+/* ---------- focus + remote ---------- */
+const scope=()=>$('#layer [data-scope]')||document.body;
+function focusEl(el,quiet){
+  document.querySelectorAll('.foc').forEach(x=>x.classList.remove('foc'));
+  el.classList.add('foc');const was=S.fk;S.fk=el.dataset.k;
+  const bx=el.closest('.row');if(bx)S.mem[bx.dataset.row]=S.fk;
+  if(S.confirm&&was!==S.fk){S.confirm=false}
+  if(el.closest('#top'))$('#main').scrollTop=0;else el.scrollIntoView({block:'nearest',inline:'nearest',behavior:quiet?'auto':'smooth'});
+  if(quiet)return;
+  const a=el.dataset.act;
+  if(a==='tab'&&S.view!==el.dataset.id){S.view=el.dataset.id;S.unlocked=false;render()}
+  else if(a==='room'&&S.area!==el.dataset.id){S.area=el.dataset.id;render()}
+}
+function move(dir){
+  const sc=scope(),cur=sc.querySelector('.foc'),els=[...sc.querySelectorAll('.f')].filter(e=>e.offsetParent!==null);
+  if(!cur){if(els[0])focusEl(els[0]);return}
+  const a=cur.getBoundingClientRect(),vert=dir==='up'||dir==='down',grp=cur.closest('.rail,.grid');let c=[];
+  for(const el of els){if(el===cur)continue;
+    if(vert&&grp&&!grp.contains(el)&&!el.closest('#top'))continue;   /* a column does not leak into its neighbour */
+    const b=el.getBoundingClientRect();let prim,orth;
+    if(dir==='left'){if(b.right>a.left+4)continue;prim=a.left-b.right}
+    else if(dir==='right'){if(b.left<a.right-4)continue;prim=b.left-a.right}
+    else if(dir==='up'){if(b.bottom>a.top+4)continue;prim=a.top-b.bottom}
+    else{if(b.top<a.bottom-4)continue;prim=b.top-a.bottom}
+    if(vert)orth=Math.abs((a.left+a.right)-(b.left+b.right))/2;
+    else{const ov=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);orth=ov>0?0:-ov+Math.abs((a.top+a.bottom)-(b.top+b.bottom))/2}
+    c.push({el,prim,orth})}
+  if(!c.length)return;
+  /* up and down always land on the nearest row; left and right prefer what is level with you */
+  if(vert){const near=Math.min(...c.map(x=>x.prim)),rem=parseFloat(getComputedStyle(document.documentElement).fontSize);c=c.filter(x=>x.prim<=near+rem);c.sort((x,y)=>x.orth-y.orth)}
+  else c.sort((x,y)=>(x.prim+x.orth*4)-(y.prim+y.orth*4));
+  let best=c[0].el;
+  if(dir==='down'&&cur.closest('.tabs')){const r=document.querySelector('.rail .sel');if(r)best=r}
+  /* entering another row: go back to where you were in it, else its first item (the open tab, for the tab bar) */
+  const box=el=>el.closest('.row,.tabs,.rail'),to=box(best);
+  if((dir==='up'||dir==='down')&&to&&to!==box(cur)){
+    const mem=S.mem[to.dataset.row||to.className],back=mem&&[...to.querySelectorAll('.f')].find(x=>x.dataset.k===mem);
+    best=back||to.querySelector('.f.sel')||to.querySelector('.f')||best}
+  focusEl(best);
+}
+function adjust(el,sign){
+  const e=S.ents[el.dataset.id];if(!e)return;
+  const v=Math.max(0,Math.min(100,Math.round(Number(el.dataset.v)/10)*10+sign*10));
+  if(el.dataset.range==='bri'){if(v===0)call('light','turn_off',{entity_id:e.entity_id});else call('light','turn_on',{entity_id:e.entity_id,brightness:Math.round(v*2.55)})}
+  else call('cover','set_cover_position',{entity_id:e.entity_id,position:v});
+}
+function openLayer(set){S.stack.push(S.fk);set();S.fk=null;render()}
+function closeLayer(){S.panel=null;S.pad=null;S.picker=false;S.confirm=false;S.fk=S.stack.pop()||'tab:'+S.view;render();const el=scope().querySelector('.foc');if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}
+function back(){
+  if(S.pad||S.picker||S.panel){if(S.picker)LS.set('apps',S.picked);closeLayer();return}
+  if(S.view!=='home'||S.fk!=='tab:home'){S.view='home';S.unlocked=false;S.fk='tab:home';render();$('#main').scrollTop=0}
+}
+function padKey(k){
+  const p=S.pad,len=p.kind==='code'?6:4;p.err='';
+  if(k==='del'){p.v=p.v.slice(0,-1);render();return}
+  if(p.v.length>=len||p.busy)return;p.v+=k;render();
+  if(p.v.length<len)return;
+  if(p.kind==='setpin'){S.pin=p.v;LS.set('pin',S.pin);S.unlocked=true;closeLayer()}
+  else if(p.kind==='pin'){if(p.v===S.pin){S.unlocked=true;closeLayer();S.fk=null;render()}else{p.v='';p.err='pinBad';render()}}
+  else{p.busy=true;gApi('login',{code:p.v}).then(([st,j])=>{if(!S.pad)return;p.busy=false;
+    if(st===200&&j.token){S.gtok=j.token;LS.set('gtok',j.token);closeLayer();S.fk=null;gRefresh()}
+    else{p.v='';p.err=st===401?'badCode':st===429?'tooMany':'cantReach';render()}})}
+}
+function act(el){
+  const a=el.dataset.act,id=el.dataset.id,e=id&&S.ents[id];
+  switch(a){
+    case 'tab':if(S.view!==id){S.view=id;render()}break;
+    case 'room':move(document.documentElement.dir==='rtl'?'left':'right');break;
+    case 'scene':call('scene','turn_on',{entity_id:id});S.flash=id;render();if(e)toast(nm(e));break;
+    case 'app':if(NATIVE)NATIVE.launch(id);else toast((S.apps.find(x=>x.p===id)||{}).l+' · '+t('pvOnly'));break;
+    case 'toggle':if(e)call(dom(id),e.state==='on'?'turn_off':'turn_on',{entity_id:id});break;
+    case 'panel':if(e&&e.state!=='unavailable')openLayer(()=>S.panel=id);break;
+    case 'cover':call('cover',el.dataset.s,{entity_id:id});break;
+    case 'temp':if(e){const x=e.attributes,cur=x.temperature!=null?x.temperature:23,v=Math.max(x.min_temp||16,Math.min(x.max_temp||30,cur+Number(el.dataset.s)));
+      if(e.state==='off')call('climate','turn_on',{entity_id:id});call('climate','set_temperature',{entity_id:id,temperature:v})}break;
+    case 'hvac':call('climate','set_hvac_mode',{entity_id:id,hvac_mode:el.dataset.s});break;
+    case 'lock':call('lock','lock',{entity_id:id});break;
+    case 'unlock':if(!S.confirm){S.confirm=true;render()}else{S.confirm=false;call('lock','unlock',{entity_id:id});S.fk=null;render()}break;
+    case 'code':openLayer(()=>S.pad={kind:'code',v:'',err:''});break;
+    case 'askpin':openLayer(()=>S.pad={kind:'pin',v:'',err:''});break;
+    case 'setpin':if(S.pin){S.pin=null;LS.set('pin',null);render()}else openLayer(()=>S.pad={kind:'setpin',v:'',err:''});break;
+    case 'key':padKey(id);break;
+    case 'lang':S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);render();break;
+    case 'mode':S.mode={demo:'owner',owner:'guest',guest:'demo'}[S.mode];LS.set('mode',S.mode);applyMode();break;
+    case 'edit':{const i=el.querySelector('input');if(i){i.focus();i.select()}break}
+    case 'signout':gApi('logout',{}).then(()=>{gSignedOut();S.fk=null;gRefresh()});break;
+    case 'picker':loadApps();openLayer(()=>S.picker=true);break;
+    case 'pick':{const i=S.picked.indexOf(id);if(i<0)S.picked.push(id);else S.picked.splice(i,1);render();break}
+    case 'device':if(NATIVE)NATIVE.settings();else toast(t('pvOnly'));break;
+    case 'closepanel':break;
+  }
+}
+function commitInput(i){
+  const k=i.dataset.in,v=i.value.trim();if(S[k]===v)return;S[k]=v;LS.set(k,v);
+  if(S.mode==='guest')gSignedOut();applyMode();
+}
+document.addEventListener('keydown',ev=>{
+  const ae=document.activeElement,inInput=ae&&ae.tagName==='INPUT';let k=ev.key;
+  if(inInput){if(k==='Enter'||k==='Escape'||k==='ArrowUp'||k==='ArrowDown'||k==='GoBack'){ae.blur();ev.preventDefault();if(k==='ArrowUp'||k==='ArrowDown')move(k==='ArrowUp'?'up':'down')}return}
+  const cur=scope().querySelector('.foc'),rtl=document.documentElement.dir==='rtl';
+  if(k==='ArrowLeft'||k==='ArrowRight'){
+    if(cur&&cur.dataset.range){adjust(cur,(k==='ArrowRight')!==rtl?1:-1)}else move(k==='ArrowLeft'?'left':'right')}
+  else if(k==='ArrowUp')move('up');else if(k==='ArrowDown')move('down');
+  else if(k==='Enter'||k===' '){if(ev.repeat)return;if(cur)act(cur)}
+  else if(k==='Escape'||k==='Backspace'||k==='GoBack'||k==='BrowserBack')back();
+  else if(S.pad&&/^[0-9]$/.test(k))padKey(k);
+  else return;
+  ev.preventDefault();
+});
+document.addEventListener('focusout',ev=>{if(ev.target.tagName==='INPUT')commitInput(ev.target)});
+/* pointer (air mouse, or a mouse in the browser preview) */
+document.addEventListener('click',ev=>{
+  if(ev.target.tagName==='INPUT')return;
+  const el=ev.target.closest('.f');
+  if(el&&scope().contains(el)){focusEl(el);const again=scope().querySelector(`[data-k="${CSS.escape(S.fk)}"]`);if(again)act(again)}
+  else if(ev.target.classList.contains('scrim'))back();
+});
+/* called by the Android shell */
+window.tvBack=back;
+window.tvHome=()=>{S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.fk='tab:home';render();$('#main').scrollTop=0};
+window.tvResume=()=>{loadApps();if(S.mode==='guest')gRefresh();else if(S.mode==='owner'&&!ws)haConnect();render()};
+
+loadApps();applyMode();
+</script>
+</body>
+</html>
