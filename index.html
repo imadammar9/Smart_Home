@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Smart Home Co. App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Home">
+<meta name="theme-color" content="#F4F1EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Direction: private-residence calm. Deep graphite with a warm bronze glow, frosted glass surfaces,
+   champagne gold accent, system type set large and tight. A device that is ON inverts to an ivory tile. */
+:root{
+  --bg:#F4F1EB; --glow1:#FFFFFF; --glow2:#E9DFCF;
+  --surface:rgba(255,255,255,.66); --surface-2:rgba(252,250,246,.94); --field:rgba(27,26,24,.06);
+  --ink:#1B1A18; --muted:rgba(27,26,24,.58); --line:rgba(27,26,24,.08); --edge:rgba(255,255,255,.9);
+  --accent:#96702F; --accent-2:#C9A566; --accent-ink:#FFFFFF; --accent-soft:rgba(150,112,47,.12);
+  --on-bg:#1E1D1B; --on-ink:#F7F4EE; --on-muted:rgba(247,244,238,.64);
+  --crit:#C2362B; --crit-bg:rgba(194,54,43,.10); --ok:#2F7D55;
+  --shadow:0 1px 2px rgba(60,45,20,.05),0 10px 30px rgba(60,45,20,.07);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Arabic","Helvetica Neue","IBM Plex Sans Arabic","Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){color-scheme:dark;
+    --bg:#0A0A0C; --glow1:#3B2D1E; --glow2:#15171C;
+    --surface:rgba(255,255,255,.07); --surface-2:rgba(32,31,34,.93); --field:rgba(255,255,255,.08);
+    --ink:#F6F3EE; --muted:rgba(246,243,238,.6); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+    --accent:#DDBB82; --accent-2:#B8935A; --accent-ink:#1A1306; --accent-soft:rgba(221,187,130,.14);
+    --on-bg:#F7F4EE; --on-ink:#161517; --on-muted:rgba(22,21,23,.6);
+    --crit:#FF7468; --crit-bg:rgba(255,116,104,.14); --ok:#7FD8A8;
+    --shadow:0 1px 1px rgba(0,0,0,.3),0 14px 40px rgba(0,0,0,.35)}
+}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0A0A0C; --glow1:#3B2D1E; --glow2:#15171C;
+  --surface:rgba(255,255,255,.07); --surface-2:rgba(32,31,34,.93); --field:rgba(255,255,255,.08);
+  --ink:#F6F3EE; --muted:rgba(246,243,238,.6); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+  --accent:#DDBB82; --accent-2:#B8935A; --accent-ink:#1A1306; --accent-soft:rgba(221,187,130,.14);
+  --on-bg:#F7F4EE; --on-ink:#161517; --on-muted:rgba(22,21,23,.6);
+  --crit:#FF7468; --crit-bg:rgba(255,116,104,.14); --ok:#7FD8A8;
+  --shadow:0 1px 1px rgba(0,0,0,.3),0 14px 40px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 55% at 50% -12%,var(--glow1) 0%,transparent 62%),radial-gradient(90% 50% at 100% 105%,var(--glow2) 0%,transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 124px) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:30px;min-height:100vh}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.022em}
+h2{font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.012em}
+h3{font-size:22px;font-weight:700;letter-spacing:-.015em}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top>div{display:flex;flex-direction:column-reverse;gap:6px;min-width:0}
+.top p{margin:0;color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.glass,.card,.tile,.stats,.scene,.chip,.pill,.btn.ghost,.x{background:var(--surface);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)} .pill.bad i{background:var(--crit)} .pill.demo i{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+section{display:flex;flex-direction:column;gap:14px}
+.card{border-radius:24px;padding:18px;box-shadow:inset 0 1px 0 var(--edge),var(--shadow)}
+.alert{background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:15px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-radius:24px;padding:16px 4px;box-shadow:inset 0 1px 0 var(--edge),var(--shadow)}
+.stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:0 6px;min-width:0;border-inline-start:1px solid var(--line)}
+.stat:first-child{border-inline-start:0}
+.stat b{font-size:21px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;min-height:26px;display:flex;align-items:center}
+.stat span{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.stat.warn b{color:var(--crit)}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.scene{border-radius:22px;padding:16px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13.5px;font-weight:600;text-align:center;min-height:92px;transition:transform .1s ease-out}
+.scene svg{color:var(--accent);width:26px;height:26px}
+.scene:active,.tile:active,.btn:active,.chip:active,nav button:active,.stepper button:active{transform:scale(.96)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:3px;min-height:122px;text-align:start;cursor:pointer;min-width:0;transition:transform .1s ease-out,background .35s var(--ease),color .35s var(--ease);box-shadow:inset 0 1px 0 var(--edge),var(--shadow)}
+.tile .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--muted);margin-bottom:auto;transition:background .35s var(--ease)}
+.tile .nm{font-weight:600;font-size:15px;letter-spacing:-.01em;overflow-wrap:anywhere;margin-top:14px}
+.tile .st{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile.on{background:var(--on-bg);color:var(--on-ink);border-color:transparent;box-shadow:var(--shadow)}
+.tile.on .ic{background:linear-gradient(145deg,var(--accent-2),var(--accent));color:var(--accent-ink);box-shadow:0 4px 16px var(--accent-soft)}
+.tile.on .st{color:var(--on-muted)}
+.tile.na{opacity:.45}
+.tile .more{position:absolute;top:14px;inset-inline-end:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:inherit;opacity:.55}
+.rows{display:flex;flex-direction:column;padding-block:6px}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);min-width:0}
+.row:first-child{border-top:0}
+.row>svg{color:var(--muted)}
+.row .g{flex:1;min-width:0}
+.row .g b{display:block;font-weight:600;font-size:15px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.row .g small,.row small{display:block;color:var(--muted);font-size:12.5px}
+.row a{color:var(--accent);text-decoration:none}
+.tag{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--field);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center}
+.tag.ok{color:var(--ok)} .tag.bad{background:var(--crit-bg);color:var(--crit)} .tag.on{background:var(--accent-soft);color:var(--accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:10px 18px;border-radius:99px;white-space:nowrap;font-size:14.5px;font-weight:600;transition:transform .1s ease-out,background .3s var(--ease)}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;letter-spacing:-.01em;min-height:50px;transition:transform .1s ease-out}
+.btn.ghost{color:var(--ink)}
+.btn.danger{background:var(--crit);color:#fff}
+.btn.sm{padding:9px 16px;min-height:40px;font-size:13.5px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .btn{flex:1}
+.lockcard{display:flex;align-items:center;gap:16px}
+.lockcard .big{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-soft)}
+.lockcard.open .big{background:var(--crit-bg);color:var(--crit)}
+.code{font-size:26px;font-weight:600;letter-spacing:.2em;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;color:var(--accent)}
+.cam{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(160deg,#26262a,#0c0c0e);display:grid;place-items:center;color:rgba(255,255,255,.6);font-size:13px;text-align:center;padding:12px}
+label.f{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:var(--muted)}
+label.f input,label.f select{background:var(--field);border:1px solid transparent;border-radius:14px;padding:13px 14px;font-size:16px;color:var(--ink);width:100%;min-width:0}
+label.f input:focus{outline:none;border-color:var(--accent)}
+.form{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+.seg{display:flex;background:var(--field);border-radius:14px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 6px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);transition:background .3s var(--ease),color .3s var(--ease)}
+.seg button.sel{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:0;z-index:5;padding:0 16px;pointer-events:none}
+nav div{pointer-events:auto;max-width:400px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:7px;border-radius:32px;background:var(--surface-2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge),0 18px 50px rgba(0,0,0,.28)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:10.5px;font-weight:600;color:var(--muted);border-radius:25px;transition:transform .1s ease-out,background .3s var(--ease),color .3s var(--ease)}
+nav button.sel{color:var(--accent);background:var(--accent-soft)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s ease both}
+.sheet{position:relative;background:var(--surface-2);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge),0 -20px 60px rgba(0,0,0,.35);width:100%;max-width:520px;border-radius:34px 34px 0 0;padding:30px 22px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:20px;max-height:88%;overflow:auto;animation:rise .42s var(--ease) both}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--muted);opacity:.45}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@keyframes rise{from{transform:translateY(40%);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.x svg{width:16px;height:16px;stroke-width:2.2}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;accent-color:var(--accent)}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--field)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--field)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.1)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.bigval{font-size:64px;line-height:1;font-weight:200;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;min-width:2.3ch}
+.stepper{display:flex;align-items:center;justify-content:center;gap:26px;padding:6px 0}
+.stepper button{width:58px;height:58px;border-radius:50%;background:var(--field);color:var(--ink);font-size:28px;font-weight:300;line-height:1;transition:transform .1s ease-out}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 108px);left:50%;transform:translateX(-50%);background:var(--on-bg);color:var(--on-ink);padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:20;max-width:88%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:fade .25s ease both}
+.qr{align-self:center;width:190px;max-width:100%;background:#fff;border-radius:20px;padding:12px;line-height:0;box-shadow:var(--shadow)}.qr svg{width:100%;height:auto}
+.gframe{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 0}.gframe .btn{align-self:center;margin-bottom:10px}.gframe iframe{flex:1;border:0;width:100%;border-top:1px solid var(--line)}
+ol.steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}
+.dim{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:22px}
+.dim span{font-size:14px;font-weight:600;flex:none;max-width:45%;overflow-wrap:anywhere}
+.dim input{flex:1;min-width:0}
+#code{background:var(--field);border:1px solid transparent;border-radius:18px;padding:18px 14px;font-size:32px;font-weight:600;letter-spacing:.24em;text-align:center;width:100%;color:var(--ink)}
+#code:focus{outline:none;border-color:var(--accent)}
+.demo{align-self:center;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:99px}
+:lang(ar) *{letter-spacing:0}
+:lang(ar) .code,:lang(ar) #code{letter-spacing:.2em}
+:lang(ar) .top p{font-size:13px}
+@media (max-width:350px){.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stat:nth-child(3){border-inline-start:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-transparency:reduce){.glass,.card,.tile,.stats,.scene,.chip,.pill,.btn.ghost,.x,.sheet,nav div{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-2)}}
+@media (prefers-contrast:more){:root{--line:currentColor;--muted:var(--ink)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="over"></div>
+<script src="qrcode.js"></script>
+<script>
+'use strict';
+/* ---------- storage ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('shc.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('shc.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- icons ---------- */
+const IC={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+rooms:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+shield:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+light:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+switch:'<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+cover:'<path d="M3 4h18M5 4v16M19 4v16M5 4c0 6 3 9 7 9M19 4c0 6-3 9-7 9"/>',
+climate:'<path d="M12 4a2 2 0 0 0-2 2v8.5a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2z"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+moisture:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
+smoke:'<path d="M4 15h16M4 19h16M8 11c0-2 2-2 2-4s-1-2-1-3M14 11c0-2 2-2 2-4s-1-2-1-3"/>',
+door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01"/>',
+motion:'<circle cx="12" cy="5" r="2"/><path d="M12 8v6l-3 6M12 14l3 6M8 11l4-2 4 2"/>',
+camera:'<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+leave:'<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M14 8l4 4-4 4M18 12H9"/>',
+spark:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4.5 4.5 0 0 1 6 0M12 19.5h.01"/>',
+bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>'
+};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||IC.spark)+'</svg>';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- language ---------- */
+const T={
+en:{home:'Home',rooms:'Rooms',security:'Security',host:'Host',settings:'Settings',
+ morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',
+ demo:'Demo',online:'Connected',offline:'Offline',connecting:'Connecting',
+ inside:'Inside',lightsOn:'Lights on',door:'Door',power:'Power now',locked:'Locked',unlocked:'Unlocked',
+ scenes:'Scenes',onNow:'On right now',allOff:'Turn everything off',nothingOn:'Everything is off.',
+ on:'On',off:'Off',open:'Open',closed:'Closed',opening:'Opening',closing:'Closing',unavailable:'Not responding',
+ other:'Other',devices:'Devices',sensors:'Sensors',noDevices:'No devices in this room yet.',
+ brightness:'Brightness',position:'Position',target:'Target temperature',now:'Now',mode:'Mode',
+ cool:'Cool',heat:'Heat',auto:'Auto',dry:'Dry',fan_only:'Fan',heat_cool:'Auto',
+ openAll:'Open',closeAll:'Close',stop:'Stop',
+ frontDoor:'Front door',lockDoor:'Lock door',unlockDoor:'Unlock door',unlockAsk:'Unlock the door now?',cancel:'Cancel',
+ dry_:'Dry',wet:'Water detected',clear:'Clear',smokeOn:'Smoke detected',motionOn:'Movement',noMotion:'No movement',
+ activity:'Recent activity',noActivity:'Nothing has happened since you opened the app.',cameras:'Cameras',camNote:'Live video appears here once the hub is connected.',
+ alertLeak:'Water leak',alertSmoke:'Smoke alarm',alertGas:'Gas alarm',
+ stay:'Stay status',ready:'Guest ready',between:'Between stays, power cut',prepare:'Prepare for arrival',checkout:'Run checkout',
+ prepDone:'Arrival routine done. The unit is ready.',coDone:'Checkout done. Power is cut and the door is locked.',
+ bookings:'Bookings',newBooking:'New booking',guestName:'Guest name',from:'Check-in',to:'Checkout',save:'Save booking',
+ doorCode:'Door code',copyMsg:'Copy message for guest',copied:'Copied',remove:'Remove',
+ inStay:'Staying now',upcoming:'Upcoming',past:'Ended',noBookings:'No bookings yet.',
+ guestView:'Open guest panel',guestNote:'A simple screen for a tablet inside the unit.',
+ hostLiveNote:'With a live hub, routines run your hub scripts script.shc_arrival and script.shc_checkout when they exist.',
+ guestPhone:'Guest phone access',qrNote:'Print this code and place it in the unit. The guest scans it and signs in with their door code on a separate guest page. Access ends at checkout.',qrDemo:'In this preview the code cannot be scanned yet. It works once the app runs on the hub.',gwOn:'The guest service is running on the hub. Bookings and codes are kept there.',gwOff:'The guest service is not installed on the hub yet, so guests cannot sign in.',guestLink:'Guest link',previewGuest:'Preview what the guest sees',
+ enterCode:'Enter your door code',enterNote:'It is the 6-digit code from your booking message.',enter:'Open',badCode:'That code is not active. Check your booking message.',tooMany:'Too many tries. Wait one minute and try again.',signOut:'Sign out',backHost:'Close guest preview',stayUntil:'Your stay runs until',
+ welcome:'Welcome',lights:'Lights',curtains:'Curtains',temperature:'Temperature',wifiName:'Wi-Fi',wifiPass:'Password',hostPhone:'Call your host',holdExit:'Host: press and hold to exit',
+ language:'Language',connection:'Connection',demoMode:'Demo home',liveMode:'My hub',hubUrl:'Hub address',token:'Access token',connect:'Connect',
+ connNote:'Create the token in Home Assistant under your profile, Security, Long-lived access tokens. It stays on this device only.',
+ mixed:'This page is on a secure address, so it cannot reach a hub on a plain http address. Open the app from the hub itself or give the hub a secure address.',
+ authBad:'The hub refused this token. Create a new one and try again.',cantReach:'Could not reach the hub. Check the address and that this phone is on the same network.',
+ install:'Add to iPhone home screen',inst1:'Open this app in Safari.',inst2:'Tap the Share button.',inst3:'Choose Add to Home Screen.',inst4:'Open it from the new icon. It runs full screen.',
+ demoTools:'Demo tools',simLeak:'Simulate a water leak',clearLeak:'Clear the leak',guestInfo:'Guest panel details',about:'Version 0.1, first working build.',
+ msgGuest:(n,u,c,f,t)=>`Welcome ${n}. Your door code for ${u} is ${c}. It works from ${f} until ${t}.`},
+ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'الضيافة',settings:'الإعدادات',
+ morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',
+ demo:'تجريبي',online:'متصل',offline:'غير متصل',connecting:'جارٍ الاتصال',
+ inside:'في الداخل',lightsOn:'أضواء مضاءة',door:'الباب',power:'الاستهلاك الآن',locked:'مقفل',unlocked:'مفتوح',
+ scenes:'المشاهد',onNow:'يعمل الآن',allOff:'إطفاء الكل',nothingOn:'كل شيء مطفأ.',
+ on:'يعمل',off:'مطفأ',open:'مفتوح',closed:'مغلق',opening:'يفتح',closing:'يغلق',unavailable:'لا يستجيب',
+ other:'أخرى',devices:'الأجهزة',sensors:'الحساسات',noDevices:'لا توجد أجهزة في هذه الغرفة بعد.',
+ brightness:'السطوع',position:'الموضع',target:'الحرارة المطلوبة',now:'الآن',mode:'الوضع',
+ cool:'تبريد',heat:'تدفئة',auto:'تلقائي',dry:'تجفيف',fan_only:'مروحة',heat_cool:'تلقائي',
+ openAll:'فتح',closeAll:'إغلاق',stop:'إيقاف',
+ frontDoor:'الباب الرئيسي',lockDoor:'قفل الباب',unlockDoor:'فتح الباب',unlockAsk:'هل تريد فتح الباب الآن؟',cancel:'إلغاء',
+ dry_:'جاف',wet:'تسرب ماء',clear:'سليم',smokeOn:'دخان',motionOn:'حركة',noMotion:'لا حركة',
+ activity:'آخر الأحداث',noActivity:'لم يحدث شيء منذ فتح التطبيق.',cameras:'الكاميرات',camNote:'يظهر البث المباشر هنا بعد ربط الوحدة المركزية.',
+ alertLeak:'تسرب ماء',alertSmoke:'إنذار دخان',alertGas:'إنذار غاز',
+ stay:'حالة الإقامة',ready:'جاهز للضيف',between:'بين الحجوزات، الكهرباء مفصولة',prepare:'تجهيز للوصول',checkout:'تنفيذ المغادرة',
+ prepDone:'اكتمل تجهيز الوصول. الوحدة جاهزة.',coDone:'اكتملت المغادرة. الكهرباء مفصولة والباب مقفل.',
+ bookings:'الحجوزات',newBooking:'حجز جديد',guestName:'اسم الضيف',from:'الوصول',to:'المغادرة',save:'حفظ الحجز',
+ doorCode:'رمز الباب',copyMsg:'نسخ رسالة للضيف',copied:'تم النسخ',remove:'حذف',
+ inStay:'مقيم الآن',upcoming:'قادم',past:'انتهى',noBookings:'لا توجد حجوزات بعد.',
+ guestView:'فتح شاشة الضيف',guestNote:'شاشة بسيطة لجهاز لوحي داخل الوحدة.',
+ hostLiveNote:'عند الربط بوحدة حقيقية، تشغّل الإجراءات سكربتات الوحدة script.shc_arrival و script.shc_checkout إن وُجدت. إرسال رموز الباب إلى القفل نفسه هو الخطوة التالية.',
+ guestPhone:'دخول الضيف من الهاتف',qrNote:'اطبع هذا الرمز وضعه داخل الوحدة. يمسحه الضيف ويدخل برمز الباب الخاص به. ينتهي الدخول عند المغادرة.',qrDemo:'في هذه المعاينة لا يمكن مسح الرمز بعد. سيعمل عند تشغيل التطبيق على الوحدة المركزية.',gwOn:'خدمة الضيوف تعمل على الوحدة. الحجوزات والرموز محفوظة هناك.',gwOff:'خدمة الضيوف غير مثبتة على الوحدة بعد، لذلك لا يستطيع الضيوف الدخول.',guestLink:'رابط الضيف',previewGuest:'معاينة ما يراه الضيف',
+ enterCode:'أدخل رمز الباب',enterNote:'هو الرمز المكوّن من 6 أرقام في رسالة الحجز.',enter:'دخول',badCode:'هذا الرمز غير فعّال. راجع رسالة الحجز.',tooMany:'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.',signOut:'تسجيل الخروج',backHost:'إغلاق معاينة الضيف',stayUntil:'إقامتك حتى',
+ welcome:'أهلاً وسهلاً',lights:'الإضاءة',curtains:'الستائر',temperature:'الحرارة',wifiName:'الواي فاي',wifiPass:'كلمة المرور',hostPhone:'اتصل بالمضيف',holdExit:'للمضيف: اضغط مطولاً للخروج',
+ language:'اللغة',connection:'الاتصال',demoMode:'منزل تجريبي',liveMode:'وحدتي',hubUrl:'عنوان الوحدة',token:'رمز الدخول',connect:'اتصال',
+ connNote:'أنشئ الرمز من Home Assistant: الملف الشخصي، الأمان، رموز الوصول طويلة الأمد. يبقى الرمز على هذا الجهاز فقط.',
+ mixed:'هذه الصفحة على عنوان آمن، لذلك لا تستطيع الوصول إلى وحدة على عنوان http عادي. افتح التطبيق من الوحدة نفسها أو أعطِ الوحدة عنواناً آمناً.',
+ authBad:'رفضت الوحدة هذا الرمز. أنشئ رمزاً جديداً وحاول مرة أخرى.',cantReach:'تعذر الوصول إلى الوحدة. تحقق من العنوان ومن أن الهاتف على نفس الشبكة.',
+ install:'إضافة إلى شاشة الآيفون',inst1:'افتح التطبيق في Safari.',inst2:'اضغط زر المشاركة.',inst3:'اختر «إضافة إلى الشاشة الرئيسية».',inst4:'افتحه من الأيقونة الجديدة ليعمل بملء الشاشة.',
+ demoTools:'أدوات العرض',simLeak:'محاكاة تسرب ماء',clearLeak:'إنهاء التسرب',guestInfo:'بيانات شاشة الضيف',about:'الإصدار 0.1، أول نسخة عاملة.',
+ msgGuest:(n,u,c,f,t)=>`أهلاً ${n}. رمز الباب في ${u} هو ${c}. يعمل من ${f} حتى ${t}.`}
+};
+const t=k=>(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]!==undefined?T.en[k]:k);
+
+/* ---------- state ---------- */
+const S={lang:LS.get('lang',(navigator.language||'en').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),
+ url:LS.get('url',''),token:LS.get('token',''),view:'home',area:null,ents:{},areas:[],entArea:{},hidden:{},
+ conn:'demo',err:'',log:[],bookings:LS.get('mode','demo')==='demo'?LS.get('bookings',null):[],occupied:LS.get('occupied',true),sheet:null,
+ homeName:'Studio 36',info:LS.get('info',{wifi:'Studio36-Guest',pass:'welcome36',phone:'+962 7 0000 0000'})};
+S.hubBk=false;
+const guestLink=()=>S.info.link||new URL('guest.html',location.href).href;
+function qrSvg(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+const dom=id=>id.split('.')[0];
+const list=d=>Object.values(S.ents).filter(e=>dom(e.entity_id)===d&&!S.hidden[e.entity_id]).sort((a,b)=>nm(a).localeCompare(nm(b)));
+const nm=e=>(S.lang==='ar'&&e.attributes.name_ar)||e.attributes.friendly_name||e.entity_id;
+const areaName=a=>(S.lang==='ar'&&a.name_ar)||a.name;
+const isOn=e=>{const d=dom(e.entity_id);if(d==='cover')return e.state!=='closed'&&e.state!=='unavailable';if(d==='climate')return e.state!=='off'&&e.state!=='unavailable';if(d==='lock')return e.state==='unlocked';return e.state==='on'};
+const dimmable=e=>{const m=e.attributes.supported_color_modes;return Array.isArray(m)&&m.some(x=>x!=='onoff')};
+const pct=e=>Math.round((e.attributes.brightness||0)/255*100);
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString(S.lang==='ar'?'ar-JO-u-nu-latn':'en-GB',{day:'numeric',month:'short'});
+
+/* ---------- demo home (Studio 36) ---------- */
+function demoLoad(){
+  S.homeName='Studio 36';
+  S.areas=[{id:'living',name:'Living',name_ar:'المعيشة'},{id:'bedroom',name:'Bedroom',name_ar:'غرفة النوم'},{id:'kitchen',name:'Kitchen',name_ar:'المطبخ'},{id:'bath',name:'Bathroom',name_ar:'الحمام'},{id:'entry',name:'Entrance',name_ar:'المدخل'}];
+  const E=(id,area,state,en,ar,attrs)=>{S.ents[id]={entity_id:id,state,attributes:Object.assign({friendly_name:en,name_ar:ar},attrs||{})};if(area)S.entArea[id]=area};
+  const dim={supported_color_modes:['brightness'],brightness:153},oo={supported_color_modes:['onoff']};
+  S.ents={};S.entArea={};
+  E('light.living_ceiling','living','on','Living room ceiling','سقف المعيشة',oo);
+  E('light.living_led','living','on','TV wall LED','إضاءة جدار التلفاز',dim);
+  E('light.bedroom_ceiling','bedroom','off','Bedroom ceiling','سقف غرفة النوم',oo);
+  E('light.bedroom_bedside','bedroom','off','Bedside lamps','إضاءة جانب السرير',Object.assign({},dim,{brightness:90}));
+  E('light.kitchen_counter','kitchen','on','Counter lights','إضاءة سطح المطبخ',oo);
+  E('light.bath_mirror','bath','off','Mirror light','إضاءة المرآة',oo);
+  E('light.entry','entry','off','Entrance light','إضاءة المدخل',oo);
+  E('cover.living_curtain','living','open','Curtain','الستارة',{current_position:100});
+  E('cover.bedroom_blackout','bedroom','closed','Blackout blind','ستارة التعتيم',{current_position:0});
+  E('climate.living_ac','living','heat','Air conditioner','المكيف',{temperature:23,current_temperature:21.5,hvac_modes:['off','cool','heat','auto'],min_temp:16,max_temp:30});
+  E('switch.water_heater','bath','on','Water heater','سخان الماء',{});
+  E('switch.hob','kitchen','off','Hob power','كهرباء الطباخ',{});
+  E('lock.front_door','entry','locked','Front door','الباب الرئيسي',{});
+  E('binary_sensor.front_door','entry','off','Door contact','حساس الباب',{device_class:'door'});
+  E('binary_sensor.entry_motion','entry','off','Entrance motion','حركة المدخل',{device_class:'motion'});
+  E('binary_sensor.kitchen_leak','kitchen','off','Kitchen leak sensor','حساس تسرب المطبخ',{device_class:'moisture'});
+  E('binary_sensor.bath_leak','bath','off','Bathroom leak sensor','حساس تسرب الحمام',{device_class:'moisture'});
+  E('binary_sensor.smoke','kitchen','off','Smoke detector','كاشف الدخان',{device_class:'smoke'});
+  E('sensor.living_temp','living','21.5','Temperature','الحرارة',{device_class:'temperature',unit_of_measurement:'°C'});
+  E('sensor.living_hum','living','44','Humidity','الرطوبة',{device_class:'humidity',unit_of_measurement:'%'});
+  E('sensor.power','','0','Power','الاستهلاك',{device_class:'power',unit_of_measurement:'W'});
+  E('camera.entrance','entry','idle','Entrance camera','كاميرا المدخل',{});
+  E('scene.welcome','','scening','Welcome','ترحيب',{icon_key:'spark'});
+  E('scene.evening','','scening','Evening','مساء',{icon_key:'sun'});
+  E('scene.movie','','scening','Movie','فيلم',{icon_key:'film'});
+  E('scene.sleep','','scening','Sleep','نوم',{icon_key:'moon'});
+  E('scene.away','','scening','Leaving','مغادرة',{icon_key:'leave'});
+  demoPower();
+  S.conn='demo';
+}
+function demoPower(){let w=45;list('light').forEach(l=>{if(l.state==='on')w+=dimmable(l)?Math.round(24*pct(l)/100):18});
+  if(S.ents['switch.water_heater'].state==='on')w+=1500;if(S.ents['switch.hob'].state==='on')w+=1200;if(S.ents['climate.living_ac'].state!=='off')w+=780;
+  S.ents['sensor.power'].state=String(w)}
+function demoSet(id,state,attrs){const e=S.ents[id];if(!e)return;const old=e.state;e.state=state;if(attrs)Object.assign(e.attributes,attrs);changed(e,old)}
+const SCENES={
+ welcome:()=>{['light.living_ceiling','light.entry','light.kitchen_counter'].forEach(i=>demoSet(i,'on'));demoSet('light.living_led','on',{brightness:178});demoSet('cover.living_curtain','open',{current_position:100});demoSet('climate.living_ac',seasonMode(),{temperature:23})},
+ evening:()=>{demoSet('light.living_ceiling','off');demoSet('light.living_led','on',{brightness:128});demoSet('light.bedroom_bedside','on',{brightness:102});demoSet('light.kitchen_counter','on');demoSet('cover.living_curtain','closed',{current_position:0})},
+ movie:()=>{list('light').forEach(l=>demoSet(l.entity_id,'off'));demoSet('light.living_led','on',{brightness:38});demoSet('cover.living_curtain','closed',{current_position:0})},
+ sleep:()=>{list('light').forEach(l=>demoSet(l.entity_id,'off'));list('cover').forEach(c=>demoSet(c.entity_id,'closed',{current_position:0}));demoSet('lock.front_door','locked');demoSet('climate.living_ac',S.ents['climate.living_ac'].state,{temperature:21})},
+ away:()=>{list('light').forEach(l=>demoSet(l.entity_id,'off'));demoSet('switch.hob','off');demoSet('climate.living_ac','off');demoSet('lock.front_door','locked')}
+};
+const seasonMode=()=>{const m=new Date().getMonth();return (m>=10||m<=2)?'heat':'cool'};
+function demoCall(d,svc,data){
+  const ids=[].concat(data.entity_id||[]);
+  ids.forEach(id=>{const e=S.ents[id];if(!e)return;
+    if(d==='scene'){(SCENES[id.split('.')[1]]||(()=>{}))();return}
+    if(d==='light'||d==='switch'){
+      if(svc==='turn_on')demoSet(id,'on',data.brightness!=null?{brightness:data.brightness}:null);
+      else if(svc==='turn_off')demoSet(id,'off');
+      else demoSet(id,e.state==='on'?'off':'on');
+    }else if(d==='cover'){
+      if(svc==='open_cover')demoSet(id,'open',{current_position:100});
+      else if(svc==='close_cover')demoSet(id,'closed',{current_position:0});
+      else if(svc==='set_cover_position')demoSet(id,data.position>0?'open':'closed',{current_position:data.position});
+    }else if(d==='climate'){
+      if(svc==='set_temperature')demoSet(id,e.state,{temperature:data.temperature});
+      else if(svc==='set_hvac_mode')demoSet(id,data.hvac_mode);
+      else if(svc==='turn_off')demoSet(id,'off');
+      else if(svc==='turn_on')demoSet(id,seasonMode());
+    }else if(d==='lock'){demoSet(id,svc==='lock'?'locked':'unlocked')}
+  });
+  demoPower();
+}
+
+/* ---------- Home Assistant connection ---------- */
+let ws=null,wsId=0,wsCb={},wsRetry=null,wsTries=0;
+function haConnect(){
+  haClose();S.err='';
+  let u=(S.url||'').trim().replace(/\/+$/,'');
+  if(!u||!S.token){S.conn='offline';render();return}
+  if(!/^https?:\/\//.test(u))u='http://'+u;
+  if(location.protocol==='https:'&&u.startsWith('http://')){S.conn='offline';S.err=t('mixed');render();return}
+  S.conn='connecting';render();
+  let sock;
+  try{sock=new WebSocket(u.replace(/^http/,'ws')+'/api/websocket')}catch(e){S.conn='offline';S.err=t('cantReach');render();return}
+  ws=sock;wsId=0;wsCb={};
+  sock.onmessage=ev=>{if(sock!==ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(m.type==='auth_required')sock.send(JSON.stringify({type:'auth',access_token:S.token}));
+    else if(m.type==='auth_invalid'){S.conn='offline';S.err=t('authBad');ws=null;sock.close();render()}
+    else if(m.type==='auth_ok'){wsTries=0;S.conn='online';haBoot()}
+    else if(m.type==='result'&&wsCb[m.id]){const cb=wsCb[m.id];delete wsCb[m.id];cb(m.success?m.result:null)}
+    else if(m.type==='event'&&m.event&&m.event.event_type==='state_changed'){const d=m.event.data;
+      if(!d.new_state){delete S.ents[d.entity_id]}else{const old=S.ents[d.entity_id];S.ents[d.entity_id]=d.new_state;changed(d.new_state,old&&old.state)}
+      soon()}
+  };
+  sock.onclose=()=>{if(sock!==ws)return;ws=null;if(S.mode!=='live')return;S.conn='offline';if(!S.err)S.err=t('cantReach');render();
+    wsTries++;wsRetry=setTimeout(haConnect,Math.min(30000,2000*wsTries))};
+  sock.onerror=()=>{};
+}
+function haClose(){clearTimeout(wsRetry);if(ws){const s=ws;ws=null;try{s.close()}catch(e){}}}
+function haSend(msg,cb){if(!ws||ws.readyState!==1)return false;msg.id=++wsId;if(cb)wsCb[msg.id]=cb;ws.send(JSON.stringify(msg));return true}
+function hubBookings(r){if(!r)return;S.hubBk=true;S.bookings=r.bookings||[];if(r.info&&(r.info.wifi||r.info.phone))Object.assign(S.info,r.info);soon()}
+function haBoot(){
+  S.hubBk=false;S.bookings=[];haSend({type:'shc/bookings/list'},hubBookings);
+  S.ents={};S.areas=[];S.entArea={};S.hidden={};S.homeName='';
+  haSend({type:'get_config'},r=>{if(r&&r.location_name){S.homeName=r.location_name;soon()}});
+  haSend({type:'get_states'},r=>{(r||[]).forEach(e=>S.ents[e.entity_id]=e);soon()});
+  haSend({type:'subscribe_events',event_type:'state_changed'});
+  let devArea={},entReg=null,done=0;
+  const join=()=>{if(++done<3||!entReg)return;entReg.forEach(e=>{const a=e.area_id||devArea[e.device_id];if(a)S.entArea[e.entity_id]=a;if(e.hidden_by||e.disabled_by||e.entity_category)S.hidden[e.entity_id]=1});soon()};
+  haSend({type:'config/area_registry/list'},r=>{S.areas=(r||[]).map(a=>({id:a.area_id,name:a.name}));join()});
+  haSend({type:'config/device_registry/list'},r=>{(r||[]).forEach(d=>devArea[d.id]=d.area_id);join()});
+  haSend({type:'config/entity_registry/list'},r=>{entReg=r||[];join()});
+  render();
+}
+function call(d,svc,data){
+  if(S.mode==='demo'){demoCall(d,svc,data);soon();return}
+  const sd=Object.assign({},data),target={entity_id:sd.entity_id};delete sd.entity_id;
+  if(!haSend({type:'call_service',domain:d,service:svc,service_data:sd,target}))toast(t('offline'));
+}
+
+/* ---------- activity + alerts ---------- */
+const ALERT={moisture:'alertLeak',smoke:'alertSmoke',gas:'alertGas'};
+function changed(e,old){
+  if(old===undefined||old===e.state)return;
+  const d=dom(e.entity_id),dc=e.attributes.device_class;let txt=null,bad=false;
+  if(d==='binary_sensor'&&ALERT[dc]){txt=e.state==='on'?t(ALERT[dc]):null;bad=true}
+  else if(d==='binary_sensor'&&dc==='door')txt=e.state==='on'?t('open'):t('closed');
+  else if(d==='lock')txt=e.state==='locked'?t('locked'):e.state==='unlocked'?t('unlocked'):null;
+  if(txt){S.log.unshift({id:e.entity_id,txt,bad,at:new Date()});S.log.length=Math.min(S.log.length,30);if(bad)toast(nm(e)+': '+txt)}
+}
+const alerts=()=>list('binary_sensor').filter(e=>ALERT[e.attributes.device_class]&&e.state==='on');
+
+/* ---------- host: bookings + routines ---------- */
+function seedBookings(){if(S.bookings)return;if(S.mode!=='demo'){S.bookings=[];return}S.bookings=[{id:1,guest:'Lina Haddad',from:addDays(-1),to:addDays(2),code:'482913'},{id:2,guest:'Omar Khalil',from:addDays(4),to:addDays(7),code:'730156'}];}
+const bStatus=b=>{const d=iso(new Date());return d<b.from?'upcoming':d>b.to?'past':'inStay'};
+const newCode=()=>{let c='';const a=new Uint32Array(6);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*1e9)}).getRandomValues(a);a.forEach(n=>c+=n%10);return c};
+function routine(kind){
+  const all=(d,svc,extra)=>{const ids=list(d).filter(e=>e.state!=='unavailable').map(e=>e.entity_id);if(ids.length)call(d,svc,Object.assign({entity_id:ids},extra||{}))};
+  const script=S.ents['script.shc_'+(kind==='arrive'?'arrival':'checkout')];
+  if(S.mode==='live'&&script){call('script','turn_on',{entity_id:script.entity_id})}
+  else if(kind==='arrive'){
+    if(S.ents['scene.welcome'])call('scene','turn_on',{entity_id:'scene.welcome'});
+    if(S.mode==='demo')call('switch','turn_on',{entity_id:'switch.water_heater'});else all('switch','turn_on');
+    list('climate').forEach(c=>{const m=(c.attributes.hvac_modes||[]).includes(seasonMode())?seasonMode():null;if(m)call('climate','set_hvac_mode',{entity_id:c.entity_id,hvac_mode:m});call('climate','set_temperature',{entity_id:c.entity_id,temperature:23})});
+  }else{
+    all('light','turn_off');all('switch','turn_off');all('climate','turn_off');all('cover','close_cover');all('lock','lock');
+  }
+  S.occupied=kind==='arrive';LS.set('occupied',S.occupied);toast(t(kind==='arrive'?'prepDone':'coDone'));render();
+}
+
+/* ---------- rendering ---------- */
+let pend=null;const soon=()=>{if(pend)return;pend=setTimeout(()=>{pend=null;render()},60)};
+let toastT=null;function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),2600)}
+function stateText(e){
+  const d=dom(e.entity_id),s=e.state,a=e.attributes;
+  if(s==='unavailable'||s==='unknown')return t('unavailable');
+  if(d==='light')return s==='on'?(dimmable(e)&&a.brightness?t('on')+' · '+pct(e)+'%':t('on')):t('off');
+  if(d==='switch')return s==='on'?t('on'):t('off');
+  if(d==='cover')return (T[S.lang][s]?t(s):s)+(a.current_position!=null&&a.current_position>0&&a.current_position<100?' · '+a.current_position+'%':'');
+  if(d==='climate')return s==='off'?t('off'):t(s)+(a.temperature!=null?' · '+a.temperature+'°':'');
+  if(d==='lock')return s==='locked'?t('locked'):s==='unlocked'?t('unlocked'):s;
+  return s;
+}
+function tile(e){
+  const d=dom(e.entity_id),on=isOn(e),na=e.state==='unavailable';
+  const act=(d==='cover'||d==='climate'||d==='lock')?'sheet':'toggle';
+  const more=(d==='light'&&dimmable(e))?`<button class="more" data-act="sheet" data-id="${esc(e.entity_id)}" aria-label="${esc(t('brightness'))}">${ic('dots')}</button>`:'';
+  const icon=d==='lock'?(on?'unlock':'lock'):d;
+  return `<div class="tile${on?' on':''}${na?' na':''}" role="button" tabindex="0" data-act="${act}" data-id="${esc(e.entity_id)}" aria-pressed="${on}">
+    <span class="ic">${ic(icon)}</span><span class="nm">${esc(nm(e))}</span><span class="st">${esc(stateText(e))}</span>${more}</div>`;
+}
+function sensorRow(e){
+  const d=dom(e.entity_id),dc=e.attributes.device_class;let tag,cls='',icon='spark';
+  if(d==='sensor'){tag=esc(e.state)+' '+esc(e.attributes.unit_of_measurement||'');icon=dc==='temperature'?'climate':dc==='power'?'bolt':dc==='humidity'?'moisture':'spark'}
+  else{const on=e.state==='on';icon=IC[dc]?dc:'spark';
+    if(dc==='moisture'){tag=on?t('wet'):t('dry_');cls=on?'bad':'ok'}
+    else if(dc==='smoke'||dc==='gas'){tag=on?t('smokeOn'):t('clear');cls=on?'bad':'ok'}
+    else if(dc==='door'||dc==='window'){tag=on?t('open'):t('closed');cls=on?'on':'';icon='door'}
+    else if(dc==='motion'||dc==='occupancy'){tag=on?t('motionOn'):t('noMotion');cls=on?'on':'';icon='motion'}
+    else tag=on?t('on'):t('off')}
+  return `<div class="row">${ic(icon)}<div class="g"><b>${esc(nm(e))}</b></div><span class="tag ${cls}">${tag}</span></div>`;
+}
+const alertBanner=()=>alerts().map(e=>`<div class="alert" role="alert">${ic('warn')}<span>${esc(t(ALERT[e.attributes.device_class]))} · ${esc(nm(e))}</span></div>`).join('');
+function connPill(){const c=S.conn;const cls=c==='demo'?'demo':c==='online'?'ok':c==='offline'?'bad':'';return `<span class="pill ${cls}"><i></i>${esc(t(c))}</span>`}
+
+function vHome(){
+  const h=new Date().getHours(),greet=h<12?'morning':h<17?'afternoon':'evening';
+  const temp=list('sensor').find(e=>e.attributes.device_class==='temperature'&&!isNaN(parseFloat(e.state))),cl=list('climate')[0];
+  const tval=temp?Math.round(parseFloat(temp.state)*10)/10:cl&&cl.attributes.current_temperature;
+  const lon=list('light').filter(e=>e.state==='on').length,lk=list('lock')[0];
+  const pw=list('sensor').find(e=>e.attributes.device_class==='power'&&!isNaN(parseFloat(e.state)));
+  const pwv=pw?(parseFloat(pw.state)>=1000?(parseFloat(pw.state)/1000).toFixed(1)+' kW':Math.round(parseFloat(pw.state))+' W'):'–';
+  const sc=list('scene'),onNow=[...list('light'),...list('switch')].filter(e=>e.state==='on');
+  return `<div class="top"><div><h1>${esc(t(greet))}</h1><p>${esc(S.homeName||t('home'))}</p></div>${connPill()}</div>
+  ${S.err?`<div class="alert">${ic('warn')}<span>${esc(S.err)}</span></div>`:''}${alertBanner()}
+  <div class="stats">
+    <div class="stat"><b>${tval!=null?esc(tval)+'°':'–'}</b><span>${esc(t('inside'))}</span></div>
+    <div class="stat"><b>${lon}</b><span>${esc(t('lightsOn'))}</span></div>
+    <div class="stat${lk&&lk.state==='unlocked'?' warn':''}"><b>${lk?ic(lk.state==='locked'?'lock':'unlock'):'–'}</b><span>${esc(lk?stateText(lk):t('door'))}</span></div>
+    <div class="stat"><b>${esc(pwv)}</b><span>${esc(t('power'))}</span></div>
+  </div>
+  ${sc.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${sc.map(e=>`<button class="scene" data-act="scene" data-id="${esc(e.entity_id)}">${ic(e.attributes.icon_key||'spark')}<span>${esc(nm(e))}</span></button>`).join('')}</div></section>`:''}
+  ${cl?`<section><h2>${esc(t('temperature'))}</h2><div class="grid">${list('climate').map(tile).join('')}</div></section>`:''}
+  <section><h2>${esc(t('onNow'))}</h2>${onNow.length?`<div class="grid">${onNow.map(tile).join('')}</div><button class="btn ghost" data-act="alloff">${ic('switch')}${esc(t('allOff'))}</button>`:`<p class="note">${esc(t('nothingOn'))}</p>`}</section>`;
+}
+const CTRL=['light','switch','cover','climate','lock'];
+function vRooms(){
+  const byArea={};Object.values(S.ents).forEach(e=>{const d=dom(e.entity_id);if(S.hidden[e.entity_id])return;if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(byArea[a]=byArea[a]||[]).push(e)});
+  const areas=S.areas.filter(a=>byArea[a.id]);if(byArea._other&&byArea._other.some(e=>CTRL.includes(dom(e.entity_id))))areas.push({id:'_other',name:t('other')});
+  if(!areas.find(a=>a.id===S.area))S.area=areas[0]?areas[0].id:null;
+  const es=(byArea[S.area]||[]).sort((a,b)=>CTRL.indexOf(dom(a.entity_id))-CTRL.indexOf(dom(b.entity_id))||nm(a).localeCompare(nm(b)));
+  const ctrl=es.filter(e=>CTRL.includes(dom(e.entity_id))),sens=es.filter(e=>!CTRL.includes(dom(e.entity_id))).slice(0,S.area==='_other'?0:12);
+  return `<div class="top"><h1>${esc(t('rooms'))}</h1>${connPill()}</div>
+  <div class="chips" id="chips">${areas.map(a=>`<button class="chip${a.id===S.area?' sel':''}" data-act="area" data-id="${esc(a.id)}">${esc(areaName(a))}</button>`).join('')}</div>
+  ${ctrl.length?`<div class="grid">${ctrl.map(tile).join('')}</div>`:`<p class="note">${esc(t('noDevices'))}</p>`}
+  ${sens.length?`<section><h2>${esc(t('sensors'))}</h2><div class="card rows">${sens.map(sensorRow).join('')}</div></section>`:''}`;
+}
+function vSecurity(){
+  const locks=list('lock'),bs=list('binary_sensor').filter(e=>['door','window','motion','occupancy','moisture','smoke','gas'].includes(e.attributes.device_class)),cams=list('camera');
+  return `<div class="top"><h1>${esc(t('security'))}</h1>${connPill()}</div>${alertBanner()}
+  ${locks.map(l=>`<div class="card lockcard${l.state==='unlocked'?' open':''}"><span class="big">${ic(l.state==='unlocked'?'unlock':'lock')}</span><div class="g" style="flex:1;min-width:0"><b>${esc(nm(l))}</b><br><small class="note">${esc(stateText(l))}</small></div><button class="btn sm ${l.state==='unlocked'?'':'ghost'}" data-act="${l.state==='unlocked'?'lock':'sheet'}" data-id="${esc(l.entity_id)}">${esc(l.state==='unlocked'?t('lockDoor'):t('unlockDoor'))}</button></div>`).join('')}
+  ${bs.length?`<section><h2>${esc(t('sensors'))}</h2><div class="card rows">${bs.map(sensorRow).join('')}</div></section>`:''}
+  ${cams.length?`<section><h2>${esc(t('cameras'))}</h2>${cams.map(c=>`<div class="card"><div class="cam"><div>${ic('camera')}<br>${esc(nm(c))}<br>${esc(t('camNote'))}</div></div></div>`).join('')}</section>`:''}
+  <section><h2>${esc(t('activity'))}</h2>${S.log.length?`<div class="card rows">${S.log.map(l=>{const e=S.ents[l.id];return `<div class="row"><div class="g"><b>${esc(e?nm(e):l.id)}</b><small>${esc(l.at.toLocaleTimeString(S.lang==='ar'?'ar-JO-u-nu-latn':'en-GB',{hour:'2-digit',minute:'2-digit'}))}</small></div><span class="tag ${l.bad?'bad':''}">${esc(l.txt)}</span></div>`}).join('')}</div>`:`<p class="note">${esc(t('noActivity'))}</p>`}</section>`;
+}
+function vHost(){
+  seedBookings();const order={inStay:0,upcoming:1,past:2};
+  const bks=S.bookings.slice().sort((a,b)=>order[bStatus(a)]-order[bStatus(b)]||a.from.localeCompare(b.from));
+  return `<div class="top"><h1>${esc(t('host'))}</h1>${connPill()}</div>${alertBanner()}
+  <div class="card form"><div class="row" style="padding:0"><div class="g"><small>${esc(t('stay'))}</small><b>${esc(S.occupied?t('ready'):t('between'))}</b></div><span class="tag ${S.occupied?'ok':''}">${ic(S.occupied?'spark':'switch')}</span></div>
+    <div class="btns"><button class="btn" data-act="arrive">${esc(t('prepare'))}</button><button class="btn ghost" data-act="checkout">${esc(t('checkout'))}</button></div>
+    ${S.mode==='live'?`<p class="note">${esc(t('hostLiveNote'))}</p>`:''}</div>
+  <section><div class="top" style="align-items:center"><h2>${esc(t('bookings'))}</h2><button class="btn sm" data-act="newbk">${esc(t('newBooking'))}</button></div>
+  ${bks.length?bks.map(b=>{const st=bStatus(b);return `<div class="card form"><div class="row" style="padding:0"><div class="g"><b>${esc(b.guest)}</b><small>${esc(fmtDate(b.from))} – ${esc(fmtDate(b.to))}</small></div><span class="tag ${st==='inStay'?'ok':''}">${esc(t(st))}</span></div>
+    ${st!=='past'?`<div class="row" style="padding:0;border:0"><div class="g"><small>${esc(t('doorCode'))}</small><span class="code">${esc(b.code)}</span></div></div>`:''}
+    <div class="btns">${st!=='past'?`<button class="btn sm ghost" data-act="copybk" data-id="${b.id}">${esc(t('copyMsg'))}</button>`:''}<button class="btn sm ghost" data-act="delbk" data-id="${b.id}">${esc(t('remove'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('noBookings'))}</p>`}</section>
+  <section><h2>${esc(t('guestPhone'))}</h2><div class="card form"><div class="qr">${qrSvg(guestLink())}</div><p class="note">${esc(t('qrNote'))}</p>
+    <div class="g"><small class="note">${esc(t('guestLink'))}</small><div dir="ltr" style="overflow-wrap:anywhere;font-size:13.5px">${esc(guestLink())}</div></div>
+    <p class="note">${esc(S.mode==='demo'?t('qrDemo'):S.hubBk?t('gwOn'):t('gwOff'))}</p><button class="btn" data-act="gpreview">${esc(t('previewGuest'))}</button></div></section>`;
+}
+function vSettings(){
+  return `<div class="top"><h1>${esc(t('settings'))}</h1>${connPill()}</div>
+  <section><h2>${esc(t('language'))}</h2><div class="seg"><button class="${S.lang==='en'?'sel':''}" data-act="lang" data-id="en">English</button><button class="${S.lang==='ar'?'sel':''}" data-act="lang" data-id="ar">العربية</button></div></section>
+  <section><h2>${esc(t('connection'))}</h2><div class="seg"><button class="${S.mode==='demo'?'sel':''}" data-act="mode" data-id="demo">${esc(t('demoMode'))}</button><button class="${S.mode==='live'?'sel':''}" data-act="mode" data-id="live">${esc(t('liveMode'))}</button></div>
+  ${S.mode==='live'?`<div class="card form">${S.err?`<div class="alert">${ic('warn')}<span>${esc(S.err)}</span></div>`:''}
+    <label class="f" for="f-url">${esc(t('hubUrl'))}<input id="f-url" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" dir="ltr" placeholder="http://homeassistant.local:8123" value="${esc(S.url)}"></label>
+    <label class="f" for="f-token">${esc(t('token'))}<input id="f-token" type="password" autocomplete="off" dir="ltr" value="${esc(S.token)}"></label>
+    <button class="btn" data-act="connect">${esc(t('connect'))}</button><p class="note">${esc(t('connNote'))}</p></div>`
+   :`<div class="card form"><b>${esc(t('demoTools'))}</b><button class="btn ghost" data-act="leak">${ic('moisture')}${esc(S.ents['binary_sensor.kitchen_leak']&&S.ents['binary_sensor.kitchen_leak'].state==='on'?t('clearLeak'):t('simLeak'))}</button></div>`}</section>
+  <section><h2>${esc(t('guestInfo'))}</h2><div class="card form"><div class="two"><label class="f" for="f-wifi">${esc(t('wifiName'))}<input id="f-wifi" dir="ltr" data-info="wifi" value="${esc(S.info.wifi)}"></label><label class="f" for="f-pass">${esc(t('wifiPass'))}<input id="f-pass" dir="ltr" data-info="pass" value="${esc(S.info.pass)}"></label></div><label class="f" for="f-link">${esc(t('guestLink'))}<input id="f-link" type="url" dir="ltr" data-info="link" placeholder="${esc(new URL('guest.html',location.href).href)}" value="${esc(S.info.link||'')}"></label><label class="f" for="f-phone">${esc(t('hostPhone'))}<input id="f-phone" type="tel" dir="ltr" data-info="phone" value="${esc(S.info.phone)}"></label></div></section>
+  <section><h2>${esc(t('install'))}</h2><div class="card"><ol class="steps"><li>${esc(t('inst1'))}</li><li>${esc(t('inst2'))}</li><li>${esc(t('inst3'))}</li><li>${esc(t('inst4'))}</li></ol></div></section>
+  <p class="note">Smart Home Co. · ${esc(t('about'))}</p>`;
+}
+function render(){
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  const app=document.getElementById('app'),nav=document.getElementById('nav');
+  const ae=document.activeElement;if(ae&&app.contains(ae)&&ae.tagName==='INPUT')return; // do not disturb typing
+  const chips=document.getElementById('chips'),sl=chips?chips.scrollLeft:0;
+  {app.innerHTML=({home:vHome,rooms:vRooms,security:vSecurity,host:vHost,settings:vSettings})[S.view]();nav.style.display='';
+    nav.innerHTML='<div>'+['home','rooms','security','host','settings'].map(v=>`<button class="${S.view===v?'sel':''}" data-act="nav" data-id="${v}" ${S.view===v?'aria-current="page"':''}>${ic(v==='security'?'shield':v==='host'?'key':v)}<span>${esc(t(v))}</span></button>`).join('')+'</div>'}
+  const c2=document.getElementById('chips');if(c2)c2.scrollLeft=sl;
+  if(S.sheet&&!dragging)renderSheet();
+}
+
+/* ---------- sheets ---------- */
+let dragging=false;
+function renderSheet(){
+  const o=document.getElementById('over');if(!S.sheet){o.innerHTML='';return}
+  let body='',title='';
+  if(S.sheet.type==='booking'){title=t('newBooking');
+    body=`<form class="form" id="bkform"><label class="f" for="b-n">${esc(t('guestName'))}<input id="b-n" required autocomplete="off"></label><div class="two"><label class="f" for="b-f">${esc(t('from'))}<input id="b-f" type="date" required value="${addDays(1)}"></label><label class="f" for="b-t">${esc(t('to'))}<input id="b-t" type="date" required value="${addDays(3)}"></label></div><button class="btn" type="submit">${esc(t('save'))}</button></form>`}
+  else{const e=S.ents[S.sheet.id];if(!e){S.sheet=null;o.innerHTML='';return}
+    const d=dom(e.entity_id),a=e.attributes,id=esc(e.entity_id);title=nm(e);
+    if(d==='light')body=`<div class="bigval">${e.state==='on'?pct(e)+'%':esc(t('off'))}</div><label class="f" for="r-b">${esc(t('brightness'))}<input id="r-b" type="range" min="1" max="100" value="${e.state==='on'?pct(e):50}" data-range="bri" data-id="${id}"></label><button class="btn ghost" data-act="toggle" data-id="${id}">${esc(e.state==='on'?t('off'):t('on'))}</button>`;
+    else if(d==='cover')body=`<div class="bigval">${a.current_position!=null?a.current_position+'%':esc(stateText(e))}</div>${a.current_position!=null?`<label class="f" for="r-p">${esc(t('position'))}<input id="r-p" type="range" min="0" max="100" value="${a.current_position}" data-range="pos" data-id="${id}"></label>`:''}<div class="btns"><button class="btn" data-act="cover" data-s="open_cover" data-id="${id}">${esc(t('openAll'))}</button><button class="btn ghost" data-act="cover" data-s="stop_cover" data-id="${id}">${esc(t('stop'))}</button><button class="btn" data-act="cover" data-s="close_cover" data-id="${id}">${esc(t('closeAll'))}</button></div>`;
+    else if(d==='climate')body=`<p class="note" style="text-align:center">${esc(t('now'))} ${a.current_temperature!=null?esc(a.current_temperature)+'°':'–'}</p><div class="stepper"><button data-act="temp" data-id="${id}" data-d="-1" aria-label="-">−</button><div class="bigval">${a.temperature!=null?esc(a.temperature)+'°':'–'}</div><button data-act="temp" data-id="${id}" data-d="1" aria-label="+">+</button></div><div class="seg">${(a.hvac_modes||['off']).map(m=>`<button class="${e.state===m?'sel':''}" data-act="hvac" data-s="${esc(m)}" data-id="${id}">${esc(T[S.lang][m]?t(m):m)}</button>`).join('')}</div>`;
+    else if(d==='lock')body=e.state==='unlocked'?`<button class="btn" data-act="lock" data-id="${id}">${esc(t('lockDoor'))}</button>`:`<p class="note">${esc(t('unlockAsk'))}</p><div class="btns"><button class="btn ghost" data-act="close">${esc(t('cancel'))}</button><button class="btn danger" data-act="unlock" data-id="${id}">${esc(t('unlockDoor'))}</button></div>`;
+  }
+  o.innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="${esc(t('cancel'))}">${ic('x')}</button></header>${body}</div></div>`;
+}
+const openSheet=s=>{S.sheet=s;renderSheet()},closeSheet=()=>{S.sheet=null;dragging=false;renderSheet()};
+
+/* ---------- actions ---------- */
+function act(a,el){
+  const id=el.dataset.id,e=id&&S.ents[id];
+  switch(a){
+    case 'nav':S.view=id;S.sheet=null;renderSheet();window.scrollTo(0,0);break;
+    case 'area':S.area=id;break;
+    case 'toggle':if(e)call(dom(id),e.state==='on'?'turn_off':'turn_on',{entity_id:id});break;
+    case 'sheet':openSheet({id});return;
+    case 'scene':call('scene','turn_on',{entity_id:id});if(e)toast(nm(e));break;
+    case 'alloff':['light','switch'].forEach(d=>{const ids=list(d).filter(x=>x.state==='on').map(x=>x.entity_id);if(ids.length)call(d,'turn_off',{entity_id:ids})});break;
+    case 'cover':call('cover',el.dataset.s,{entity_id:id});break;
+    case 'covertoggle':if(e)call('cover',e.state==='closed'?'open_cover':'close_cover',{entity_id:id});break;
+    case 'temp':if(e){const a2=e.attributes,cur=a2.temperature!=null?a2.temperature:23,v=Math.max(a2.min_temp||16,Math.min(a2.max_temp||30,cur+Number(el.dataset.d)));if(e.state==='off')call('climate','turn_on',{entity_id:id});call('climate','set_temperature',{entity_id:id,temperature:v})}break;
+    case 'hvac':call('climate','set_hvac_mode',{entity_id:id,hvac_mode:el.dataset.s});break;
+    case 'lock':call('lock','lock',{entity_id:id});S.sheet=null;renderSheet();break;
+    case 'unlock':call('lock','unlock',{entity_id:id});S.sheet=null;renderSheet();break;
+    case 'close':closeSheet();return;
+    case 'scrim':return;
+    case 'arrive':routine('arrive');return;
+    case 'checkout':routine('checkout');return;
+    case 'newbk':openSheet({type:'booking'});return;
+    case 'delbk':if(S.hubBk){haSend({type:'shc/bookings/delete',booking_id:id},hubBookings);return}S.bookings=S.bookings.filter(b=>String(b.id)!==id);if(S.mode==='demo')LS.set('bookings',S.bookings);break;
+    case 'copybk':{const b=S.bookings.find(x=>String(x.id)===id);if(b){const m=t('msgGuest')(b.guest.split(' ')[0],S.homeName||'',b.code,fmtDate(b.from),fmtDate(b.to));
+      (navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast(t('copied')),()=>toast(m))}return}
+    case 'gpreview':document.getElementById('over').innerHTML=`<div class="gframe"><button class="btn sm" data-act="gclose">${esc(t('backHost'))}</button><iframe src="guest.html#demo" title="${esc(t('previewGuest'))}"></iframe></div>`;return;
+    case 'gclose':document.getElementById('over').innerHTML='';return;
+    case 'lang':S.lang=id;LS.set('lang',id);break;
+    case 'mode':setMode(id);return;
+    case 'connect':{const u=document.getElementById('f-url'),k=document.getElementById('f-token');S.url=u.value.trim();S.token=k.value.trim();LS.set('url',S.url);LS.set('token',S.token);document.activeElement&&document.activeElement.blur();haConnect();return}
+    case 'leak':{const l=S.ents['binary_sensor.kitchen_leak'];if(l){demoSet(l.entity_id,l.state==='on'?'off':'on')}break}
+  }
+  render();
+}
+function setMode(m){S.mode=m;LS.set('mode',m);S.err='';S.log=[];S.area=null;haClose();
+  S.hubBk=false;S.bookings=m==='demo'?LS.get('bookings',null):[];
+  if(m==='demo'){demoLoad()}else{S.ents={};S.areas=[];S.entArea={};S.conn='offline';if(!S.url&&/^https?:/.test(location.protocol)&&location.pathname.startsWith('/local/'))S.url=location.origin;haConnect()}
+  render()}
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]');if(!el)return;
+  if(el.dataset.act==='scrim'){if(ev.target===el)closeSheet();return}
+  act(el.dataset.act,el)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeSheet();
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('div[data-act]')){ev.preventDefault();act(ev.target.dataset.act,ev.target)}});
+document.addEventListener('input',ev=>{const el=ev.target;
+  if(el.dataset.range){dragging=true;const bv=el.closest('.sheet').querySelector('.bigval');if(bv)bv.textContent=el.value+'%'}
+  if(el.dataset.info){S.info[el.dataset.info]=el.value;LS.set('info',S.info)}});
+document.addEventListener('change',ev=>{if(ev.target.dataset.info&&S.hubBk)haSend({type:'shc/info/set',info:{wifi:S.info.wifi,pass:S.info.pass,phone:S.info.phone}})});
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset.range)return;dragging=false;const v=Number(el.value);
+  if(el.dataset.range==='bri')call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(v*2.55)});
+  else call('cover','set_cover_position',{entity_id:el.dataset.id,position:v})});
+document.addEventListener('submit',ev=>{ev.preventDefault();
+  if(ev.target.id!=='bkform')return;
+  const n=document.getElementById('b-n').value.trim(),f=document.getElementById('b-f').value,to=document.getElementById('b-t').value;if(!n||!f||!to||to<f)return;
+  if(S.hubBk){haSend({type:'shc/bookings/add',guest:n,from:f,to},hubBookings);closeSheet();return}
+  seedBookings();S.bookings.push({id:Date.now(),guest:n,from:f,to,code:newCode()});if(S.mode==='demo')LS.set('bookings',S.bookings);closeSheet();render()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!pend)soon()},50));
+/* ---------- start ---------- */
+if(S.mode==='live'&&S.url&&S.token){S.conn='offline';haConnect()}else{S.mode='demo';demoLoad()}
+render();
+setInterval(()=>{if(S.mode!=='demo')return;const s=S.ents['sensor.living_temp'],c=S.ents['climate.living_ac'];if(!s||!c)return;
+  let v=parseFloat(s.state);const target=c.state==='off'?19:c.attributes.temperature;v+=Math.sign(target-v)*Math.min(.1,Math.abs(target-v));v=Math.round(v*10)/10;s.state=String(v);c.attributes.current_temperature=v;soon()},6000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mode==='live'&&!ws)haConnect()});
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
