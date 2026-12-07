@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio 36 3D Design</title>
+<style>
+/* Layout idea: the model fills the screen; a slim top bar of views, a floating card for the tapped part. One dark gallery world by choice. */
+:root{color-scheme:dark;--bg:#141312;--panel:rgba(27,25,22,.86);--line:#3a352e;--ink:#f3eee4;--ink-2:#b5ab9b;--gold:#d9b877;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;padding:14px 16px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.top>*{pointer-events:auto}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;pointer-events:none;align-self:flex-start;padding:7px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+h1{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}
+.title span{color:var(--ink-2);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);white-space:nowrap}
+.chip:disabled{opacity:.4;cursor:default}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1b1917;font-weight:600}
+.lab{flex:0 0 auto;align-self:center;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.sep{flex:0 0 1px;background:var(--line);margin:6px 4px}
+.hs{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--gold);background:rgba(27,25,22,.8);padding:0;pointer-events:auto;display:grid;place-items:center;will-change:transform}
+.hs svg{width:16px;height:16px}.hs path{stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hs span{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(15,14,13,.92);border:1px solid var(--line);opacity:0;pointer-events:none}
+.hs:hover span,.hs:focus-visible span,.hs.sel span{opacity:1}
+.hs.sel{background:var(--gold)}.hs.sel path{stroke:#1b1917}
+.dim{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font-size:12px;line-height:1.25;padding:5px 10px;border-radius:8px;background:rgba(15,14,13,.78);border:1px solid var(--line);white-space:nowrap}
+.dim b{display:block;font-size:11px;letter-spacing:.1em;color:var(--gold)}
+.card{position:absolute;right:16px;bottom:16px;width:min(360px,calc(100% - 32px));max-height:55%;overflow:auto;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:18px;margin:0;font-weight:600}
+.card .k{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.card h3{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 2px;font-weight:600}
+.card p{margin:0;color:#ddd5c6}
+.card .x{position:absolute;right:10px;top:8px;width:36px;height:36px;border-radius:50%;border:none;background:none;font-size:20px;color:var(--ink-2)}
+.hint{position:absolute;left:16px;bottom:16px;color:var(--ink-2);font-size:12.5px;max-width:50%;padding:6px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--ink-2);text-align:center;padding:24px}
+@media (max-width:640px){h1{font-size:17px}.hint{display:none}.card{left:16px;right:16px;width:auto;max-height:45%}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D model of the Studio 36 interior. Drag to look around."></canvas>
+<div id="layer"></div>
+<div class="top">
+  <div class="title"><h1>Studio 36 3D Design</h1><span>Interior Rev G with the Rev D smart parts fitted</span></div>
+  <div class="chips" id="views"></div>
+  <div class="chips" id="panos"><span class="lab">Photoreal 360°</span></div>
+  <div class="chips">
+    <button class="chip" id="tDay" aria-pressed="true">Daylight</button>
+    <button class="chip" id="tEve" aria-pressed="false">Evening</button>
+    <span class="sep"></span>
+    <button class="chip" id="tParts" aria-pressed="true">Smart parts</button>
+    <button class="chip" id="tDims" aria-pressed="true">Room sizes</button>
+  </div>
+</div>
+<aside class="card" id="card" hidden></aside>
+<div class="hint">Drag to orbit or look around. The 360° rooms are fully rendered images. Pinch or scroll to zoom. Tap a gold marker to see what a part does.</div>
+<div class="load" id="load">Loading the model…</div>
+<script>window.addEventListener("error",function(e){var l=document.getElementById("load");if(l&&!l.hidden)l.textContent="The 3D view hit a problem: "+(e.message||"a file did not load")+". Reload to try again.";},true);</script>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="model.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},T=window.THREE;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+var IC={
+ sw:"M-5 -7h10v14h-10zM-2 -3h4v6h-4z", rm:"M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M-2 -2h.1M2 -2h.1M-2 2h.1M2 2h.1",
+ lock:"M-5 -1h10v7h-10zM-3 -1v-3a3 3 0 0 1 6 0v3", cam:"M-7 -3h9v6h-9zM2 -1l5 -2v6l-5 -2",
+ door:"M-4 -7h8v14h-8zM1 0h.1", walk:"M0 -6h.1M0 -3v5M0 2l-3 5M0 2l3 5M-4 -1h8",
+ drop:"M0 -7c4 5 5 7 5 9a5 5 0 0 1 -10 0c0 -2 1 -4 5 -9z", board:"M-6 -6h12v12h-12zM-2 -6v12M2 -6v12M-6 0h12",
+ hub:"M-6 -3l6 -3l6 3v6l-6 3l-6 -3zM-6 -3l6 3l6 -3M0 0v6", net:"M-6 3h12v3h-12zM-3 3v-7M3 3v-7",
+ air:"M-6 -1a8 8 0 0 1 12 0M-3.5 2a5 5 0 0 1 7 0M0 5h.1", smoke:"M-6 0a6 6 0 0 1 12 0zM-6 0h12M0 3v3",
+ led:"M-7 3h14M-5 -1v-3M0 -1v-4M5 -1v-3", ir:"M0 -7v14M-6 -3.5l12 7M-6 3.5l12 -7", temp:"M-1.5 -7h3v8a3 3 0 1 1 -3 0z",
+ phone:"M-4 -7h8v14h-8zM-1 5h2"
+};
+var P=[
+ {id:"s1",x:45,y:270,ic:"sw",name:"Entry wall switch",where:"Entry, beside the front door",hub:false,
+  what:"A three-button wall switch (Sonoff SwitchMan ZBM5). It looks and works like a normal switch.",
+  how:"Each button has its own relay inside the wall box. Pressing it switches the mains to one light group directly. The switch also reports its state to the hub by Zigbee radio and repeats the signal for battery devices nearby.",
+  off:"Works exactly the same. The relay is in the wall, not in the hub."},
+ {id:"r1",x:82,y:270,ic:"rm",name:"Entry remote",where:"Stuck on the wall beside the entry switch",hub:false,
+  what:"A four-button battery remote (Sonoff SNZB-01M). No cable, so it can move.",
+  how:"Buttons 1 and 2 are bound: the remote talks straight to the LED controller by radio, with nothing in between. Buttons 3 and 4 ask the hub to run a scene.",
+  off:"Buttons 1 and 2 still work. Buttons 3 and 4 do nothing until the hub is back."},
+ {id:"lock",x:48,y:330,ic:"lock",name:"Front door lock",where:"Front door",hub:false,
+  what:"A battery keypad lock on the front door, with a normal key as backup.",
+  how:"The lock stores door codes in its own memory. The hub adds a new code for each booking and removes it at checkout.",
+  off:"Stored codes and the key still open the door. New codes cannot be added until the hub is back."},
+ {id:"cam",x:12,y:278,ic:"cam",name:"Corridor camera",where:"Above the front door, outside",hub:true,
+  what:"A camera on a network cable, facing the shared corridor only.",
+  how:"One cable carries power and video to the hub. Only the host can see it; it is on the Admin network that guests cannot reach, and the listing discloses it.",
+  off:"The camera has power but nothing records or shows the picture."},
+ {id:"contact",x:48,y:378,ic:"door",name:"Door contact",where:"Front door frame",hub:true,
+  what:"A small battery sensor that knows whether the door is open.",
+  how:"It reports open and closed to the hub. The hub uses it to switch the AC off if the door stays open for 5 minutes (here: 3 seconds), and to tell the host.",
+  off:"It keeps sensing, but nobody is listening, so nothing happens."},
+ {id:"motion",x:125,y:292,ic:"walk",name:"Motion sensor",where:"Entry ceiling",hub:true,
+  what:"A battery sensor that notices someone walking in.",
+  how:"When it sees movement and the entry is dark, the hub switches the entry spots on.",
+  off:"No automatic light. The wall switch is right there."},
+ {id:"leak",x:185,y:388,ic:"drop",name:"Leak sensor",where:"Under the sink, washer and water heater",hub:true,
+  what:"A battery puck with two metal pins on the floor.",
+  how:"Water bridging the pins makes it report a leak. The hub sends an alert to the host's phone within a minute.",
+  off:"It still detects water, but the alert cannot reach the phone."},
+ {id:"s2",x:190,y:278,ic:"sw",name:"Bathroom wall switch",where:"Outside the bathroom door",hub:false,
+  what:"A two-button wall switch: bathroom lights and the towel rail.",
+  how:"Button 1 switches the lights. The extract fan is wired to the same lights and keeps running a few minutes after they go off, using its own timer. Button 2 switches the towel rail; the hub turns it off after 2 hours at most.",
+  off:"Lights, fan and towel rail all work. Only the 2-hour safety timer is missing."},
+ {id:"board",x:190,y:242,ic:"board",name:"Contactors at the board",where:"Beside the distribution board",hub:false,
+  what:"Three heavy-duty switches (contactors) on the hob, water heater and AC circuits, each with a hand lever.",
+  how:"A small Zigbee relay tells each contactor to open or close, so the hub can heat water before check-in and cut the hob and AC between stays. The big current flows through the contactor, never through the smart relay.",
+  off:"The levers still switch each circuit by hand."},
+ {id:"hub",x:262,y:120,ic:"hub",name:"The hub",where:"Locked compartment in the TV console",hub:true,
+  what:"A small computer running Home Assistant and our app. It sits on a battery backup.",
+  how:"It listens to every device, runs scenes and timers, manages door codes, sends alerts and serves the host app and the guest page. It never sits in the path of the electricity to a light.",
+  off:"This is the part you can unplug with the button at the top. Try it and see what keeps working."},
+ {id:"net",x:262,y:190,ic:"net",name:"Router and networks",where:"TV console",hub:true,
+  what:"A router that keeps three separate networks.",
+  how:"NET",off:"Guests keep their internet. The guest page has nothing to talk to."},
+ {id:"air",x:350,y:215,ic:"air",name:"Ceiling Wi-Fi and Zigbee radio",where:"Central ceiling point",hub:true,
+  what:"Two small ceiling units on network cable: a Wi-Fi access point and the Zigbee coordinator.",
+  how:"The access point gives guests fast Wi-Fi in every room. The coordinator is the hub's radio: it talks to the switches, which pass messages on to battery devices, forming a mesh.",
+  off:"Wi-Fi carries on. Bound remotes still reach their lights, because they talk to each other directly."},
+ {id:"smoke",x:350,y:95,ic:"smoke",name:"Smoke alarm",where:"Living ceiling",hub:false,
+  what:"A battery smoke alarm with its own siren.",
+  how:"It sounds by itself the moment it senses smoke. It also tells the hub, which alerts the host's phone.",
+  off:"The siren still sounds in the flat. The phone alert is lost."},
+ {id:"led",x:438,y:60,ic:"led",name:"LED strip controller",where:"Beside each of the four LED strips",hub:false,
+  what:"A matchbox-sized Zigbee dimmer between the power supply and the strip. There are four: living cove, under-cabinet, bedroom cove, headboard.",
+  how:"It takes on, off and brightness commands by radio, from a bound remote button or from the hub. Drag a slider to dim a strip the way a long press on the remote does.",
+  off:"Still obeys its bound remote button."},
+ {id:"ir",x:345,y:58,ic:"ir",name:"AC control",where:"Facing each AC unit",hub:true,
+  what:"A small infrared blaster pointed at each AC, acting as a remote control the hub can press.",
+  how:"The hub sets temperature and mode, keeps guests between 18 and 30 °C, and switches the AC off when the door is left open. The AC's own remote always works.",
+  off:"Only the AC's own remote works."},
+ {id:"s3",x:497,y:395,ic:"sw",name:"Bedroom wall switch",where:"Inside the bedroom door",hub:false,
+  what:"A three-button wall switch: ceiling spots and the two bedside pendants.",
+  how:"Each button's relay feeds one light group. The bedside remotes are bound to buttons 2 and 3, so a pendant can be switched from the door or from bed.",
+  off:"Works exactly the same."},
+ {id:"r2",x:497,y:358,ic:"rm",name:"Bedroom door remote",where:"Beside the bedroom switch",hub:false,
+  what:"A four-button battery remote for the bedroom's LED strips and scenes.",
+  how:"Buttons 1 and 2 are bound straight to the cove and headboard controllers. Buttons 3 and 4 ask the hub for Sleep and All off.",
+  off:"Buttons 1 and 2 still work."},
+ {id:"r3",x:700,y:126,ic:"rm",name:"Left bedside remote",where:"Left nightstand",hub:false,
+  what:"A four-button battery remote within reach of the pillow.",
+  how:"Button 1 is bound to the left pendant's relay in the bedroom wall switch. Buttons 2 and 3 are bound to the headboard and cove strips. Button 4 asks the hub for All off.",
+  off:"Buttons 1 to 3 still work."},
+ {id:"r4",x:700,y:314,ic:"rm",name:"Right bedside remote",where:"Right nightstand",hub:false,
+  what:"The twin of the left bedside remote.",
+  how:"Button 1 is bound to the right pendant. Buttons 2 and 3 are bound to the headboard and cove strips. Button 4 asks the hub for All off.",
+  off:"Buttons 1 to 3 still work."},
+ {id:"temp",x:520,y:70,ic:"temp",name:"Temperature sensor",where:"Living, bedroom and bathroom",hub:true,
+  what:"A coin-sized battery sensor for temperature and humidity.",
+  how:"It reports every few minutes. The hub shows it in the app and can warn the host if the flat is left very hot, cold or damp.",
+  off:"Readings are not recorded."},
+ {id:"host",x:70,y:530,ic:"phone",name:"Host app",where:"The host's phone, anywhere",hub:true,
+  what:"Our app on the host's home screen.",
+  how:"It talks to the hub: bookings and door codes, arrival and checkout routines, scenes, alerts. Away from the flat it connects through a private tunnel.",
+  off:"The app cannot connect. The flat itself carries on by hand."},
+ {id:"guest",x:150,y:530,ic:"phone",name:"Guest page",where:"The guest's own phone",hub:true,
+  what:"A web page the guest opens by scanning the QR code at the entry. Nothing to install.",
+  how:"The guest signs in with their door code. The hub checks the code and the dates, then offers only guest devices: lights, AC and scenes. The lock, heater, hob and camera are refused by the hub itself, not just hidden.",
+  off:"The page cannot load. Every wall switch and remote still works."}
+];
+
+var POS={"s1": [0.0, -2.25, 1.2], "r1": [0.0, -2.25, 1.33], "s2": [0.2, -1.88, 1.25], "s3": [4.55, -2.2, 1.25], "r2": [4.55, -2.07, 1.25], "r3": [6.975, -0.5, 0.6], "r4": [6.975, -2.7, 0.65], "lock": [-0.0, -2.47, 1.12], "cam": [-0.33, -2.78, 2.17], "contact": [0.01, -2.39, 1.96], "motion": [1.0, -2.95, 2.6], "board": [0.08, -3.0, 2.33], "hub": [2.3, -1.52, 0.66], "net": [2.3, -1.3, 0.67], "air": [3.25, -1.75, 2.6], "smoke": [3.25, -2.45, 2.6], "led": [2.3, -3.8, 2.5], "ir": [3.22, -0.5, 0.61], "leak": [1.15, -3.3, 0.05], "temp": [4.56, -1.2, 1.4], "host": [-1.2, -2.2, 1.2], "guest": [0.6, -2.6, 1.2]},VIEWS={"Living": {"p": [2.35, -2.9, 1.45], "d": [0.674, 0.724, -0.148]}, "TV wall": {"p": [4.1, -2.4, 1.45], "d": [-0.67, 0.737, -0.084]}, "Entry": {"p": [0.35, -2.75, 1.55], "d": [0.938, 0.336, -0.081]}, "Kitchen": {"p": [0.25, -2.45, 1.6], "d": [0.824, -0.518, -0.23]}, "Bedroom": {"p": [4.72, -3.4, 1.55], "d": [0.693, 0.698, -0.182]}, "Wardrobe": {"p": [6.9, -0.7, 1.5], "d": [-0.346, -0.931, -0.119]}, "Bathroom": {"p": [0.95, -2.45, 1.6], "d": [-0.064, 0.964, -0.257]}};
+var ROOMS=[["BATHROOM","1.95 × 1.75 m",0.97,-0.87],["ENTRY + KITCHENETTE","4.3 m²",1.0,-2.9],["LIVING","2.35 × 3.95 m",3.25,-1.97],["BEDROOM","2.75 × 4.60 m + wardrobe",5.9,-2.3]];
+function B(x,y,z){return new T.Vector3(x,z,-y);} // Blender to three
+if(!T||!T.GLTFLoader||!T.OrbitControls){$("#load").textContent="The 3D libraries could not load. Check the connection and reload.";return;}
+var cv=$("#gl"),r;
+try{r=new T.WebGLRenderer({canvas:cv,antialias:true});}catch(e){$("#load").textContent="This browser could not start the 3D view.";return;}
+r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.physicallyCorrectLights=false;
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+var sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.05,120);
+var oc=new T.OrbitControls(cam,cv);oc.enableDamping=true;oc.dampingFactor=.08;oc.rotateSpeed=.6;oc.zoomSpeed=.8;
+// soft studio environment for reflections
+(function(){var es=new T.Scene();es.background=new T.Color(0x8a8780);
+  var g=new T.BoxGeometry(1,1,1);function p(c,x,y,z,sx,sy,sz){var m=new T.Mesh(g,new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);es.add(m);}
+  p(0xffffff,0,6,0,8,.2,8);p(0xfff1dc,-7,2,0,.2,5,8);p(0xdfe8ff,7,2,0,.2,5,8);p(0x3a3632,0,-4,0,12,.2,12);
+  var pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(es,.04).texture;pm.dispose();})();
+var hemi=new T.HemisphereLight(0xffffff,0x8d8172,.5);sc.add(hemi);
+var sun=new T.DirectionalLight(0xfff2de,1.5);sun.position.set(1.5,7,-9);sun.target.position.set(4.2,0,2.2);sc.add(sun);sc.add(sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);var sh=sun.shadow.camera;sh.left=-6;sh.right=6;sh.top=6;sh.bottom=-6;sh.near=1;sh.far=24;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
+var LAMPS=[[3.25,-1.6,2.3,1],[3.25,-3.0,2.3,.7],[1.0,-2.7,2.4,.9],[1.5,-3.5,1.35,.5],[0.95,-0.85,2.4,.9],[5.4,-1.2,2.3,.9],[5.8,-3.6,2.3,.9],[3.46,-3.5,1.5,.6],[6.97,-0.6,1.0,.45],[6.97,-2.6,1.0,.45],[4.1,-1.2,1.6,.35]].map(function(a){var l=new T.PointLight(0xffd2a0,0,6.5,1.8);l.position.copy(B(a[0],a[1],a[2]));l.userData.k=a[3];sc.add(l);return l;});
+var clip=new T.Plane(new T.Vector3(0,-1,0),2.46),emis=[];
+function setMode(eve){
+  sc.background=new T.Color(eve?0x0e0d0c:(inside?0xdfe6ee:0x2b2825));hemi.intensity=eve?.13:.62;hemi.color.set(eve?0x8fa3c4:0xffffff);sun.intensity=eve?0:1.5;
+  LAMPS.forEach(function(l){l.intensity=(eve?1.05:.22)*l.userData.k;});emis.forEach(function(m){m.emissiveIntensity=eve?1:.55;});
+  r.toneMappingExposure=eve?1.15:1.0;$("#tDay").setAttribute("aria-pressed",String(!eve));$("#tEve").setAttribute("aria-pressed",String(eve));}
+// markers
+var layer=$("#layer"),els={},dims=[],sel=null,showParts=true,showDims=window.innerWidth>=700;$("#tDims").setAttribute("aria-pressed",String(showDims));
+P.forEach(function(p){if(!POS[p.id])return;var b=document.createElement("button");b.className="hs";b.setAttribute("aria-label",p.name);
+  b.innerHTML='<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="'+IC[p.ic]+'"/></svg><span>'+esc(p.name)+"</span>";
+  b.addEventListener("click",function(){pick(p.id);});layer.appendChild(b);var q=POS[p.id];els[p.id]={el:b,v:B(q[0],q[1],q[2])};});
+ROOMS.forEach(function(a){var d=document.createElement("div");d.className="dim";d.innerHTML="<b>"+a[0]+"</b>"+a[1];layer.appendChild(d);dims.push({el:d,v:B(a[2],a[3],.05)});});
+function pick(id){sel=id;var p=P.filter(function(x){return x.id===id})[0],c=$("#card");
+  for(var k in els)els[k].el.classList.toggle("sel",k===id);
+  if(!p){c.hidden=true;return;}
+  c.innerHTML='<button class="x" aria-label="Close">×</button><div><div class="k">'+esc(p.where)+"</div><h2>"+esc(p.name)+"</h2></div><div><h3>What it is</h3><p>"+esc(p.what)+"</p></div>"+(p.how==="NET"?"":"<div><h3>How it works</h3><p>"+esc(p.how)+"</p></div>")+"<div><h3>If the hub is unplugged</h3><p>"+esc(p.off)+"</p></div>";
+  c.hidden=false;c.querySelector(".x").addEventListener("click",function(){pick(null);});
+  if(inside){var e=els[id];if(e){var dd=oc.target.distanceTo(cam.position);goal=null;oc.target.copy(e.v).sub(cam.position).normalize().multiplyScalar(dd).add(cam.position);}}}
+// views
+var goal=null,inside=false,cur="Dollhouse",C=new T.Vector3(3.65,.9,2.6);
+var VL={"Dollhouse":{p:[11.5,10.5,11],t:[3.65,.6,2.6],f:35,clip:1},"Plan":{p:[3.65,17.5,2.62],t:[3.65,0,2.6],f:35,clip:1}};
+Object.keys(VIEWS).forEach(function(k){var v=VIEWS[k],p=B(v.p[0],v.p[1],v.p[2]),d=B(v.d[0],v.d[1],v.d[2]).normalize();VL[k]={p:p.toArray(),t:p.clone().add(d.multiplyScalar(.6)).toArray(),f:72,clip:0};});
+var vbox=$("#views");Object.keys(VL).forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){go(k);});vbox.appendChild(b);VL[k].btn=b;});
+function go(k,instant){var v=VL[k];cur=k;inside=!v.clip;pano=false;sky.visible=false;if(root)root.visible=true;oc.enableZoom=true;oc.rotateSpeed=.6;for(var n2 in PANO)PANO[n2].btn.setAttribute("aria-pressed","false");$("#tDay").disabled=$("#tEve").disabled=false;for(var n in VL)VL[n].btn.setAttribute("aria-pressed",String(n===k));
+  r.clippingPlanes=v.clip?[clip]:[];ext.forEach(function(o){o.visible=inside;});hid={};if(sc.background)setMode($("#tEve").getAttribute("aria-pressed")==="true");cam.fov=v.f;cam.updateProjectionMatrix();
+  oc.minPolarAngle=0;oc.minDistance=inside?.05:4;oc.maxDistance=inside?3:30;oc.maxPolarAngle=inside?Math.PI*.9:1.45;oc.enablePan=!inside;
+  var P3=new T.Vector3().fromArray(v.p),T3=new T.Vector3().fromArray(v.t);
+  if(k==="Dollhouse"&&window.innerWidth<700){P3.sub(T3).multiplyScalar(1.5).add(T3);} if(k==="Plan"&&window.innerWidth<700)P3.y=30;
+  if(instant||inside||wasInside){cam.position.copy(P3);oc.target.copy(T3);goal=null;}else goal={p:P3,t:T3};
+  wasInside=inside;}
+var pano=false,root=null,PANO={"Living":{p:[3.25,-2.2,1.5],f:"pano-living.jpg",d:[1,.25,0]},"Entry + kitchen":{p:[1.1,-2.75,1.5],f:"pano-entry.jpg",d:[1,.3,0]},"Bedroom":{p:[5.15,-3.2,1.5],f:"pano-bedroom.jpg",d:[1,.6,0]},"Bathroom":{p:[1.0,-1.0,1.55],f:"pano-bathroom.jpg",d:[-.3,1,0]}};
+var sky=new T.Mesh(new T.SphereGeometry(40,48,32),new T.ShaderMaterial({uniforms:{map:{value:null}},side:T.BackSide,depthTest:false,depthWrite:false,
+  vertexShader:"varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+  fragmentShader:"uniform sampler2D map;varying vec3 vD;void main(){vec3 d=normalize(vD);float u=0.5+atan(d.x,-d.z)/6.28318530718;float v=0.5+asin(clamp(d.y,-1.0,1.0))/3.14159265359;gl_FragColor=texture2D(map,vec2(u,v));}"}));
+sky.visible=false;sky.renderOrder=-5;sky.frustumCulled=false;sc.add(sky);
+var pbox=$("#panos");Object.keys(PANO).forEach(function(k){var b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){goPano(k);});pbox.appendChild(b);PANO[k].btn=b;});
+function goPano(k){var v=PANO[k];for(var n in VL)VL[n].btn.setAttribute("aria-pressed","false");for(var n2 in PANO)PANO[n2].btn.setAttribute("aria-pressed",String(n2===k));
+  function show(){sky.material.uniforms.map.value=v.tex;var P3=B(v.p[0],v.p[1],v.p[2]);sky.position.copy(P3);sky.visible=true;if(root)root.visible=false;pano=true;inside=true;wasInside=true;cur=k;goal=null;hid={};
+    r.clippingPlanes=[];cam.fov=window.innerWidth<700?95:78;cam.updateProjectionMatrix();cam.position.copy(P3);oc.target.copy(B(v.d[0],v.d[1],v.d[2]).normalize().multiplyScalar(.01).add(P3));
+    oc.minDistance=oc.maxDistance=.01;oc.minPolarAngle=.15;oc.maxPolarAngle=Math.PI-.15;oc.enablePan=false;oc.enableZoom=false;oc.rotateSpeed=-.35;$("#tDay").disabled=$("#tEve").disabled=true;}
+  if(v.tex){show();return;}v.btn.textContent=k+" …";
+  new T.TextureLoader().load(v.f,function(t){t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.wrapS=T.RepeatWrapping;v.tex=t;v.btn.textContent=k;show();},undefined,function(){v.btn.textContent=k+" (not available)";});}
+var wasInside=false,ext=[],occ=[],ray=new T.Raycaster(),hid={},rr=0,ids=Object.keys(els);
+function occl(){for(var i=0;i<5&&ids.length;i++){var id=ids[rr++%ids.length],v=els[id].v,d=v.distanceTo(cam.position);v3.copy(v).sub(cam.position).normalize();ray.set(cam.position,v3);ray.far=d-.14;hid[id]=d>.3&&ray.intersectObjects(occ,false).length>0;}}
+oc.addEventListener("start",function(){goal=null;});
+$("#tDay").addEventListener("click",function(){setMode(false);});$("#tEve").addEventListener("click",function(){setMode(true);});
+$("#tParts").addEventListener("click",function(){showParts=!showParts;this.setAttribute("aria-pressed",String(showParts));if(!showParts)pick(null);});
+$("#tDims").addEventListener("click",function(){showDims=!showDims;this.setAttribute("aria-pressed",String(showDims));});
+function size(){var w=window.innerWidth,h=window.innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener("resize",size);size();
+var v3=new T.Vector3();
+function place(el,v,on){if(!on){el.style.display="none";return;}v3.copy(v).project(cam);if(v3.z>1||v3.z<-1){el.style.display="none";return;}el.style.display="";
+  el.style.transform="translate("+((v3.x*.5+.5)*window.innerWidth).toFixed(1)+"px,"+((-v3.y*.5+.5)*window.innerHeight).toFixed(1)+"px) translate(-50%,-50%)";}
+function frame(){
+  if(goal){cam.position.lerp(goal.p,.08);oc.target.lerp(goal.t,.08);if(goal.p&&cam.position.distanceTo(goal.p)<.02)goal=null;else if(goal&&!goal.p)oc.target.lerp(goal.t,.08);}
+  oc.update();r.render(sc,cam);
+  if(inside)occl();for(var k in els)place(els[k].el,els[k].v,showParts&&!(inside&&hid[k]&&k!==sel));
+  dims.forEach(function(d){place(d.el,d.v,showDims&&!inside);});
+  requestAnimationFrame(frame);}
+if(!window.STUDIO36){$("#load").textContent="The model file could not load. Reload the page to try again.";return;}
+new T.GLTFLoader().parse(window.STUDIO36,"",function(g){
+  g.scene.traverse(function(o){if(!o.isMesh)return;var m=o.material;m.side=T.DoubleSide;m.envMapIntensity=.55;
+    var tr=m.transparent||m.opacity<1;if(m.map){m.map.anisotropy=8;}
+    if(tr){m.transparent=true;m.depthWrite=false;o.castShadow=false;o.receiveShadow=false;o.renderOrder=2;}
+    else{var em=m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05;o.castShadow=!em;o.receiveShadow=!em;if(em&&emis.indexOf(m)<0)emis.push(m);}
+    if(m.metalness>.9&&m.roughness<.1)m.envMapIntensity=1.2;});
+  g.scene.traverse(function(o){if(/^(Neighbour.building|Street)/.test(o.name))ext.push(o);else if(o.isMesh&&!o.material.transparent)occ.push(o);});root=g.scene;sc.add(g.scene);g.scene.updateMatrixWorld(true);setMode(false);go("Dollhouse",true);$("#load").hidden=true;requestAnimationFrame(frame);
+},function(e){$("#load").textContent="The model could not be read: "+(e&&e.message||e);});
+})();
+</script>
+</body>
+</html>
