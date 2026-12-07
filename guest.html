@@ -148,6 +148,10 @@ ol.steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;g
 .dim input{flex:1;min-width:0}
 #code{background:var(--field);border:1px solid transparent;border-radius:18px;padding:18px 14px;font-size:32px;font-weight:600;letter-spacing:.24em;text-align:center;width:100%;color:var(--ink)}
 #code:focus{outline:none;border-color:var(--accent)}
+.tile,.scene,.btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.scene{transition:transform .1s ease-out,background .35s var(--ease),color .35s var(--ease)}
+.scene.fired{background:var(--on-bg);color:var(--on-ink);border-color:transparent}
+.scene.fired svg{color:inherit}
 .demo{align-self:center;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:99px}
 :lang(ar) *{letter-spacing:0}
 :lang(ar) .code,:lang(ar) #code{letter-spacing:.2em}
@@ -244,7 +248,13 @@ async function refresh(){
   render();
 }
 let after=null;
-async function call(domain,service,data){const [st]=await api('call',{domain,service,data});if(st===401)signedOut();if(st===0)S.err='offline';clearTimeout(after);after=setTimeout(refresh,DEMO?0:350)}
+const tick=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+/* Show the change the moment the finger lands; the next state read confirms or corrects it. */
+function predict(domain,service,data){const e=S.data&&S.data.entities.find(x=>x.entity_id===data.entity_id);if(!e)return;
+  if(domain==='light'&&(service==='turn_on'||service==='turn_off')){e.state=service==='turn_on'?'on':'off';if(data.brightness!=null)e.attributes.brightness=data.brightness}
+  else if(domain==='climate'&&service==='set_temperature')e.attributes.temperature=data.temperature;
+  else return;render()}
+async function call(domain,service,data){predict(domain,service,data);const [st]=await api('call',{domain,service,data});if(st===401)signedOut();if(st===0)S.err='offline';clearTimeout(after);after=setTimeout(refresh,DEMO?0:350)}
 
 /* ----- views ----- */
 function vLogin(){
@@ -265,7 +275,7 @@ function vPanel(){
   ${lights.length?`<section><h2>${esc(t('lights'))}</h2><div class="grid">${lights.map(l=>`<button class="tile${l.state==='on'?' on':''}" data-act="light" data-id="${id(l)}" aria-pressed="${l.state==='on'}"><span class="ic">${ic('light')}</span><span class="nm">${esc(nm(l))}</span><span class="st">${l.state==='on'?esc(t('on'))+(dimmable(l)&&l.attributes.brightness?' · '+pct(l)+'%':''):esc(t('off'))}</span></button>`).join('')}
     ${lights.filter(l=>dimmable(l)&&l.state==='on').map(l=>`<label class="card dim" for="r-${id(l)}"><span>${esc(nm(l))}</span><input id="r-${id(l)}" type="range" min="1" max="100" value="${pct(l)}" data-id="${id(l)}"></label>`).join('')}</div></section>`:''}
   ${covers.length?`<section><h2>${esc(t('curtains'))}</h2><div class="grid">${covers.map(c=>`<button class="tile${c.state!=='closed'?' on':''}" data-act="cover" data-id="${id(c)}"><span class="ic">${ic('cover')}</span><span class="nm">${esc(nm(c))}</span><span class="st">${esc(t(c.state==='closed'?'closed':'open'))}</span></button>`).join('')}</div></section>`:''}
-  ${scenes.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${scenes.map(s=>`<button class="scene" data-act="scene" data-id="${id(s)}">${ic(SCI[Object.keys(SCI).find(k=>s.entity_id.includes(k))]||'spark')}<span>${esc(nm(s))}</span></button>`).join('')}</div></section>`:''}
+  ${scenes.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${scenes.map(s=>`<button class="scene${S.fired===s.entity_id?' fired':''}" data-act="scene" data-id="${id(s)}">${ic(SCI[Object.keys(SCI).find(k=>s.entity_id.includes(k))]||'spark')}<span>${esc(nm(s))}</span></button>`).join('')}</div></section>`:''}
   ${(info.wifi||info.phone)?`<div class="card">${info.wifi?`<div class="row">${ic('wifi')}<div class="g"><small>${esc(t('wifi'))}</small><b dir="ltr">${esc(info.wifi)}</b></div><div class="g"><small>${esc(t('pass'))}</small><b dir="ltr">${esc(info.pass||'')}</b></div></div>`:''}
     ${info.phone?`<div class="row">${ic('phone')}<div class="g"><small>${esc(t('host'))}</small><b dir="ltr"><a href="tel:${esc(String(info.phone).replace(/[^+\d]/g,''))}">${esc(info.phone)}</a></b></div></div>`:''}</div>`:''}
   ${d.until?`<p class="note" style="text-align:center">${esc(t('until'))} ${esc(fmtDate(d.until))}</p>`:''}
@@ -275,7 +285,9 @@ function render(){
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
   const app=document.getElementById('app'),ae=document.activeElement;
   if(S.drag||(ae&&ae.id==='code'&&!S.data))return;
+  const was={};app.querySelectorAll('.tile[data-id]').forEach(el=>was[el.dataset.id]=el.classList.contains('on'));
   app.innerHTML=S.tok&&S.data?vPanel():vLogin();
+  app.querySelectorAll('.tile[data-id]').forEach(el=>{const b=was[el.dataset.id],n=el.classList.contains('on');if(b===undefined||b===n)return;el.classList.toggle('on',b);void el.offsetWidth;el.classList.toggle('on',n)});
 }
 
 /* ----- actions ----- */
@@ -283,15 +295,18 @@ document.addEventListener('click',ev=>{
   const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id,e=S.data&&S.data.entities.find(x=>x.entity_id===id);
   if(a==='lang'){S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);const c=document.getElementById('code');if(c)c.blur();render();return}
   if(a==='out'){api('logout',{});signedOut();S.err='';render();return}
-  if(!e)return;
+  if(!e)return;tick();
   if(a==='light')call('light',e.state==='on'?'turn_off':'turn_on',{entity_id:id});
   else if(a==='cover')call('cover',e.state==='closed'?'open_cover':'close_cover',{entity_id:id});
-  else if(a==='scene')call('scene','turn_on',{entity_id:id});
+  else if(a==='scene'){call('scene','turn_on',{entity_id:id});S.fired=id;render();setTimeout(()=>{S.fired=null;render()},1100)}
   else if(a==='acpower')call('climate',e.state==='off'?'turn_on':'turn_off',{entity_id:id});
   else if(a==='temp'){const at=e.attributes,v=Math.max(at.min_temp||16,Math.min(at.max_temp||30,(at.temperature!=null?at.temperature:23)+Number(el.dataset.d)));
     if(e.state==='off')call('climate','turn_on',{entity_id:id});call('climate','set_temperature',{entity_id:id,temperature:v})}
 });
-document.addEventListener('input',ev=>{if(ev.target.type==='range')S.drag=true});
+let lastSend=0;
+document.addEventListener('input',ev=>{const el=ev.target;if(el.type!=='range')return;S.drag=true;   // the light follows the finger while it moves
+  const now=performance.now();if(now-lastSend<140)return;lastSend=now;api('call',{domain:'light',service:'turn_on',data:{entity_id:el.dataset.id,brightness:Math.round(Number(el.value)*2.55)}})});
+document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('change',ev=>{const el=ev.target;if(el.type!=='range')return;S.drag=false;call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(Number(el.value)*2.55)})});
 document.addEventListener('submit',async ev=>{ev.preventDefault();if(ev.target.id!=='login')return;
   const inp=document.getElementById('code'),code=inp.value.replace(/\D/g,'');inp.blur();
