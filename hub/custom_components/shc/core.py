@@ -2,13 +2,17 @@
 
 Bookings carry a door code. A guest signs in with that code during the stay and gets a
 session token. The token can read and control only the guest devices, with only safe actions.
+
+When the guest page is reachable from the internet, sign-in also needs the property's link key.
+The key travels in the QR code and in the link the host sends, so a stranger who only knows the
+web address cannot try door codes at all.
 """
 from __future__ import annotations
 
 import hmac
 import secrets
 import time
-from datetime import date
+from datetime import date, datetime, time as dtime, timedelta
 
 MAX_FAILS = 5           # wrong codes from one address before a pause
 LOCK_SECONDS = 60
@@ -16,6 +20,7 @@ GLOBAL_MAX_FAILS = 30   # wrong codes from everyone in the window before a pause
 GLOBAL_WINDOW = 600
 GLOBAL_LOCK_SECONDS = 300
 MAX_SESSIONS_PER_BOOKING = 6
+MAX_TRACKED_ADDRESSES = 2000  # cap on remembered addresses, so strangers cannot fill the memory
 
 HVAC_MODES = {"off", "cool", "heat", "auto", "heat_cool", "dry", "fan_only"}
 # domain -> service -> allowed extra fields with a cleaner for each
@@ -51,6 +56,11 @@ class BadCode(GatewayError):
     status = 401
 
 
+class NeedLink(GatewayError):
+    """The request did not carry this property's link key."""
+    status = 403
+
+
 class Locked(GatewayError):
     status = 429
 
@@ -61,6 +71,18 @@ class Forbidden(GatewayError):
 
 def _bad():
     raise ValueError("value not allowed")
+
+
+def parse_time(value) -> dtime | None:
+    """Read "15:00" from the settings. YAML turns an unquoted 15:00 into the number 900, so accept that too."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        hours, minutes = divmod(value, 60)
+    else:
+        hours, _, minutes = str(value).strip().partition(":")
+        hours, minutes = int(hours), int(minutes or 0)
+    return dtime(hours, minutes)
 
 
 def default_guest_entity(entity_id: str, device_class: str | None = None) -> bool:
@@ -76,12 +98,24 @@ def default_guest_entity(entity_id: str, device_class: str | None = None) -> boo
 
 
 class Gateway:
-    def __init__(self, data: dict | None = None, clock=time.time, today=date.today):
+    def __init__(self, data: dict | None = None, clock=time.time, today=None, now=None,
+                 checkin_time: dtime | None = None, checkout_time: dtime | None = None):
+        """`now` returns the hub's local date and time. `today` is the older, date-only form.
+
+        Without check-in and checkout times a code works for whole days, from the start of the
+        check-in day to the end of the checkout day. With them it works from the check-in time
+        to the checkout time.
+        """
         data = data or {}
         self.bookings: list[dict] = list(data.get("bookings", []))
         self.info: dict = dict(data.get("info", {}))
+        self.link_key: str = data.get("link_key") or secrets.token_urlsafe(16)
         self._clock = clock
-        self._today = today
+        if now is None:
+            now = (lambda: datetime.combine(today(), dtime.min)) if today else datetime.now
+        self._now = now
+        self.checkin_time = checkin_time
+        self.checkout_time = checkout_time
         self._sessions: dict[str, dict] = {}   # token -> {"booking": id}
         self._fails: dict[str, list[float]] = {}
         self._global_fails: list[float] = []
@@ -89,14 +123,29 @@ class Gateway:
 
     # ----- storage -----
     def as_dict(self) -> dict:
-        return {"bookings": self.bookings, "info": self.info}
+        return {"bookings": self.bookings, "info": self.info, "link_key": self.link_key}
+
+    # ----- link key (needed to sign in from the internet) -----
+    def key_ok(self, key) -> bool:
+        return isinstance(key, str) and hmac.compare_digest(key.encode(), self.link_key.encode())
+
+    def new_link_key(self) -> str:
+        """Replace the key. Old QR codes and links stop working; guests already signed in stay signed in."""
+        self.link_key = secrets.token_urlsafe(16)
+        return self.link_key
 
     # ----- bookings (host side) -----
     def status(self, booking: dict) -> str:
-        today = self._today().isoformat()
-        if today < booking["from"]:
+        now = self._now()
+        start = datetime.combine(date.fromisoformat(booking["from"]), self.checkin_time or dtime.min)
+        last_day = date.fromisoformat(booking["to"])
+        if self.checkout_time:
+            end = datetime.combine(last_day, self.checkout_time)
+        else:
+            end = datetime.combine(last_day + timedelta(days=1), dtime.min)
+        if now < start:
             return "upcoming"
-        if today > booking["to"]:
+        if now >= end:
             return "past"
         return "inStay"
 
@@ -131,7 +180,10 @@ class Gateway:
                 return code
 
     # ----- guest sign-in -----
-    def login(self, code: str, address: str) -> tuple[str, dict]:
+    def login(self, code: str, address: str, key=None, need_key: bool = False) -> tuple[str, dict]:
+        if need_key and not self.key_ok(key):
+            # Not counted as a wrong code: a stranger without the key must not be able to lock guests out.
+            raise NeedLink("Open this page from the QR code in the home or the link in your booking message.")
         now = self._clock()
         if now < self._global_lock_until:
             raise Locked("Too many tries. Wait and try again.")
@@ -147,6 +199,8 @@ class Gateway:
                 match = b
         if match is None:
             recent.append(now)
+            if len(self._fails) > MAX_TRACKED_ADDRESSES:
+                self._fails = {a: ts for a, ts in self._fails.items() if ts and now - ts[-1] < LOCK_SECONDS}
             self._global_fails = [t for t in self._global_fails if now - t < GLOBAL_WINDOW] + [now]
             if len(self._global_fails) >= GLOBAL_MAX_FAILS:
                 self._global_lock_until = now + GLOBAL_LOCK_SECONDS

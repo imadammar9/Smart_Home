@@ -163,7 +163,8 @@ ol.steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;g
 <script>
 'use strict';
 /* This page knows nothing about the host. It can only talk to the hub's guest service with a door code. */
-const DEMO=location.hash==='#demo'||!/^https?:$/.test(location.protocol)||!location.pathname.startsWith('/local/');
+/* Live on a hub: under /local/ on Home Assistant, or served by the guest port, which marks the page. Anything else is the demo. */
+const DEMO=location.hash==='#demo'||!/^https?:$/.test(location.protocol)||!(location.pathname.startsWith('/local/')||document.documentElement.hasAttribute('data-shc-live'));
 const LS={get(k){try{return localStorage.getItem('shcg.'+k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('shcg.'+k):localStorage.setItem('shcg.'+k,v)}catch(e){}}};
 const IC={
 light:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
@@ -179,15 +180,17 @@ const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||IC.
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
 en:{welcome:'Welcome',enterCode:'Enter your door code',enterNote:'It is the 6-digit code from your booking message.',enter:'Open',
- badCode:'That code is not active. Check your booking message.',tooMany:'Too many tries. Wait one minute and try again.',offline:'Cannot reach the home right now. Check that you are on the home Wi-Fi.',
+ badCode:'That code is not active. Check your booking message.',tooMany:'Too many tries. Wait one minute and try again.',offline:'Cannot reach the home right now. Check your connection and try again.',needLink:'Open this page by scanning the QR code in the home, or from the link in your booking message.',
  temperature:'Temperature',lights:'Lights',curtains:'Curtains',scenes:'Scenes',on:'On',off:'Off',open:'Open',closed:'Closed',turnOn:'Turn on',turnOff:'Turn off',
  wifi:'Wi-Fi',pass:'Password',host:'Call your host',until:'Your stay runs until',signOut:'Sign out',demo:'Demo, try code 482913',
  leak:'Water leak',smoke:'Smoke alarm',gas:'Gas alarm'},
 ar:{welcome:'أهلاً وسهلاً',enterCode:'أدخل رمز الباب',enterNote:'هو الرمز المكوّن من 6 أرقام في رسالة الحجز.',enter:'دخول',
- badCode:'هذا الرمز غير فعّال. راجع رسالة الحجز.',tooMany:'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.',offline:'تعذر الوصول إلى المنزل الآن. تأكد من اتصالك بشبكة المنزل.',
+ badCode:'هذا الرمز غير فعّال. راجع رسالة الحجز.',tooMany:'محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً.',offline:'تعذر الوصول إلى المنزل الآن. تحقق من اتصالك وحاول مجدداً.',needLink:'افتح هذه الصفحة بمسح رمز QR الموجود في المنزل، أو من الرابط في رسالة الحجز.',
  temperature:'الحرارة',lights:'الإضاءة',curtains:'الستائر',scenes:'المشاهد',on:'يعمل',off:'مطفأ',open:'مفتوح',closed:'مغلق',turnOn:'تشغيل',turnOff:'إطفاء',
  wifi:'الواي فاي',pass:'كلمة المرور',host:'اتصل بالمضيف',until:'إقامتك حتى',signOut:'تسجيل الخروج',demo:'عرض تجريبي، جرّب الرمز 482913',
  leak:'تسرب ماء',smoke:'إنذار دخان',gas:'إنذار غاز'}};
+/* The QR code and the host's link carry this home's link key after the #. It never leaves the phone except with a sign-in. */
+const KEY=(()=>{const m=/[#&]k=([\w-]{8,64})/.exec(location.hash);if(m)LS.set('key',m[1]);return m?m[1]:LS.get('key')})();
 const S={lang:LS.get('lang')||((navigator.language||'en').startsWith('ar')?'ar':'en'),tok:LS.get('tok'),data:null,home:'',err:'',drag:false};
 const t=k=>T[S.lang][k]||T.en[k]||k;
 
@@ -268,7 +271,7 @@ function vPanel(){
   ${scenes.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${scenes.map(s=>`<button class="scene" data-act="scene" data-id="${id(s)}">${ic(SCI[Object.keys(SCI).find(k=>s.entity_id.includes(k))]||'spark')}<span>${esc(nm(s))}</span></button>`).join('')}</div></section>`:''}
   ${(info.wifi||info.phone)?`<div class="card">${info.wifi?`<div class="row">${ic('wifi')}<div class="g"><small>${esc(t('wifi'))}</small><b dir="ltr">${esc(info.wifi)}</b></div><div class="g"><small>${esc(t('pass'))}</small><b dir="ltr">${esc(info.pass||'')}</b></div></div>`:''}
     ${info.phone?`<div class="row">${ic('phone')}<div class="g"><small>${esc(t('host'))}</small><b dir="ltr"><a href="tel:${esc(String(info.phone).replace(/[^+\d]/g,''))}">${esc(info.phone)}</a></b></div></div>`:''}</div>`:''}
-  ${d.until?`<p class="note" style="text-align:center">${esc(t('until'))} ${esc(fmtDate(d.until))}</p>`:''}
+  ${d.until?`<p class="note" style="text-align:center">${esc(t('until'))} ${esc(fmtDate(d.until))}${d.until_time?' · <span dir="ltr">'+esc(d.until_time)+'</span>':''}</p>`:''}
   <button class="btn ghost" data-act="out">${esc(t('signOut'))}</button>${DEMO?`<span class="demo">${esc(t('demo'))}</span>`:''}`;
 }
 function render(){
@@ -295,9 +298,9 @@ document.addEventListener('input',ev=>{if(ev.target.type==='range')S.drag=true})
 document.addEventListener('change',ev=>{const el=ev.target;if(el.type!=='range')return;S.drag=false;call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(Number(el.value)*2.55)})});
 document.addEventListener('submit',async ev=>{ev.preventDefault();if(ev.target.id!=='login')return;
   const inp=document.getElementById('code'),code=inp.value.replace(/\D/g,'');inp.blur();
-  const [st,j]=await api('login',{code});
+  const [st,j]=await api('login',KEY?{code,key:KEY}:{code});
   if(st===200&&j.token){S.tok=j.token;LS.set('tok',j.token);S.err='';window.scrollTo(0,0);await refresh()}
-  else{S.err=st===429?'tooMany':st===401?'badCode':'offline';render()}
+  else{S.err=st===429?'tooMany':st===401?'badCode':st===403?'needLink':'offline';render()}
 });
 
 /* ----- start ----- */

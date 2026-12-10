@@ -2,6 +2,9 @@
 
     python3 hub/dev_server.py            then open http://localhost:8123/local/shc/index.html#guest
 Demo code: 482913. Phones on the same Wi-Fi can scan the QR if you open the page by this computer's address.
+
+    python3 hub/dev_server.py --online   also runs the guest page on its own port 8234, the way a
+                                         public guest link reaches it (needs: pip install aiohttp)
 """
 import json, pathlib, sys
 from datetime import date, timedelta
@@ -88,7 +91,30 @@ class H(SimpleHTTPRequestHandler):
     def do_POST(self): self.api("POST")
 
 
+class OnlineHome:
+    """What the guest port needs to know about the pretend home."""
+    def home_name(self): return "Studio 36"
+    def guest_entities(self): return GUEST
+    def snapshot(self, b):
+        return {"home": "Studio 36", "guest": b["guest"].split(" ")[0], "until": b["to"], "info": GW.info,
+                "entities": [{"entity_id": k, "area": None, **HOME[k]} for k in sorted(GUEST)]}
+    async def call(self, domain, service, data): apply(domain, service, data)
+
+
+def run_online(port=8234):
+    import asyncio, threading
+    import guest_server
+    async def main():
+        await guest_server.start(guest_server.build_app(GW, OnlineHome(), ROOT), port)
+        await asyncio.Event().wait()
+    threading.Thread(target=lambda: asyncio.run(main()), daemon=True).start()
+    print(f"http://localhost:{port}/#k={GW.link_key}   (guest page as a public link sees it; code 482913)")
+
+
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
+    args = [a for a in sys.argv[1:] if a != "--online"]
+    if "--online" in sys.argv:
+        run_online()
+    port = int(args[0]) if args else 8123
     print(f"http://localhost:{port}/local/shc/index.html#guest   (code 482913)")
     ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()

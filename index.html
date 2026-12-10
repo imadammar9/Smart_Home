@@ -237,6 +237,7 @@ en:{home:'Home',rooms:'Rooms',security:'Security',host:'Host',settings:'Settings
  authBad:'The hub refused this token. Create a new one and try again.',cantReach:'Could not reach the hub. Check the address and that this phone is on the same network.',
  install:'Add to iPhone home screen',inst1:'Open this app in Safari.',inst2:'Tap the Share button.',inst3:'Choose Add to Home Screen.',inst4:'Open it from the new icon. It runs full screen.',
  demoTools:'Demo tools',simLeak:'Simulate a water leak',clearLeak:'Clear the leak',guestInfo:'Guest panel details',about:'Version 0.1, first working build.',
+ msgLink:'Control the lights, curtains and temperature from your phone:',
  msgGuest:(n,u,c,f,t)=>`Welcome ${n}. Your door code for ${u} is ${c}. It works from ${f} until ${t}.`},
 ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'الضيافة',settings:'الإعدادات',
  morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',
@@ -268,6 +269,7 @@ ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'ا�
  authBad:'رفضت الوحدة هذا الرمز. أنشئ رمزاً جديداً وحاول مرة أخرى.',cantReach:'تعذر الوصول إلى الوحدة. تحقق من العنوان ومن أن الهاتف على نفس الشبكة.',
  install:'إضافة إلى شاشة الآيفون',inst1:'افتح التطبيق في Safari.',inst2:'اضغط زر المشاركة.',inst3:'اختر «إضافة إلى الشاشة الرئيسية».',inst4:'افتحه من الأيقونة الجديدة ليعمل بملء الشاشة.',
  demoTools:'أدوات العرض',simLeak:'محاكاة تسرب ماء',clearLeak:'إنهاء التسرب',guestInfo:'بيانات شاشة الضيف',about:'الإصدار 0.1، أول نسخة عاملة.',
+ msgLink:'تحكم بالإضاءة والستائر والحرارة من هاتفك:',
  msgGuest:(n,u,c,f,t)=>`أهلاً ${n}. رمز الباب في ${u} هو ${c}. يعمل من ${f} حتى ${t}.`}
 };
 const t=k=>(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]!==undefined?T.en[k]:k);
@@ -278,7 +280,8 @@ const S={lang:LS.get('lang',(navigator.language||'en').startsWith('ar')?'ar':'en
  conn:'demo',err:'',log:[],bookings:LS.get('mode','demo')==='demo'?LS.get('bookings',null):[],occupied:LS.get('occupied',true),sheet:null,
  homeName:'Studio 36',info:LS.get('info',{wifi:'Studio36-Guest',pass:'welcome36',phone:'+962 7 0000 0000'})};
 S.hubBk=false;
-const guestLink=()=>S.info.link||new URL('guest.html',location.href).href;
+/* The link key from the hub rides after the #, so only someone with the QR code or the host's message can try a door code online. */
+const guestLink=()=>(S.info.link||new URL('guest.html',location.href).href)+(S.linkKey?'#k='+S.linkKey:'');
 function qrSvg(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 const dom=id=>id.split('.')[0];
 const list=d=>Object.values(S.ents).filter(e=>dom(e.entity_id)===d&&!S.hidden[e.entity_id]).sort((a,b)=>nm(a).localeCompare(nm(b)));
@@ -389,7 +392,7 @@ function haConnect(){
 }
 function haClose(){clearTimeout(wsRetry);if(ws){const s=ws;ws=null;try{s.close()}catch(e){}}}
 function haSend(msg,cb){if(!ws||ws.readyState!==1)return false;msg.id=++wsId;if(cb)wsCb[msg.id]=cb;ws.send(JSON.stringify(msg));return true}
-function hubBookings(r){if(!r)return;S.hubBk=true;S.bookings=r.bookings||[];if(r.info&&(r.info.wifi||r.info.phone))Object.assign(S.info,r.info);soon()}
+function hubBookings(r){if(!r)return;S.hubBk=true;S.linkKey=r.link_key||'';S.bookings=r.bookings||[];if(r.info&&(r.info.wifi||r.info.phone))Object.assign(S.info,r.info);soon()}
 function haBoot(){
   S.hubBk=false;S.bookings=[];haSend({type:'shc/bookings/list'},hubBookings);
   S.ents={};S.areas=[];S.entArea={};S.hidden={};S.homeName='';
@@ -593,7 +596,7 @@ function act(a,el){
     case 'checkout':routine('checkout');return;
     case 'newbk':openSheet({type:'booking'});return;
     case 'delbk':if(S.hubBk){haSend({type:'shc/bookings/delete',booking_id:id},hubBookings);return}S.bookings=S.bookings.filter(b=>String(b.id)!==id);if(S.mode==='demo')LS.set('bookings',S.bookings);break;
-    case 'copybk':{const b=S.bookings.find(x=>String(x.id)===id);if(b){const m=t('msgGuest')(b.guest.split(' ')[0],S.homeName||'',b.code,fmtDate(b.from),fmtDate(b.to));
+    case 'copybk':{const b=S.bookings.find(x=>String(x.id)===id);if(b){const m=t('msgGuest')(b.guest.split(' ')[0],S.homeName||'',b.code,fmtDate(b.from),fmtDate(b.to))+(S.info.link?'\n'+t('msgLink')+' '+guestLink():'');
       (navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast(t('copied')),()=>toast(m))}return}
     case 'gpreview':document.getElementById('over').innerHTML=`<div class="gframe"><button class="btn sm" data-act="gclose">${esc(t('backHost'))}</button><iframe src="guest.html#demo" title="${esc(t('previewGuest'))}"></iframe></div>`;return;
     case 'gclose':document.getElementById('over').innerHTML='';return;
