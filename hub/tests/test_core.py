@@ -127,3 +127,79 @@ def test_default_entities():
     d = core.default_guest_entity
     assert d("light.x") and d("cover.x") and d("climate.x") and d("scene.evening") and d("binary_sensor.leak", "moisture")
     assert not d("lock.front") and not d("switch.heater") and not d("scene.checkout") and not d("binary_sensor.door", "door") and not d("camera.x")
+
+
+# ----- link key: needed to sign in from the internet -----
+
+def test_link_key_needed_and_not_counted_as_wrong_code(gw):
+    for key in (None, "", "wrong", 12345):
+        for _ in range(core.GLOBAL_MAX_FAILS + 5):          # a stranger hammering the public link
+            with pytest.raises(core.NeedLink): gw.login("482913", "6.6.6.6", key=key, need_key=True)
+    assert gw.login("482913", "6.6.6.6", key=gw.link_key, need_key=True)   # the real guest is not locked out
+
+def test_link_key_does_not_replace_the_code(gw):
+    with pytest.raises(BadCode): gw.login("000000", "1.1.1.1", key=gw.link_key, need_key=True)
+    with pytest.raises(BadCode): gw.login("730156", "1.1.1.1", key=gw.link_key, need_key=True)   # upcoming
+
+def test_link_key_survives_restart_and_can_be_replaced(gw, env):
+    g2 = Gateway(gw.as_dict(), clock=env.clock, today=env.today)
+    assert g2.link_key == gw.link_key and len(gw.link_key) >= 20
+    old = gw.link_key
+    assert gw.new_link_key() != old
+    with pytest.raises(core.NeedLink): gw.login("482913", "1.1.1.1", key=old, need_key=True)
+
+def test_each_property_gets_its_own_key():
+    assert Gateway().link_key != Gateway().link_key
+
+
+# ----- check-in and checkout hours -----
+
+from datetime import datetime, time as dtime
+
+class Clock:
+    def __init__(self): self.at = datetime(2026, 12, 4, 9, 0)
+    def now(self): return self.at
+
+@pytest.fixture
+def timed():
+    c = Clock()
+    g = Gateway(now=c.now, checkin_time=dtime(15, 0), checkout_time=dtime(12, 0))
+    g.add_booking("Lina Haddad", "2026-12-04", "2026-12-07", "482913")
+    g.add_booking("Omar Khalil", "2026-12-07", "2026-12-09", "730156")   # arrives the day Lina leaves
+    return g, c
+
+def test_code_starts_at_checkin_time(timed):
+    g, c = timed
+    with pytest.raises(BadCode): g.login("482913", "1.1.1.1")              # 09:00 on arrival day
+    c.at = datetime(2026, 12, 4, 15, 0)
+    assert g.login("482913", "1.1.1.1")
+
+def test_code_and_session_stop_at_checkout_time(timed):
+    g, c = timed
+    c.at = datetime(2026, 12, 7, 11, 59)
+    token, _ = g.login("482913", "1.1.1.1")
+    assert g.session(token)
+    c.at = datetime(2026, 12, 7, 12, 0)
+    with pytest.raises(BadCode): g.session(token)                          # signed-in phone is cut off
+    with pytest.raises(BadCode): g.login("482913", "1.1.1.1")              # and the code is dead
+
+def test_same_day_turnover_never_overlaps(timed):
+    g, c = timed
+    c.at = datetime(2026, 12, 7, 13, 0)                                    # between the two stays
+    for code in ("482913", "730156"):
+        with pytest.raises(BadCode): g.login(code, "9.9.9.9")
+    c.at = datetime(2026, 12, 7, 15, 0)
+    assert g.login("730156", "1.1.1.1")[1]["guest"] == "Omar Khalil"
+    with pytest.raises(BadCode): g.login("482913", "1.1.1.1")
+
+def test_whole_days_without_hours(env):
+    g = Gateway(clock=env.clock, now=lambda: datetime(2026, 12, 7, 23, 59))
+    g.add_booking("Lina Haddad", "2026-12-04", "2026-12-07", "482913")
+    assert g.login("482913", "1.1.1.1")                                    # works to the end of checkout day
+
+def test_parse_time():
+    assert core.parse_time("15:00") == dtime(15, 0) and core.parse_time(" 9:30 ") == dtime(9, 30)
+    assert core.parse_time(900) == dtime(15, 0)        # what YAML makes of an unquoted 15:00
+    assert core.parse_time(None) is None and core.parse_time("") is None
+    for bad in ("noon", "25:00", "12:99"):
+        with pytest.raises(ValueError): core.parse_time(bad)

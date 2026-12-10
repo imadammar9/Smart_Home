@@ -11,21 +11,35 @@ Optional: list exactly which devices guests may use.
         - light.living_ceiling
         - climate.living_ac
 
+Optional: put the guest page online (see docs/cloudflare-guest-link.md).
+
+    shc:
+      guest_port: 8234            # the guest page alone on its own port; point the tunnel here
+      checkin_time: "15:00"       # codes start working at this time on the check-in day
+      checkout_time: "12:00"      # and stop at this time on the checkout day
+      # trusted_proxies: ["172.30.33.0/24"]   # where the tunnel add-on connects from (this is the default)
+      # require_link_key: true                 # sign-in on the guest port needs the key from the QR code
+
 Guest phones talk to /api/shc/guest/* with a door code, never with a Home Assistant login.
 The host app manages bookings over the normal authenticated websocket (admin only).
 """
 from __future__ import annotations
 
+import logging
+
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .core import Gateway, GatewayError, default_guest_entity
+from .core import Gateway, GatewayError, default_guest_entity, parse_time
+
+_LOGGER = logging.getLogger(__name__)
 
 DOMAIN = "shc"
 TOKEN_HEADER = "X-SHC-Guest"
@@ -72,8 +86,18 @@ class Runtime:
                 continue
             entities.append({"entity_id": eid, "state": st.state, "area": self.area_of(eid),
                              "attributes": {k: st.attributes[k] for k in ATTRS if k in st.attributes}})
-        return {"home": self.hass.config.location_name, "guest": booking["guest"].split(" ")[0],
-                "until": booking["to"], "info": self.gw.info, "entities": entities}
+        out = {"home": self.hass.config.location_name, "guest": booking["guest"].split(" ")[0],
+               "until": booking["to"], "info": self.gw.info, "entities": entities}
+        if self.gw.checkout_time:
+            out["until_time"] = self.gw.checkout_time.strftime("%H:%M")
+        return out
+
+    # used by the guest page's own port (guest_server.py)
+    def home_name(self) -> str:
+        return self.hass.config.location_name
+
+    async def call(self, domain: str, service: str, data: dict) -> None:
+        await self.hass.services.async_call(domain, service, data, blocking=False)
 
 
 class _View(HomeAssistantView):
@@ -153,7 +177,8 @@ class CallView(_View):
 
 
 def _payload(rt: Runtime) -> dict:
-    return {"bookings": rt.gw.bookings, "info": rt.gw.info, "guest_entities": sorted(rt.guest_entities())}
+    return {"bookings": rt.gw.bookings, "info": rt.gw.info, "guest_entities": sorted(rt.guest_entities()),
+            "link_key": rt.gw.link_key}
 
 
 @websocket_api.websocket_command({vol.Required("type"): "shc/bookings/list"})
@@ -201,14 +226,54 @@ async def ws_info(hass: HomeAssistant, connection, msg) -> None:
     connection.send_result(msg["id"], _payload(rt))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "shc/link_key/new"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_new_key(hass: HomeAssistant, connection, msg) -> None:
+    """Replace the link key: old QR codes and guest links stop working for new sign-ins."""
+    rt: Runtime = hass.data[DOMAIN]
+    rt.gw.new_link_key()
+    await rt.save()
+    connection.send_result(msg["id"], _payload(rt))
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    conf = config.get(DOMAIN) or {}
-    listed = conf.get("guest_entities") if isinstance(conf, dict) else None
+    conf = config.get(DOMAIN)
+    conf = conf if isinstance(conf, dict) else {}
+    listed = conf.get("guest_entities")
     store = Store(hass, 1, DOMAIN)
-    gateway = Gateway(await store.async_load(), today=lambda: dt_util.now().date())
+    saved = await store.async_load()
+    try:
+        checkin, checkout = parse_time(conf.get("checkin_time")), parse_time(conf.get("checkout_time"))
+    except (TypeError, ValueError):
+        _LOGGER.error('shc: checkin_time and checkout_time must look like "15:00". Using whole days instead.')
+        checkin = checkout = None
+    gateway = Gateway(saved, now=lambda: dt_util.now().replace(tzinfo=None),
+                      checkin_time=checkin, checkout_time=checkout)
     rt = hass.data[DOMAIN] = Runtime(hass, gateway, store, listed)
+    if not (saved or {}).get("link_key"):
+        await rt.save()  # keep the new link key, so printed QR codes survive a restart
     for view in (HelloView, LoginView, LogoutView, StateView, CallView):
         hass.http.register_view(view(rt))
-    for cmd in (ws_list, ws_add, ws_delete, ws_info):
+    for cmd in (ws_list, ws_add, ws_delete, ws_info, ws_new_key):
         websocket_api.async_register_command(hass, cmd)
+
+    port = conf.get("guest_port")
+    if port:
+        from . import guest_server  # imported here so the integration still loads without this option
+
+        try:
+            app = guest_server.build_app(gateway, rt, hass.config.path("www", "shc"),
+                                         trusted_proxies=conf.get("trusted_proxies"),
+                                         need_key=conf.get("require_link_key", True) is not False)
+            runner = await guest_server.start(app, int(port))
+        except (OSError, ValueError) as err:
+            _LOGGER.error("shc: could not start the guest page on port %s: %s", port, err)
+            return True
+
+        async def _stop(_event) -> None:
+            await runner.cleanup()
+
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop)
+        _LOGGER.info("shc: guest page is on port %s", port)
     return True

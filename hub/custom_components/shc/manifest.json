@@ -1,7 +1,7 @@
 {
   "domain": "shc",
   "name": "Smart Home Co. Guest Gateway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "codeowners": [],
   "dependencies": ["http", "websocket_api"],
   "documentation": "https://www.home-assistant.io/integrations/http/",

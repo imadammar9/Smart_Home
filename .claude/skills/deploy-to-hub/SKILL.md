@@ -27,6 +27,8 @@ Do these in order and stop at the first failure.
 7. **Restart.** A changed custom component needs a Home Assistant restart. Tell the user; restart only if they say so.
    App-only changes need no restart.
 8. **Verify.** Open `http://<hub>:8123/local/shc/index.html` and `http://<hub>:8123/api/shc/guest/hello` if reachable.
+   If `guest_port` is set under `shc:`, also check `http://<hub>:<guest_port>/` shows the guest page and
+   `http://<hub>:<guest_port>/index.html` says "Not found".
    Then tag the commit `deploy-YYYYMMDD-N`.
 
-Never print, log or commit a Home Assistant access token or a guest door code.
+Never print, log or commit a Home Assistant access token, a guest door code, a tunnel token or a link key.
