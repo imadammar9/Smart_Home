@@ -170,3 +170,19 @@ def test_dinar_rates_use_the_pegs_and_the_source():
     # no source, or nonsense from it: the pegged ones still show
     assert [r["code"] for r in core.jod_rates(None)] == ["USD", "SAR"]
     assert [r["code"] for r in core.jod_rates({"EUR": "x", "GBP": 0})] == ["USD", "SAR"]
+
+
+def test_guest_info_keeps_only_safe_values():
+    info = core.clean_info({"wifi": " Home ", "review": "javascript:alert(1)", "checkout": "25:00", "extra": "x", "msg": "m" * 400})
+    assert info["wifi"] == "Home" and info["review"] == "" and info["checkout"] == "" and "extra" not in info
+    assert len(info["msg"]) == 280
+    ok = core.clean_info({"review": "https://g.page/r/abc/review", "checkout": "11:30"})
+    assert ok["review"] == "https://g.page/r/abc/review" and ok["checkout"] == "11:30" and ok["msg_at"] == 0
+
+
+def test_message_time_changes_only_with_the_message():
+    a = core.clean_info({"msg": "Towels are in the wardrobe"}, {}, now=100)
+    assert a["msg_at"] == 100
+    assert core.clean_info({"msg": "Towels are in the wardrobe", "wifi": "x"}, a, now=200)["msg_at"] == 100
+    assert core.clean_info({"msg": "Late check-out is fine"}, a, now=300)["msg_at"] == 300
+    assert core.clean_info({"msg": ""}, a, now=400)["msg_at"] == 0

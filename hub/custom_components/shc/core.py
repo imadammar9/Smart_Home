@@ -6,6 +6,7 @@ session token. The token can read and control only the guest devices, with only 
 from __future__ import annotations
 
 import hmac
+import re
 import secrets
 import time
 from datetime import date
@@ -81,6 +82,29 @@ def default_guest_entity(entity_id: str, device_class: str | None = None) -> boo
     if domain == "binary_sensor":
         return device_class in READ_ONLY_CLASSES
     return False
+
+
+INFO_TEXT = {"wifi": 120, "pass": 120, "phone": 120, "msg": 280}
+
+
+def clean_info(new: dict, old: dict | None = None, now: float | None = None) -> dict:
+    """What the host may store for guests: short texts, a web link for reviews, a check-out time, one message.
+
+    The message carries the time it was last changed, so a TV can tell a new message from one already read.
+    """
+    old = old or {}
+    out = {k: str(new.get(k, "") or "").strip()[:n] for k, n in INFO_TEXT.items()}
+    review = str(new.get("review", "") or "").strip()
+    out["review"] = review if re.fullmatch(r"https://[^\s\"'<>]{4,300}", review) else ""
+    checkout = str(new.get("checkout", "") or "").strip()
+    out["checkout"] = checkout if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", checkout) else ""
+    if not out["msg"]:
+        out["msg_at"] = 0
+    elif out["msg"] == old.get("msg"):
+        out["msg_at"] = int(old.get("msg_at") or 0)
+    else:
+        out["msg_at"] = int(now if now is not None else time.time())
+    return out
 
 
 class Gateway:

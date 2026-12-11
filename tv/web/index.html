@@ -68,6 +68,25 @@ h2{font-size:1rem;font-weight:600;color:var(--muted);margin-top:.5rem;display:fl
 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 [dir="rtl"] h2::after{background:linear-gradient(270deg,var(--line),transparent)}
 :root:not([lang="ar"]) h2{letter-spacing:.14em;text-transform:uppercase}
+#top.st{grid-template-columns:auto 1fr auto;gap:1.4rem}
+.notes{overflow:hidden;padding:.4rem 0;display:flex;gap:.7rem;align-items:center;justify-content:center;min-width:0}
+.np{display:inline-flex;align-items:center;gap:.5rem;height:2.6rem;padding:0 1.1rem;border-radius:99rem;font-size:1rem;font-weight:600;border:1px solid transparent;background:var(--glass);white-space:nowrap}
+.np svg{width:1.2rem;height:1.2rem;color:var(--accent);flex:none}
+.np span{max-width:19rem;overflow:hidden;text-overflow:ellipsis}
+.np.hour,.np.past{background:var(--accent);color:var(--accent-ink)}.np.hour svg,.np.past svg{color:inherit}
+.np.foc{background:var(--on-bg);color:var(--on-ink)}.np.foc svg{color:inherit}
+.qr{background:#fff;border-radius:.6rem;padding:.25rem;line-height:0}.qr svg{width:100%;height:100%;display:block}
+.card.stayc{flex-direction:row;gap:1.1rem}.stayc .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.rv{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.35rem;border-radius:1rem;font-size:.72rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.rv .qr{width:5.4rem;height:5.4rem}.rv.foc{color:var(--ink)}
+.nm{align-items:center;text-align:center;max-width:40rem;min-width:30rem}
+.nm>svg{width:2.6rem;height:2.6rem;color:var(--accent)}
+.nm .body{font-size:1.6rem;line-height:1.4;font-weight:500}
+.nm .qr.big{width:20rem;height:20rem;padding:.8rem;border-radius:1.2rem}
+.nm .rate{display:flex;align-items:center;gap:1.4rem;text-align:start;padding:1rem 1.2rem;border-radius:1.4rem;background:var(--field)}
+.nm .rate .qr{width:9rem;height:9rem;flex:none}.nm .rate b{display:block;font-size:1.4rem}.nm .rate span{color:var(--muted);font-size:1.05rem}
+#ambient .info .r{display:flex;align-items:flex-end;gap:2rem}
+#aqr{display:flex;align-items:center;gap:1rem;font-size:1.2rem;font-weight:600}#aqr:empty{display:none}#aqr .qr{width:8rem;height:8rem}
 .cats{display:flex;align-items:center;gap:.6rem;margin-top:.5rem}
 .cats .lbl{font-size:1rem;font-weight:600;color:var(--muted);margin-inline-end:.8rem}
 :root:not([lang="ar"]) .cats .lbl{letter-spacing:.14em;text-transform:uppercase}
@@ -161,7 +180,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 [lang="ar"] .stayc .d b{font-size:1.5rem}
 .stayc .dates svg{color:var(--accent);width:1.8rem;height:1.8rem}
 [dir="rtl"] .stayc .dates svg{transform:scaleX(-1)}
-.stayc .ft{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:1rem;color:var(--muted)}
+.stayc .ft{display:flex;gap:1.1rem;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:1rem;color:var(--muted)}
 .stayc .ft span{display:inline-flex;align-items:center;gap:.4rem}
 .stayc .ft svg{width:1.15rem;height:1.15rem;color:var(--accent)}
 .wx .now{display:flex;align-items:center;gap:.7rem;margin:auto 0}
@@ -270,8 +289,9 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 <header id="top"></header>
 <main id="main" data-row="main"></main>
 <div id="layer"></div>
-<div id="ambient" aria-hidden="true"><div class="slot"></div><div class="info"><div><b class="num" id="aclock"></b><span id="adate"></span></div><span id="ahint"></span></div></div>
+<div id="ambient" aria-hidden="true"><div class="slot"></div><div class="info"><div><b class="num" id="aclock"></b><span id="adate"></span></div><div class="r"><div id="aqr"></div><span id="ahint"></span></div></div></div>
 <div id="toast" role="status"></div>
+<script src="qrcode.js"></script>
 <script>
 'use strict';
 /* ---------- text ---------- */
@@ -302,6 +322,9 @@ en:{
  colours:'Colours',coloursHelp:'The look of every screen on this TV.',thMidnight:'Midnight blue',thAurora:'Aurora violet',thEmerald:'Emerald',thMono:'Black and white',
  scope:'This TV controls',scopeHelp:'A living room TV can control the whole home. A bedroom TV controls only its own room.',wholeHome:'Whole home',
  catLight:'Lights',catClimate:'Climate',catCover:'Curtains',catSecurity:'Security',catPower:'Appliances',
+ rateUs:'Rate us on Google',rateSub:'Scan the code with your phone camera.',rateBig:'Enjoyed your stay?',hostMsg:'Message from your host',gotIt:'OK',
+ outTomorrow:m=>m?`Check-out tomorrow at ${m}`:'Check-out tomorrow',outToday:m=>m?`Check-out today at ${m}`:'Check-out today',outSoon:n=>`Check-out in ${n} min`,outPast:m=>`Check-out time was ${m}`,
+ outTitle:'Check-out reminder',outHelp:p=>p?`Need more time? Call your host on ${p}.`:'Need more time? Ask your host.',outThanks:'Thank you for staying with us.',
  layout:'Screen layout',layoutHome:'Residence',layoutStay:'Guest house',layoutHelp:'Guest house shows the stay, weather, currency and ad space, and hides everything else from guests.',
  roomCtl:'Room controls on this TV',roomCtlHelp:'Scenes, lights, curtains and air conditioning on the guest screen.',yes:'Shown',no:'Hidden',
  yourStay:'Your stay',checkIn:'Check-in',checkOut:'Check-out',nightsLeft:n=>n<=0?'Check-out today':n===1?'1 night left':`${n} nights left`,stayGate:'Enter your door code to see your stay.',
@@ -337,6 +360,9 @@ ar:{
  colours:'الألوان',coloursHelp:'مظهر كل الشاشات على هذا التلفاز.',thMidnight:'أزرق ليلي',thAurora:'بنفسجي',thEmerald:'زمردي',thMono:'أبيض وأسود',
  scope:'هذا التلفاز يتحكم في',scopeHelp:'تلفاز غرفة المعيشة يتحكم في المنزل كله. تلفاز غرفة النوم يتحكم في غرفته فقط.',wholeHome:'المنزل كله',
  catLight:'الإضاءة',catClimate:'التكييف',catCover:'الستائر',catSecurity:'الأمان',catPower:'الأجهزة',
+ rateUs:'قيّمنا على جوجل',rateSub:'امسح الرمز بكاميرا هاتفك.',rateBig:'هل استمتعت بإقامتك؟',hostMsg:'رسالة من المضيف',gotIt:'موافق',
+ outTomorrow:m=>m?`المغادرة غداً الساعة ${m}`:'المغادرة غداً',outToday:m=>m?`المغادرة اليوم الساعة ${m}`:'المغادرة اليوم',outSoon:n=>`المغادرة بعد ${n} دقيقة`,outPast:m=>`وقت المغادرة كان ${m}`,
+ outTitle:'تذكير بالمغادرة',outHelp:p=>p?`تحتاج وقتاً إضافياً؟ اتصل بالمضيف على ${p}.`:'تحتاج وقتاً إضافياً؟ اسأل المضيف.',outThanks:'شكراً لإقامتكم معنا.',
  layout:'تصميم الشاشة',layoutHome:'سكن خاص',layoutStay:'بيت ضيافة',layoutHelp:'وضع بيت الضيافة يعرض الإقامة والطقس والعملات ومساحة الإعلان، ويخفي كل شيء آخر عن الضيوف.',
  roomCtl:'التحكم بالغرفة على هذا التلفاز',roomCtlHelp:'المشاهد والإضاءة والستائر والتكييف على شاشة الضيف.',yes:'ظاهر',no:'مخفي',
  yourStay:'إقامتك',checkIn:'الوصول',checkOut:'المغادرة',nightsLeft:n=>n<=0?'المغادرة اليوم':n===1?'بقيت ليلة واحدة':`بقيت ${n} ليالٍ`,stayGate:'أدخل رمز الباب لعرض تفاصيل إقامتك.',
@@ -374,7 +400,8 @@ cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18z"/
 suncloud:'<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M9 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 9 20z"/>',
 rain:'<path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
-clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>'
 };
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.spark}</svg>`;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -384,7 +411,7 @@ const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('shctv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('shctv.'+k):localStorage.setItem('shctv.'+k,JSON.stringify(v))}catch(e){}}};
 const NATIVE=window.SHCNative||null;
 const S={lang:LS.get('lang',(navigator.language||'').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),url:LS.get('url',''),token:LS.get('token',''),
-  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),theme:LS.get('theme','midnight'),scope:LS.get('scope','house'),cat:null,roomCtl:LS.get('roomCtl',true),admin:false,ambient:false,slide:0,from:null,tv:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
+  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),theme:LS.get('theme','midnight'),scope:LS.get('scope','house'),cat:null,notice:null,seen:LS.get('seen',{}),roomCtl:LS.get('roomCtl',true),admin:false,ambient:false,slide:0,from:null,tv:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
   ents:{},areas:[],entArea:{},hidden:{},homeName:'',guest:null,until:null,info:{},conn:'demo',err:'',
   mem:{},panel:null,pad:null,picker:false,unlocked:false,confirm:false,apps:[],flash:null};
 const t=(k,...a)=>{const v=(T[S.lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
@@ -407,7 +434,7 @@ function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show')
 /* ---------- demo home (Studio 36) ---------- */
 function demoInit(){
   S.homeName='Studio 36';S.conn='demo';S.ents={};S.entArea={};S.hidden={};
-  if(S.layout==='stay'){const d=n=>{const x=new Date(Date.now()+n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};S.guest='Lina';S.from=d(-1);S.until=d(3);S.info={wifi:'Studio36-Guest',pass:'welcome36'}}else{S.guest=null;S.from=null;S.until=null;S.info={}}
+  if(S.layout==='stay'){const d=n=>{const x=new Date(Date.now()+n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};S.guest='Lina';S.from=d(-2);S.until=d(1);S.info={wifi:'Studio36-Guest',pass:'welcome36',phone:'+962 7 0000 0000',review:'https://g.page/r/EXAMPLE/review',checkout:'11:00',msg:S.lang==='ar'?'أهلاً بكم في ستوديو 36. المناشف النظيفة في الخزانة. راسلوني في أي وقت إذا احتجتم شيئاً.':'Welcome to Studio 36. Fresh towels are in the wardrobe. Message me any time if you need anything.',msg_at:1}}else{S.guest=null;S.from=null;S.until=null;S.info={}}
   S.areas=[{id:'living',name:'Living',name_ar:'المعيشة'},{id:'bedroom',name:'Bedroom',name_ar:'غرفة النوم'},{id:'kitchen',name:'Kitchen',name_ar:'المطبخ'},{id:'bath',name:'Bathroom',name_ar:'الحمام'},{id:'entry',name:'Entrance',name_ar:'المدخل'}];
   const E=(id,area,state,en,ar,attrs)=>{S.ents[id]={entity_id:id,state,attributes:Object.assign({friendly_name:en,name_ar:ar},attrs||{})};if(area)S.entArea[id]=area};
   const dim={supported_color_modes:['brightness'],brightness:153},oo={supported_color_modes:['onoff']};
@@ -515,7 +542,7 @@ async function gRefresh(){
     (j.entities||[]).forEach(e=>{S.ents[e.entity_id]=e;if(e.area){S.entArea[e.entity_id]=e.area;seen[e.area]=1}});
     S.areas=Object.keys(seen).map(a=>({id:a,name:a.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}));
   }else if(st===401){gSignedOut()}else{S.conn='offline'}
-  render();
+  render();checkNotices();
 }
 /* guest house extras from the hub: adverts, weather, currency. Nothing private, so no sign-in. */
 let tvTimer=null,tvLast='';
@@ -604,13 +631,52 @@ const areaName=a=>(S.lang==='ar'&&a.name_ar)||a.name;
 const fmtDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}catch(e){return s}};
 
 /* ---------- views ---------- */
+/* review code, check-out reminders and the host's message */
+const reviewUrl=()=>(S.info&&S.info.review)||(S.tv&&S.tv.review)||'';
+function qrSvg(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+const isoOf=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const signedIn=()=>!(S.mode==='guest'&&!S.gtok);
+function outInfo(){
+  if(!S.until||!signedIn())return null;
+  const now=new Date(),tm=(S.info&&S.info.checkout)||'',hm=tm?tm.split(':').map(Number):null;
+  const show=hm?new Date(2000,0,1,hm[0],hm[1]).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):'';
+  if(S.until===isoOf(new Date(now.getTime()+864e5)))return {key:'eve',text:t('outTomorrow',show)};
+  if(S.until!==isoOf(now))return null;
+  if(!hm)return {key:'day',text:t('outToday','')};
+  const left=hm[0]*60+hm[1]-now.getHours()*60-now.getMinutes();
+  return left<=0?{key:'past',text:t('outPast',show)}:left<=60?{key:'hour',text:t('outSoon',left)}:{key:'day',text:t('outToday',show)};
+}
+function notesHtml(){
+  const o=outInfo(),m=signedIn()&&S.info&&S.info.msg;
+  return `<div class="notes">${m?`<div class="f np msg${S.fk==='msg'?' foc':''}" data-k="msg" data-act="showmsg">${ic('chat')}<span dir="auto">${esc(m)}</span></div>`:''}${o?`<div class="np ${o.key}">${ic('clock')}<span>${esc(o.text)}</span></div>`:''}</div>`;
+}
+function noticeDone(){const n=S.notice;if(!n)return;if(n.kind==='msg')S.seen.msg=S.info.msg_at;if(n.kind==='out')S.seen.out=n.key;LS.set('seen',S.seen);S.notice=null}
+/* opens the host's new message, or a check-out reminder, once each; a new message also wakes the idle screen */
+function checkNotices(){
+  if(S.layout!=='stay'||S.admin||S.pad||S.picker||S.panel||S.notice||!signedIn())return;
+  const fresh=S.info&&S.info.msg&&S.seen.msg!==S.info.msg_at;
+  if(S.ambient){if(fresh)ambientOff();else return}
+  if(!S.ambient){$('#top').innerHTML=vTop();tick()}
+  if(fresh){openLayer(()=>S.notice={kind:'msg'});return}
+  const o=outInfo();
+  if(o&&o.key!=='eve'&&S.seen.out!==S.until+o.key)openLayer(()=>S.notice={kind:'out',key:S.until+o.key});
+}
+function vNotice(){
+  const n=S.notice,url=reviewUrl(),B=`<div class="f btn sel${S.fk==='nok'?' foc':''}" data-k="nok" data-act="closenotice">${esc(t('gotIt'))}</div>`;
+  if(n.kind==='msg')return `<div class="scrim"><div class="modal nm" data-scope>${ic('chat')}<h1>${esc(t('hostMsg'))}</h1><p class="body" dir="auto">${esc(S.info.msg||'')}</p>${B}</div></div>`;
+  if(n.kind==='qr')return `<div class="scrim"><div class="modal nm" data-scope><h1>${esc(t('rateUs'))}</h1><div class="qr big">${qrSvg(url)}</div><p class="sub">${esc(t('rateSub'))}</p>${B}</div></div>`;
+  const o=outInfo();
+  return `<div class="scrim"><div class="modal nm" data-scope>${ic('clock')}<h1>${esc(t('outTitle'))}</h1><p class="body">${esc(o?o.text:'')}</p><p class="sub">${esc(o&&o.key==='past'?t('outThanks'):t('outHelp',S.info&&S.info.phone||''))}</p>
+    ${url?`<div class="rate"><div class="qr">${qrSvg(url)}</div><div><b>${esc(t('rateBig'))}</b><span>${esc(t('rateUs'))}. ${esc(t('rateSub'))}</span></div></div>`:''}${B}</div></div>`;
+}
 function vTop(){
   const tab=(k,icn)=>`<div class="f tab${S.view===k?' sel':''}${S.fk==='tab:'+k?' foc':''}" data-k="tab:${k}" data-act="tab" data-id="${k}">${ic(icn)}<span>${esc(t(k))}</span></div>`;
   const temp=list('sensor').find(e=>e.attributes.device_class==='temperature'&&!isNaN(parseFloat(e.state)));
   const pill=S.conn==='demo'?`<span class="pill demo"><i></i>${esc(t('demo'))}</span>`:S.conn==='online'?'':`<span class="pill ${S.conn==='offline'?'bad':''}"><i></i>${esc(t(S.conn))}</span>`;
   const stay=S.layout==='stay'&&!S.admin,day=new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+  $('#top').classList.toggle('st',stay);
   return `<div class="brand">${esc(S.homeName||'Smart Home Co.')}</div>
-  ${stay?'<div></div>':`<div class="tabs">${tab('home','home')}${tab('rooms','rooms')}${tab('settings','settings')}</div>`}
+  ${stay?notesHtml():`<div class="tabs">${tab('home','home')}${tab('rooms','rooms')}${tab('settings','settings')}</div>`}
   <div class="meta">${pill}${stay?`<span>${esc(day)}</span>`:temp?`<span class="num">${Math.round(parseFloat(temp.state)*10)/10}°</span>`:''}<b class="num" id="clock"></b></div>`;
 }
 function vHome(){
@@ -657,7 +723,7 @@ function vStay(){
   return `<div class="view stay">
   <div class="shelf">
     <div id="heroSlot" style="grid-row:1/3"></div>
-    <div class="card stayc"><div class="ey"><span>${esc(S.guest?t('welcome')+(S.lang==='ar'?'، ':', ')+S.guest:t('yourStay'))}</span></div>${stay}</div>
+    <div class="card stayc"><div class="main"><div class="ey"><span>${esc(S.guest?t('welcome')+(S.lang==='ar'?'، ':', ')+S.guest:t('yourStay'))}</span></div>${stay}</div>${reviewUrl()?`<div class="f rv${S.fk==='rv'?' foc':''}" data-k="rv" data-act="qr"><div class="qr">${qrSvg(reviewUrl())}</div><span>${esc(t('rateUs'))}</span></div>`:''}</div>
     <div class="card wx"><div class="ey"><span>${esc(t('weather'))} · ${esc(WX.place[S.lang]||WX.place.en)}</span>${w?'':`<em>${esc(t('sample'))}</em>`}</div>
       <div class="now">${ic(wx.icon)}<div><b class="num">${isNaN(wx.temp)?'--':wx.temp}°</b><small>${esc(t(wx.kind))}</small></div></div>
       <div class="days">${wx.days.map(d=>`<span>${esc(dn(d))}${ic(d[0])}<b class="num">${isNaN(d[1])?'--':d[1]}°</b></span>`).join('')}</div></div>
@@ -702,10 +768,10 @@ function placeHero(){
 let idleT=null;window.SHC_IDLE=window.SHC_IDLE||240000;
 function poke(){clearTimeout(idleT);if(S.layout==='stay')idleT=setTimeout(ambientOn,window.SHC_IDLE)}
 function ambientOn(){
-  if(S.ambient||S.admin||S.pad||S.picker||S.panel||!heroEl||S.layout!=='stay'){poke();return}
-  S.ambient=true;const a=$('#ambient');heroEl.classList.remove('foc');a.querySelector('.slot').appendChild(heroEl);$('#ahint').textContent=t('anyKey');tick();a.classList.add('on');showSlide(S.slide);
+  if(S.ambient||S.admin||S.pad||S.picker||S.panel||S.notice||!heroEl||S.layout!=='stay'){poke();return}
+  S.ambient=true;const a=$('#ambient');heroEl.classList.remove('foc');a.querySelector('.slot').appendChild(heroEl);$('#ahint').textContent=t('anyKey');$('#aqr').innerHTML=reviewUrl()?`<div class="qr">${qrSvg(reviewUrl())}</div><span>${esc(t('rateUs'))}</span>`:'';tick();a.classList.add('on');showSlide(S.slide);
 }
-function ambientOff(){if(!S.ambient)return;S.ambient=false;$('#ambient').classList.remove('on');render();poke()}
+function ambientOff(){if(!S.ambient)return;S.ambient=false;$('#ambient').classList.remove('on');render();poke();setTimeout(checkNotices,400)}
 function vRooms(){
   if(S.mode==='guest'&&!S.gtok)return `<div class="view"><div class="gate">${ic('key')}<p>${esc(t('guestGateSub'))}</p><div class="f btn${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${esc(t('guestGate'))}</div></div></div>`;
   const by={};Object.values(S.ents).forEach(e=>{if(S.hidden[e.entity_id])return;const d=dom(e.entity_id);if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(by[a]=by[a]||[]).push(e)});
@@ -788,8 +854,8 @@ function render(){
   const stay=S.layout==='stay'&&!S.admin;if(stay)S.view='home';
   $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():stay?vStay():vHome();$('#main').style.paddingBottom=stay&&S.view==='home'?'1rem':'';$('#main').style.paddingTop=stay&&S.view==='home'?'':'1.2rem';placeHero();
   if(sameView){const v=$('#main .view');if(v)v.style.animation='none'}
-  const layerKey=S.pad?'pad':S.picker?'picker':S.panel?'panel':'';
-  const L=$('#layer');L.innerHTML=S.pad?vPad():S.picker?vPicker():S.panel?vPanel():'';
+  const layerKey=S.notice?'notice':S.pad?'pad':S.picker?'picker':S.panel?'panel':'';
+  const L=$('#layer');L.innerHTML=S.notice?vNotice():S.pad?vPad():S.picker?vPicker():S.panel?vPanel():'';
   if(layerKey&&render.l===layerKey)L.querySelectorAll('.scrim,.panel,.modal').forEach(x=>x.style.animation='none');
   render.l=layerKey;
   const sb=document.documentElement.style.scrollBehavior;
@@ -799,7 +865,7 @@ function render(){
 }
 function tick(){const now=new Date(),tm=now.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}),c=$('#clock');if(c)c.textContent=tm;
   $('#aclock').textContent=tm;$('#adate').textContent=now.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})}
-setInterval(tick,15000);
+setInterval(tick,15000);setInterval(checkNotices,20000);
 
 /* ---------- focus + remote ---------- */
 const scope=()=>$('#layer [data-scope]')||document.body;
@@ -818,7 +884,8 @@ function focusEl(el,quiet){
 function move(dir){
   const sc=scope(),cur=sc.querySelector('.foc'),els=[...sc.querySelectorAll('.f')].filter(e=>e.offsetParent!==null);
   if(!cur){if(els[0])focusEl(els[0]);return}
-  if(cur.dataset.k==='hero'&&(dir==='left'||dir==='right')){((dir==='right')!==(document.documentElement.dir==='rtl')?nextSlide:prevSlide)();return}
+  if(cur.dataset.k==='hero'&&(dir==='left'||dir==='right')){const fwd=(dir==='right')!==(document.documentElement.dir==='rtl'),rv=fwd&&sc.querySelector('[data-k="rv"]');
+    if(rv)focusEl(rv);else(fwd?nextSlide:prevSlide)();return}   /* towards the stay card: the review code; otherwise browse adverts */
   const a=cur.getBoundingClientRect(),vert=dir==='up'||dir==='down',grp=cur.closest('.rail,.grid'),line=cur.closest('.row,.cats');let c=[];
   for(const el of els){if(el===cur)continue;
     if(vert&&grp&&!grp.contains(el)&&!el.closest('#top'))continue;   /* a column does not leak into its neighbour */
@@ -853,9 +920,9 @@ function adjust(el,sign){
   else call('cover','set_cover_position',{entity_id:e.entity_id,position:v});
 }
 function openLayer(set){S.stack.push(S.fk);set();S.fk=null;render()}
-function closeLayer(){S.panel=null;S.pad=null;S.picker=false;S.confirm=false;S.fk=S.stack.pop()||'tab:'+S.view;render();const el=scope().querySelector('.foc');if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}
+function closeLayer(){noticeDone();S.panel=null;S.pad=null;S.picker=false;S.confirm=false;S.fk=S.stack.pop()||'tab:'+S.view;render();const el=scope().querySelector('.foc');if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}
 function back(){
-  if(S.pad||S.picker||S.panel){if(S.picker)LS.set('apps',S.picked);closeLayer();return}
+  if(S.notice||S.pad||S.picker||S.panel){if(S.picker)LS.set('apps',S.picked);closeLayer();return}
   if(S.layout==='stay'){if(S.admin||$('#main').scrollTop>0){S.admin=false;S.unlocked=false;S.view='home';S.fk=null;render();$('#main').scrollTop=0}return}
   if(S.view!=='home'||S.fk!=='tab:home'){S.view='home';S.unlocked=false;S.fk='tab:home';render();$('#main').scrollTop=0}
 }
@@ -894,6 +961,9 @@ function act(el){
     case 'theme':S.theme=THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];LS.set('theme',S.theme);render();break;
     case 'scope':{const o=['house',...S.areas.map(x=>x.id)];S.scope=o[(o.indexOf(scoped()?S.scope:'house')+1)%o.length];LS.set('scope',S.scope);S.cat=null;render();break}
     case 'cat':move('down');break;
+    case 'qr':openLayer(()=>S.notice={kind:'qr'});break;
+    case 'showmsg':openLayer(()=>S.notice={kind:'msg'});break;
+    case 'closenotice':closeLayer();break;
     case 'roomctl':S.roomCtl=!S.roomCtl;LS.set('roomCtl',S.roomCtl);render();break;
     case 'lang':S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);render();break;
     case 'mode':S.mode={demo:'owner',owner:'guest',guest:'demo'}[S.mode];LS.set('mode',S.mode);applyMode();break;
@@ -934,10 +1004,10 @@ document.addEventListener('click',ev=>{
 });
 /* called by the Android shell */
 window.tvBack=()=>{if(S.ambient){ambientOff();return}poke();back()};
-window.tvHome=()=>{if(S.ambient){S.ambient=false;$('#ambient').classList.remove('on')}poke();S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.admin=false;S.fk=S.layout==='stay'?null:'tab:home';render();$('#main').scrollTop=0};
+window.tvHome=()=>{if(S.ambient){S.ambient=false;$('#ambient').classList.remove('on')}poke();noticeDone();S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.admin=false;S.fk=S.layout==='stay'?null:'tab:home';render();$('#main').scrollTop=0};
 window.tvResume=()=>{if(S.ambient){S.ambient=false;$('#ambient').classList.remove('on')}poke();loadApps();tvLoad();if(S.mode==='guest')gRefresh();else if(S.mode==='owner'&&!ws)haConnect();render()};
 
-loadApps();applyMode();poke();
+loadApps();applyMode();poke();setTimeout(checkNotices,1500);
 </script>
 </body>
 </html>

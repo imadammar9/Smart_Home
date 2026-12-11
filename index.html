@@ -236,7 +236,7 @@ en:{home:'Home',rooms:'Rooms',security:'Security',host:'Host',settings:'Settings
  mixed:'This page is on a secure address, so it cannot reach a hub on a plain http address. Open the app from the hub itself or give the hub a secure address.',
  authBad:'The hub refused this token. Create a new one and try again.',cantReach:'Could not reach the hub. Check the address and that this phone is on the same network.',
  install:'Add to iPhone home screen',inst1:'Open this app in Safari.',inst2:'Tap the Share button.',inst3:'Choose Add to Home Screen.',inst4:'Open it from the new icon. It runs full screen.',
- demoTools:'Demo tools',simLeak:'Simulate a water leak',clearLeak:'Clear the leak',guestInfo:'Guest panel details',about:'Version 0.1, first working build.',
+ demoTools:'Demo tools',simLeak:'Simulate a water leak',clearLeak:'Clear the leak',guestInfo:'Guest panel details',reviewLink:'Google review link',reviewNote:'Guests see it as a QR code on the TV. Paste the "Ask for reviews" link from your Google Business Profile.',checkoutTime:'Check-out time',tvMsg:'Message on the guest TV',tvMsgNote:'Shows on the TV once the guest has entered the door code. Empty the box to remove it.',about:'Version 0.1, first working build.',
  msgGuest:(n,u,c,f,t)=>`Welcome ${n}. Your door code for ${u} is ${c}. It works from ${f} until ${t}.`},
 ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'الضيافة',settings:'الإعدادات',
  morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',
@@ -267,7 +267,7 @@ ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'ا�
  mixed:'هذه الصفحة على عنوان آمن، لذلك لا تستطيع الوصول إلى وحدة على عنوان http عادي. افتح التطبيق من الوحدة نفسها أو أعطِ الوحدة عنواناً آمناً.',
  authBad:'رفضت الوحدة هذا الرمز. أنشئ رمزاً جديداً وحاول مرة أخرى.',cantReach:'تعذر الوصول إلى الوحدة. تحقق من العنوان ومن أن الهاتف على نفس الشبكة.',
  install:'إضافة إلى شاشة الآيفون',inst1:'افتح التطبيق في Safari.',inst2:'اضغط زر المشاركة.',inst3:'اختر «إضافة إلى الشاشة الرئيسية».',inst4:'افتحه من الأيقونة الجديدة ليعمل بملء الشاشة.',
- demoTools:'أدوات العرض',simLeak:'محاكاة تسرب ماء',clearLeak:'إنهاء التسرب',guestInfo:'بيانات شاشة الضيف',about:'الإصدار 0.1، أول نسخة عاملة.',
+ demoTools:'أدوات العرض',simLeak:'محاكاة تسرب ماء',clearLeak:'إنهاء التسرب',guestInfo:'بيانات شاشة الضيف',reviewLink:'رابط تقييم جوجل',reviewNote:'يراه الضيوف كرمز QR على التلفاز. الصق رابط «طلب المراجعات» من ملفك التجاري على جوجل.',checkoutTime:'وقت المغادرة',tvMsg:'رسالة على تلفاز الضيف',tvMsgNote:'تظهر على التلفاز بعد أن يدخل الضيف رمز الباب. أفرغ الخانة لإزالتها.',about:'الإصدار 0.1، أول نسخة عاملة.',
  msgGuest:(n,u,c,f,t)=>`أهلاً ${n}. رمز الباب في ${u} هو ${c}. يعمل من ${f} حتى ${t}.`}
 };
 const t=k=>(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]!==undefined?T.en[k]:k);
@@ -554,7 +554,7 @@ function vSettings(){
     <label class="f" for="f-token">${esc(t('token'))}<input id="f-token" type="password" autocomplete="off" dir="ltr" value="${esc(S.token)}"></label>
     <button class="btn" data-act="connect">${esc(t('connect'))}</button><p class="note">${esc(t('connNote'))}</p></div>`
    :`<div class="card form"><b>${esc(t('demoTools'))}</b><button class="btn ghost" data-act="leak">${ic('moisture')}${esc(S.ents['binary_sensor.kitchen_leak']&&S.ents['binary_sensor.kitchen_leak'].state==='on'?t('clearLeak'):t('simLeak'))}</button></div>`}</section>
-  <section><h2>${esc(t('guestInfo'))}</h2><div class="card form"><div class="two"><label class="f" for="f-wifi">${esc(t('wifiName'))}<input id="f-wifi" dir="ltr" data-info="wifi" value="${esc(S.info.wifi)}"></label><label class="f" for="f-pass">${esc(t('wifiPass'))}<input id="f-pass" dir="ltr" data-info="pass" value="${esc(S.info.pass)}"></label></div><label class="f" for="f-link">${esc(t('guestLink'))}<input id="f-link" type="url" dir="ltr" data-info="link" placeholder="${esc(new URL('guest.html',location.href).href)}" value="${esc(S.info.link||'')}"></label><label class="f" for="f-phone">${esc(t('hostPhone'))}<input id="f-phone" type="tel" dir="ltr" data-info="phone" value="${esc(S.info.phone)}"></label></div></section>
+  <section><h2>${esc(t('guestInfo'))}</h2><div class="card form"><div class="two"><label class="f" for="f-wifi">${esc(t('wifiName'))}<input id="f-wifi" dir="ltr" data-info="wifi" value="${esc(S.info.wifi)}"></label><label class="f" for="f-pass">${esc(t('wifiPass'))}<input id="f-pass" dir="ltr" data-info="pass" value="${esc(S.info.pass)}"></label></div><label class="f" for="f-link">${esc(t('guestLink'))}<input id="f-link" type="url" dir="ltr" data-info="link" placeholder="${esc(new URL('guest.html',location.href).href)}" value="${esc(S.info.link||'')}"></label><label class="f" for="f-phone">${esc(t('hostPhone'))}<input id="f-phone" type="tel" dir="ltr" data-info="phone" value="${esc(S.info.phone)}"></label><div class="two"><label class="f" for="f-out">${esc(t('checkoutTime'))}<input id="f-out" type="time" dir="ltr" data-info="checkout" value="${esc(S.info.checkout||'')}"></label><label class="f" for="f-review">${esc(t('reviewLink'))}<input id="f-review" type="url" dir="ltr" data-info="review" placeholder="https://g.page/r/…/review" value="${esc(S.info.review||'')}"></label></div><p class="note">${esc(t('reviewNote'))}</p><label class="f" for="f-msg">${esc(t('tvMsg'))}<input id="f-msg" maxlength="280" dir="auto" data-info="msg" value="${esc(S.info.msg||'')}"></label><p class="note">${esc(t('tvMsgNote'))}</p></div></section>
   <section><h2>${esc(t('install'))}</h2><div class="card"><ol class="steps"><li>${esc(t('inst1'))}</li><li>${esc(t('inst2'))}</li><li>${esc(t('inst3'))}</li><li>${esc(t('inst4'))}</li></ol></div></section>
   <p class="note">Smart Home Co. · ${esc(t('about'))}</p>`;
 }
@@ -636,7 +636,7 @@ document.addEventListener('input',ev=>{const el=ev.target;
   if(el.dataset.range){dragging=true;const bv=el.closest('.sheet').querySelector('.bigval');if(bv)bv.textContent=el.value+'%'}
   if(el.dataset.info){S.info[el.dataset.info]=el.value;LS.set('info',S.info)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='adfile'){adUpload(ev.target.files[0]);ev.target.value=''}});
-document.addEventListener('change',ev=>{if(ev.target.dataset.info&&S.hubBk)haSend({type:'shc/info/set',info:{wifi:S.info.wifi,pass:S.info.pass,phone:S.info.phone}})});
+document.addEventListener('change',ev=>{if(ev.target.dataset.info&&S.hubBk)haSend({type:'shc/info/set',info:{wifi:S.info.wifi,pass:S.info.pass,phone:S.info.phone,review:S.info.review||'',checkout:S.info.checkout||'',msg:S.info.msg||''}})});
 document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset.range)return;dragging=false;const v=Number(el.value);
   if(el.dataset.range==='bri')call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(v*2.55)});
   else call('cover','set_cover_position',{entity_id:el.dataset.id,position:v})});

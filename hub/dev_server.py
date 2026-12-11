@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hub" / "custom_components" / "shc"))
-from core import (AD_MAX_BYTES, Gateway, GatewayError, ad_kind, ad_looks_right, is_ad_name,  # noqa: E402
+from core import (AD_MAX_BYTES, Gateway, clean_info, GatewayError, ad_kind, ad_looks_right, is_ad_name,  # noqa: E402
                   jod_rates, list_ads, new_ad_name)
 
 ADS = ROOT / "ads"          # pretend <config>/www/shc/ads; served at /local/shc/ads/ (not committed)
@@ -24,10 +24,11 @@ def tv_payload():
                 {"date": day(0), "condition": "partlycloudy", "high": 16, "low": 8},
                 {"date": day(1), "condition": "cloudy", "high": 13, "low": 7},
                 {"date": day(2), "condition": "rainy", "high": 11, "low": 6}]},
-            "rates": jod_rates({"EUR": 0.86, "GBP": 0.75}), "rates_date": day(0)}
+            "rates": jod_rates({"EUR": 0.86, "GBP": 0.75}), "rates_date": day(0), "review": GW.info.get("review", "")}
 
 d = lambda n: (date.today() + timedelta(days=n)).isoformat()
-GW = Gateway({"info": {"wifi": "Studio36-Guest", "pass": "welcome36", "phone": "+962 7 0000 0000"}})
+GW = Gateway({"info": clean_info({"wifi": "Studio36-Guest", "pass": "welcome36", "phone": "+962 7 0000 0000",
+                                  "review": "https://g.page/r/EXAMPLE/review", "checkout": "11:00"})})
 GW.add_booking("Lina Haddad", d(-1), d(2), "482913")
 GW.add_booking("Omar Khalil", d(4), d(7), "730156")
 E_ = lambda s, n, **a: {"state": s, "attributes": {"friendly_name": n, **a}}
@@ -108,6 +109,8 @@ class H(SimpleHTTPRequestHandler):
             if p == "/api/shc/guest/login":
                 t, b = GW.login(body.get("code", ""), self.client_address[0])
                 return self.send({"token": t, "guest": b["guest"].split(" ")[0], "until": b["to"]})
+            if p == "/api/shc/dev/info":   # pretend hub only: stands in for the host app's shc/info/set
+                GW.info = clean_info({**GW.info, **body}, GW.info); return self.send({"info": GW.info})
             if p == "/api/shc/guest/logout": GW.logout(tok); return self.send({"ok": True})
             if p == "/api/shc/guest/state":
                 b = GW.session(tok)

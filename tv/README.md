@@ -33,6 +33,18 @@ To try guest mode against the pretend hub: `python3 hub/dev_server.py`, open
   only that room's devices and scenes, on Home and on Rooms. Smoke and leak alerts always show. This is a display
   choice on the TV, not a security limit: what a guest may control is still decided by the hub.
 
+## Review code, check-out reminders and host messages
+Set in the host app, Settings, "Guest panel details"; stored on the hub with the Wi-Fi details.
+- **Google review link**: shown as a QR code on the stay card (OK enlarges it; from the ad space press towards the
+  stay card to reach it), on the idle screen, and in the check-out reminder. Must start with `https://`.
+- **Check-out time**: the top of the guest screen says "Check-out tomorrow at 11:00" the day before, "today" on the
+  day, and counts down in the last hour. A reminder opens once on the morning of check-out, once in the last hour
+  and once after the time, with the host's phone number and the review code.
+- **Message on the guest TV**: one message at a time, up to 280 characters. A new message opens on the TV (and wakes
+  the idle screen), then stays as a note at the top until the host empties the box.
+- Reminders and messages need the stay, so they show once the guest has entered the door code on the TV. The review
+  link is not private and shows without it.
+
 Where the guest house screen gets its content (Guest or Owner connection; the demo shows samples):
 - **Adverts**: pictures (JPG, PNG, WebP, best at 1920 x 780) and videos (MP4, WebM, played muted). Upload and remove
   them in the host app, Host tab, "TV adverts". They are kept on the hub in `/config/www/shc/ads/` and every TV

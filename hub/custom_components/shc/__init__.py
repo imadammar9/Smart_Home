@@ -36,7 +36,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .core import (AD_MAX_BYTES, Gateway, GatewayError, ad_kind, ad_looks_right, default_guest_entity,
+from .core import (AD_MAX_BYTES, Gateway, GatewayError, ad_kind, ad_looks_right, clean_info, default_guest_entity,
                    is_ad_name, jod_rates, list_ads, new_ad_name)
 
 _LOGGER = logging.getLogger(__name__)
@@ -142,7 +142,8 @@ class Runtime:
 
     async def tv(self) -> dict:
         return {"home": self.hass.config.location_name, "ads": await self.ads(), "weather": await self.weather(),
-                "rates": jod_rates(self.per_usd), "rates_date": self.rates_date}
+                "rates": jod_rates(self.per_usd), "rates_date": self.rates_date,
+                "review": self.gw.info.get("review", "")}
 
 
 class _View(HomeAssistantView):
@@ -348,7 +349,7 @@ async def ws_delete(hass: HomeAssistant, connection, msg) -> None:
 @websocket_api.async_response
 async def ws_info(hass: HomeAssistant, connection, msg) -> None:
     rt: Runtime = hass.data[DOMAIN]
-    rt.gw.info = {k: str(msg["info"].get(k, ""))[:120] for k in ("wifi", "pass", "phone")}
+    rt.gw.info = clean_info(msg["info"], rt.gw.info)
     await rt.save()
     connection.send_result(msg["id"], _payload(rt))
 
