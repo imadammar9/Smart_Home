@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript. No build step.
 | `hub/custom_components/shc/` | Home Assistant integration: checks door codes, keeps bookings, limits guests to guest devices. |
 | `hub/dev_server.py` | Pretend hub for testing on a laptop, using the same rules as the real integration. |
 | `hub/tests/` | Tests for the guest rules: `python3 -m pytest hub/tests` |
+| `tv/` | Android TV / Google TV home screen: chosen apps plus home control with the remote. See `tv/README.md`. |
 | `manifest.webmanifest`, `sw.js`, icons, `qrcode.js` | Install support, offline shell, QR drawing (qrcode-generator, MIT). |
 
 ## Try it on a laptop (no hub needed)
@@ -32,6 +33,11 @@ hub, allow it through to the hub's port 8123 only, or set a public address under
   see leak and smoke alerts. Or exactly the list under `shc: guest_entities:` if you set one.
 - Cannot: locks, switches (water heater, hob), cameras, scripts, anything else. Refused on the hub, not just hidden.
 - A code works only from check-in day to checkout day. Five wrong tries from one phone pause it for a minute.
+
+## Guest house TVs
+The hub also serves `/api/shc/tv` (adverts, weather, currency: nothing private, no login) for the TV launcher in `tv/`.
+Adverts are uploaded from the host app (Host tab, TV adverts; admin token required) to `/config/www/shc/ads/`.
+With the pretend hub they go to `ads/` in this folder, which is not committed.
 
 ## Not done yet
 - The integration has not run on a real Home Assistant yet (rules are tested; the HA wiring is not).

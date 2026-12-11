@@ -6,6 +6,7 @@ session token. The token can read and control only the guest devices, with only 
 from __future__ import annotations
 
 import hmac
+import re
 import secrets
 import time
 from datetime import date
@@ -39,6 +40,14 @@ ALLOWED = {
     },
     "scene": {"turn_on": {}},
 }
+# TV adverts the host uploads. Names are made here, never taken from the upload.
+AD_KINDS = {"jpg": "image", "jpeg": "image", "png": "image", "webp": "image", "mp4": "video", "webm": "video"}
+AD_MAX_BYTES = {"image": 8 * 1024 * 1024, "video": 150 * 1024 * 1024}
+AD_MAX_FILES = 12
+# The dinar is pegged to the dollar, and the riyal is pegged to the dollar too.
+JOD_PER_USD = 0.709
+SAR_PER_USD = 3.75
+
 READ_ONLY_CLASSES = {"moisture", "smoke", "gas"}
 DEFAULT_SCENE_WORDS = ("welcome", "evening", "movie", "sleep")
 
@@ -73,6 +82,29 @@ def default_guest_entity(entity_id: str, device_class: str | None = None) -> boo
     if domain == "binary_sensor":
         return device_class in READ_ONLY_CLASSES
     return False
+
+
+INFO_TEXT = {"wifi": 120, "pass": 120, "phone": 120, "msg": 280}
+
+
+def clean_info(new: dict, old: dict | None = None, now: float | None = None) -> dict:
+    """What the host may store for guests: short texts, a web link for reviews, a check-out time, one message.
+
+    The message carries the time it was last changed, so a TV can tell a new message from one already read.
+    """
+    old = old or {}
+    out = {k: str(new.get(k, "") or "").strip()[:n] for k, n in INFO_TEXT.items()}
+    review = str(new.get("review", "") or "").strip()
+    out["review"] = review if re.fullmatch(r"https://[^\s\"'<>]{4,300}", review) else ""
+    checkout = str(new.get("checkout", "") or "").strip()
+    out["checkout"] = checkout if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", checkout) else ""
+    if not out["msg"]:
+        out["msg_at"] = 0
+    elif out["msg"] == old.get("msg"):
+        out["msg_at"] = int(old.get("msg_at") or 0)
+    else:
+        out["msg_at"] = int(now if now is not None else time.time())
+    return out
 
 
 class Gateway:
@@ -197,3 +229,66 @@ class Gateway:
             except (TypeError, ValueError):
                 raise Forbidden("That value is not allowed.") from None
         return clean
+
+
+# ----- TV adverts and currency (no guest data involved) -----
+def ad_kind(name: str) -> str | None:
+    """'image' or 'video' for a file name we are willing to keep, else None."""
+    ext = str(name).rsplit(".", 1)[-1].lower() if "." in str(name) else ""
+    return AD_KINDS.get(ext)
+
+
+def is_ad_name(name: str) -> bool:
+    """True only for names this module made: 12 hex characters and a known ending."""
+    stem, _, ext = str(name).partition(".")
+    return len(stem) == 12 and all(c in "0123456789abcdef" for c in stem) and ext in AD_KINDS
+
+
+def new_ad_name(original: str, existing: list[str]) -> str:
+    """Pick a safe stored name for an upload, or raise if it is not a picture or video."""
+    kind = ad_kind(original)
+    if kind is None:
+        raise GatewayError("Adverts must be JPG, PNG, WebP, MP4 or WebM.")
+    if len([n for n in existing if is_ad_name(n)]) >= AD_MAX_FILES:
+        raise GatewayError(f"There are already {AD_MAX_FILES} adverts. Remove one first.")
+    ext = str(original).rsplit(".", 1)[-1].lower()
+    return f"{secrets.token_hex(6)}.{ext}"
+
+
+def ad_looks_right(name: str, head: bytes) -> bool:
+    """Check the first bytes match the file ending, so a renamed file is refused."""
+    ext = str(name).rsplit(".", 1)[-1].lower()
+    if ext in ("jpg", "jpeg"):
+        return head[:3] == b"\xff\xd8\xff"
+    if ext == "png":
+        return head[:8] == b"\x89PNG\r\n\x1a\n"
+    if ext == "webp":
+        return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    if ext == "mp4":
+        return head[4:8] == b"ftyp"
+    if ext == "webm":
+        return head[:4] == b"\x1a\x45\xdf\xa3"
+    return False
+
+
+def list_ads(names: list[str]) -> list[dict]:
+    """The adverts a TV should show, oldest name order kept stable."""
+    return [{"name": n, "kind": ad_kind(n)} for n in sorted(names) if is_ad_name(n)]
+
+
+def jod_rates(per_usd: dict | None) -> list[dict]:
+    """What one unit of each currency is worth in dinars.
+
+    per_usd is how many euros, pounds and so on one dollar buys (from the rate source).
+    Dollar and riyal need no source because of the pegs.
+    """
+    out = [{"code": "USD", "jod": round(JOD_PER_USD, 3)}]
+    for code in ("EUR", "GBP"):
+        try:
+            value = float((per_usd or {}).get(code))
+        except (TypeError, ValueError):
+            continue
+        if 0.1 < value < 10:
+            out.append({"code": code, "jod": round(JOD_PER_USD / value, 3)})
+    out.append({"code": "SAR", "jod": round(JOD_PER_USD / SAR_PER_USD, 3)})
+    return out
