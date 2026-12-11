@@ -127,3 +127,46 @@ def test_default_entities():
     d = core.default_guest_entity
     assert d("light.x") and d("cover.x") and d("climate.x") and d("scene.evening") and d("binary_sensor.leak", "moisture")
     assert not d("lock.front") and not d("switch.heater") and not d("scene.checkout") and not d("binary_sensor.door", "door") and not d("camera.x")
+
+
+# ----- TV adverts and currency -----
+def test_ad_names_are_made_here_and_only_media_is_kept():
+    name = core.new_ad_name("Summer Offer.JPG", [])
+    assert core.is_ad_name(name) and name.endswith(".jpg") and "Summer" not in name
+    assert core.ad_kind("clip.MP4") == "video" and core.ad_kind("a.webp") == "image"
+    for bad in ("page.html", "run.js", "x.svg", "noext", "../../secrets.yaml", "a.jpg.exe"):
+        with pytest.raises(GatewayError):
+            core.new_ad_name(bad, [])
+
+
+def test_ad_limit_counts_only_our_files():
+    ours = [core.new_ad_name("a.png", []) for _ in range(core.AD_MAX_FILES)]
+    with pytest.raises(GatewayError):
+        core.new_ad_name("b.png", ours)
+    assert core.new_ad_name("b.png", ours[:-1] + ["notes.txt"])
+
+
+def test_only_names_we_made_can_be_listed_or_deleted():
+    assert core.is_ad_name("0123456789ab.mp4")
+    for bad in ("../0123456789ab.mp4", "0123456789ab.html", "0123456789AB.mp4", "short.jpg", "0123456789ab.mp4/..", ""):
+        assert not core.is_ad_name(bad)
+    assert core.list_ads(["b23456789abc.mp4", "readme.txt", "a23456789abc.jpg"]) == [
+        {"name": "a23456789abc.jpg", "kind": "image"}, {"name": "b23456789abc.mp4", "kind": "video"}]
+
+
+def test_renamed_files_are_refused_by_their_first_bytes():
+    assert core.ad_looks_right("a.jpg", b"\xff\xd8\xff\xe0rest")
+    assert core.ad_looks_right("a.png", b"\x89PNG\r\n\x1a\nrest")
+    assert core.ad_looks_right("a.webp", b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+    assert core.ad_looks_right("a.mp4", b"\x00\x00\x00\x20ftypisom")
+    assert core.ad_looks_right("a.webm", b"\x1a\x45\xdf\xa3rest")
+    assert not core.ad_looks_right("a.jpg", b"<html><script>")
+    assert not core.ad_looks_right("a.mp4", b"MZ\x90\x00\x03\x00\x00\x00")
+
+
+def test_dinar_rates_use_the_pegs_and_the_source():
+    rates = {r["code"]: r["jod"] for r in core.jod_rates({"EUR": 0.86, "GBP": 0.75})}
+    assert rates == {"USD": 0.709, "EUR": 0.824, "GBP": 0.945, "SAR": 0.189}
+    # no source, or nonsense from it: the pegged ones still show
+    assert [r["code"] for r in core.jod_rates(None)] == ["USD", "SAR"]
+    assert [r["code"] for r in core.jod_rates({"EUR": "x", "GBP": 0})] == ["USD", "SAR"]

@@ -103,6 +103,8 @@ h2{font-size:1.25rem;font-weight:600;color:var(--muted);margin-top:.6rem}
 .slide b{font-size:3rem;line-height:1.08;font-weight:700;max-width:34rem}
 :root:not([lang="ar"]) .slide b{letter-spacing:-.025em}
 .slide span{font-size:1.3rem;color:var(--muted);max-width:32rem}
+.slide.media{padding:0}
+.slide img,.slide video{width:100%;height:100%;object-fit:cover;display:block}
 .hdots{position:absolute;bottom:1.3rem;inset-inline-end:1.8rem;display:flex;gap:.4rem}
 .hdots i{width:.5rem;height:.5rem;border-radius:99rem;background:rgba(255,255,255,.3);transition:width .4s var(--ease),background .4s}
 .hdots i.on{width:1.5rem;background:var(--accent)}
@@ -244,7 +246,7 @@ en:{
  roomCtl:'Room controls on this TV',roomCtlHelp:'Scenes, lights, curtains and air conditioning on the guest screen.',yes:'Shown',no:'Hidden',
  yourStay:'Your stay',checkIn:'Check-in',checkOut:'Check-out',nightsLeft:n=>n<=0?'Check-out today':n===1?'1 night left':`${n} nights left`,stayGate:'Enter your door code to see your stay.',
  weather:'Weather',sample:'Sample',currency:'Currency',perJod:'Jordanian dinar',yourRoom:'Your room',
- wxClear:'Clear',wxCloudy:'Partly cloudy',wxRain:'Rain',
+ wxClear:'Clear',wxCloudy:'Partly cloudy',wxRain:'Rain',wxOvercast:'Cloudy',wxSnow:'Snow',wxFog:'Fog',wxWind:'Windy',indicative:'Indicative',
  adTag:'Ad space',ad1:'Your advert here',ad1s:'Full-width picture or video, 1920 × 780.',ad2:'Second advert',ad2s:'Adverts rotate every few seconds.',ad3:'Third advert',ad3s:'Restaurants, tours, airport transfers.',
  adminHint:'Installer: press Up five times at the top of the guest screen to open Settings.'
 },
@@ -275,7 +277,7 @@ ar:{
  roomCtl:'التحكم بالغرفة على هذا التلفاز',roomCtlHelp:'المشاهد والإضاءة والستائر والتكييف على شاشة الضيف.',yes:'ظاهر',no:'مخفي',
  yourStay:'إقامتك',checkIn:'الوصول',checkOut:'المغادرة',nightsLeft:n=>n<=0?'المغادرة اليوم':n===1?'بقيت ليلة واحدة':`بقيت ${n} ليالٍ`,stayGate:'أدخل رمز الباب لعرض تفاصيل إقامتك.',
  weather:'الطقس',sample:'نموذج',currency:'العملات',perJod:'الدينار الأردني',yourRoom:'غرفتك',
- wxClear:'صافٍ',wxCloudy:'غائم جزئياً',wxRain:'مطر',
+ wxClear:'صافٍ',wxCloudy:'غائم جزئياً',wxRain:'مطر',wxOvercast:'غائم',wxSnow:'ثلج',wxFog:'ضباب',wxWind:'رياح',indicative:'تقريبي',
  adTag:'مساحة إعلانية',ad1:'إعلانك هنا',ad1s:'صورة أو فيديو بعرض كامل، 1920 × 780.',ad2:'الإعلان الثاني',ad2s:'تتبدل الإعلانات كل بضع ثوانٍ.',ad3:'الإعلان الثالث',ad3s:'مطاعم، جولات، توصيل للمطار.',
  adminHint:'للفني: اضغط للأعلى خمس مرات في أعلى شاشة الضيف لفتح الإعدادات.'
 }
@@ -317,7 +319,7 @@ const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('shctv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('shctv.'+k):localStorage.setItem('shctv.'+k,JSON.stringify(v))}catch(e){}}};
 const NATIVE=window.SHCNative||null;
 const S={lang:LS.get('lang',(navigator.language||'').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),url:LS.get('url',''),token:LS.get('token',''),
-  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),roomCtl:LS.get('roomCtl',true),admin:false,slide:0,from:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
+  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),roomCtl:LS.get('roomCtl',true),admin:false,slide:0,from:null,tv:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
   ents:{},areas:[],entArea:{},hidden:{},homeName:'',guest:null,until:null,info:{},conn:'demo',err:'',
   mem:{},panel:null,pad:null,picker:false,unlocked:false,confirm:false,apps:[],flash:null};
 const t=(k,...a)=>{const v=(T[S.lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
@@ -445,6 +447,13 @@ async function gRefresh(){
   }else if(st===401){gSignedOut()}else{S.conn='offline'}
   render();
 }
+/* guest house extras from the hub: adverts, weather, currency. Nothing private, so no sign-in. */
+let tvTimer=null,tvLast='';
+async function tvLoad(){
+  if(S.mode==='demo'){S.tv=null;return}
+  try{const r=await fetch(hubUrl()+'/api/shc/tv',{cache:'no-store'});if(!r.ok)return;const raw=await r.text();if(raw===tvLast)return;tvLast=raw;S.tv=JSON.parse(raw);
+    if(S.tv.home&&!S.homeName)S.homeName=S.tv.home;render()}catch(e){}
+}
 function gStart(){clearInterval(gTimer);gRefresh();gTimer=setInterval(gRefresh,4000)}
 
 function call(d,svc,data){
@@ -454,7 +463,8 @@ function call(d,svc,data){
   if(!haSend({type:'call_service',domain:d,service:svc,service_data:sd,target}))toast(t('offline'));
 }
 function applyMode(){
-  haClose();clearInterval(gTimer);S.ents={};S.areas=[];S.entArea={};S.hidden={};S.guest=null;S.err='';S.area=null;gLast='';
+  haClose();clearInterval(gTimer);clearInterval(tvTimer);S.tv=null;tvLast='';if(S.mode!=='demo'){tvLoad();tvTimer=setInterval(tvLoad,600000)}
+  S.ents={};S.areas=[];S.entArea={};S.hidden={};S.guest=null;S.from=null;S.until=null;S.info={};S.err='';S.area=null;gLast='';
   if(S.mode==='demo')demoInit();else if(S.mode==='owner'){S.homeName='';haConnect()}else{S.homeName='';S.conn='connecting';gStart()}
   render();
 }
@@ -548,26 +558,31 @@ function vHome(){
 const ADS=[{c:'p1',t:'ad1',s:'ad1s'},{c:'p2',t:'ad2',s:'ad2s'},{c:'p3',t:'ad3',s:'ad3s'}];
 const WX={temp:14,kind:'wxCloudy',icon:'suncloud',place:{en:'Amman',ar:'عمّان'},days:[['suncloud',16,8],['cloud',13,7],['rain',11,6]]};
 const FX=[['USD','0.709'],['EUR','0.83'],['GBP','0.95'],['SAR','0.189']];
+const WXC={sunny:['sun','wxClear'],'clear-night':['moon','wxClear'],partlycloudy:['suncloud','wxCloudy'],cloudy:['cloud','wxOvercast'],fog:['cloud','wxFog'],rainy:['rain','wxRain'],pouring:['rain','wxRain'],lightning:['rain','wxRain'],'lightning-rainy':['rain','wxRain'],hail:['rain','wxRain'],snowy:['cloud','wxSnow'],'snowy-rainy':['rain','wxSnow'],windy:['cloud','wxWind'],'windy-variant':['cloud','wxWind'],exceptional:['cloud','wxOvercast']};
+const todayIso=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dShort=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(loc(),S.lang==='ar'?{day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})}catch(e){return s}};
 function vStay(){
   const gate=S.mode==='guest'&&!S.gtok,apps=shownApps();
   const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
   const sc=list('scene').filter(e=>!e.entity_id.endsWith('.away')).sort((a,b)=>so(a)-so(b)),ctl=['climate','cover','light'].flatMap(d=>list(d)).slice(0,12);
   const nights=S.until?Math.round((new Date(S.until+'T12:00:00')-new Date(new Date().toDateString()+' 12:00'))/864e5):0;
-  const dn=i=>new Date(Date.now()+i*864e5).toLocaleDateString(loc(),{weekday:'short'});
   const stay=S.until?`<div class="dates"><div class="d"><small>${esc(t('checkIn'))}</small><b>${esc(S.from?dShort(S.from):'—')}</b></div>${ic('arrow')}<div class="d"><small>${esc(t('checkOut'))}</small><b>${esc(dShort(S.until))}</b></div></div>
       <div class="ft"><span>${ic('moon')}${esc(t('nightsLeft',nights))}</span>${S.info&&S.info.wifi?`<span>${ic('wifi')}<span class="num">${esc(S.info.wifi)}${S.info.pass?' · '+esc(S.info.pass):''}</span></span>`:''}</div>`
     :`<div class="dates"><div class="d"><b style="white-space:normal;font-size:1.4rem">${esc(t('stayGate'))}</b></div></div>`;
+  const live=S.tv||{},w=live.weather,wx=w?{temp:Math.round(Number(w.temperature)),kind:(WXC[w.condition]||WXC.cloudy)[1],icon:(WXC[w.condition]||WXC.cloudy)[0],
+      days:(w.days||[]).filter(d=>d.date>todayIso()).slice(0,2).map(d=>[(WXC[d.condition]||WXC.cloudy)[0],Math.round(Number(d.high)),d.date])}
+    :{temp:WX.temp,kind:WX.kind,icon:WX.icon,days:WX.days.slice(1).map((d,i)=>[d[0],d[1],null,i+1])};
+  const fx=live.rates&&live.rates.length?live.rates.map(r=>[r.code,Number(r.jod).toFixed(3)]):FX;
+  const dn=d=>(d[2]?new Date(d[2]+'T12:00:00'):new Date(Date.now()+d[3]*864e5)).toLocaleDateString(loc(),{weekday:'short'});
   return `<div class="view">
   <div class="shelf">
-    <div class="f hero${S.fk==='hero'?' foc':''}" data-k="hero" data-act="ad">${ADS.map((a,i)=>`<div class="slide ${a.c}${i===S.slide?' on':''}"><em class="tagl" style="font-style:normal">${esc(t('adTag'))} ${i+1}</em><b>${esc(t(a.t))}</b><span>${esc(t(a.s))}</span></div>`).join('')}
-      <div class="hdots">${ADS.map((a,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('')}</div></div>
+    <div id="heroSlot" style="grid-row:1/3"></div>
     <div class="card stayc"><div class="ey"><span>${esc(S.guest?t('welcome')+(S.lang==='ar'?'، ':', ')+S.guest:t('yourStay'))}</span></div>${stay}</div>
-    <div class="card wx"><div class="ey"><span>${esc(t('weather'))} · ${esc(WX.place[S.lang]||WX.place.en)}</span><em>${esc(t('sample'))}</em></div>
-      <div class="now">${ic(WX.icon)}<div><b class="num">${WX.temp}°</b><small>${esc(t(WX.kind))}</small></div></div>
-      <div class="days">${WX.days.slice(1).map((d,i)=>`<span>${esc(dn(i+1))}${ic(d[0])}<b class="num">${d[1]}°</b></span>`).join('')}</div></div>
-    <div class="card fx"><div class="ey"><span>${esc(t('currency'))}</span><em>${esc(t('sample'))}</em></div>
-      <div class="rates">${FX.map(r=>`<div><span class="num">1 ${r[0]}</span><b class="num">${r[1]} JOD</b></div>`).join('')}</div></div>
+    <div class="card wx"><div class="ey"><span>${esc(t('weather'))} · ${esc(WX.place[S.lang]||WX.place.en)}</span>${w?'':`<em>${esc(t('sample'))}</em>`}</div>
+      <div class="now">${ic(wx.icon)}<div><b class="num">${isNaN(wx.temp)?'--':wx.temp}°</b><small>${esc(t(wx.kind))}</small></div></div>
+      <div class="days">${wx.days.map(d=>`<span>${esc(dn(d))}${ic(d[0])}<b class="num">${isNaN(d[1])?'--':d[1]}°</b></span>`).join('')}</div></div>
+    <div class="card fx"><div class="ey"><span>${esc(t('currency'))}</span><em>${esc(t(live.rates?'indicative':'sample'))}</em></div>
+      <div class="rates">${fx.map(r=>`<div><span class="num">1 ${esc(r[0])}</span><b class="num">${esc(r[1])} JOD</b></div>`).join('')}</div></div>
   </div>
   ${alertsHtml()}
   <h2>${esc(t('apps'))}</h2>
@@ -576,9 +591,32 @@ function vStay(){
     :(sc.length||ctl.length)?`<h2>${esc(t('yourRoom'))}</h2><div class="row" data-row="ctl">${sc.map(e=>{const k='sc:'+e.entity_id;return `<div class="f scene${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" style="height:9.2rem" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`}).join('')}${ctl.map(e=>tile(e,'h:'+e.entity_id)).join('')}</div>`:''}
   </div>`;
 }
-/* adverts change by themselves; only two classes move, nothing is redrawn */
-setInterval(()=>{const sl=document.querySelectorAll('.hero .slide');if(!sl.length||S.pad||S.picker||S.panel)return;showSlide((S.slide+1)%sl.length)},8000);
-function showSlide(n){S.slide=n;document.querySelectorAll('.hero .slide').forEach((x,i)=>x.classList.toggle('on',i===n));document.querySelectorAll('.hdots i').forEach((x,i)=>x.classList.toggle('on',i===n))}
+/* The advert area is built once and kept across redraws, so a playing video is not restarted. */
+let heroEl=null,heroSig='',adT=null;
+function buildHero(){
+  const real=S.tv&&S.tv.ads&&S.tv.ads.length?S.tv.ads:null,n=real?real.length:ADS.length,el=document.createElement('div');
+  el.className='f hero';el.dataset.k='hero';el.dataset.act='ad';
+  el.innerHTML=(real?real.map(a=>{const src=esc(hubUrl()+a.src);return `<div class="slide media">${a.kind==='video'?`<video muted playsinline preload="metadata" src="${src}"></video>`:`<img alt="" src="${src}">`}</div>`})
+    :ADS.map((a,i)=>`<div class="slide ${a.c}"><em class="tagl" style="font-style:normal">${esc(t('adTag'))} ${i+1}</em><b>${esc(t(a.t))}</b><span>${esc(t(a.s))}</span></div>`)).join('')
+    +(n>1?`<div class="hdots">${'<i></i>'.repeat(n)}</div>`:'');
+  el.querySelectorAll('video').forEach(v=>{v.addEventListener('ended',nextSlide);v.addEventListener('error',nextSlide)});
+  return el;
+}
+function showSlide(n){
+  if(!heroEl)return;const sl=heroEl.querySelectorAll('.slide');if(!sl.length)return;S.slide=n%sl.length;
+  sl.forEach((x,i)=>x.classList.toggle('on',i===S.slide));heroEl.querySelectorAll('.hdots i').forEach((x,i)=>x.classList.toggle('on',i===S.slide));
+  heroEl.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
+  const v=sl[S.slide].querySelector('video');if(v){try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+  clearTimeout(adT);adT=setTimeout(nextSlide,v?180000:8000);   /* a video moves on when it ends; the timer is a safety net */
+}
+function nextSlide(){showSlide(S.slide+1)}
+function placeHero(){
+  const slot=$('#heroSlot');if(!slot){return}
+  const sig=S.lang+'|'+hubUrl()+'|'+JSON.stringify(S.tv&&S.tv.ads||0);
+  const fresh=sig!==heroSig||!heroEl;if(fresh){heroEl=buildHero();heroSig=sig}
+  heroEl.classList.toggle('foc',S.fk==='hero');slot.replaceWith(heroEl);
+  if(fresh)showSlide(0);else{const v=heroEl.querySelector('.slide.on video');if(v&&v.paused&&!v.ended){const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
+}
 function vRooms(){
   if(S.mode==='guest'&&!S.gtok)return `<div class="view"><div class="gate">${ic('key')}<p>${esc(t('guestGateSub'))}</p><div class="f btn${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${esc(t('guestGate'))}</div></div></div>`;
   const by={};Object.values(S.ents).forEach(e=>{if(S.hidden[e.entity_id])return;const d=dom(e.entity_id);if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(by[a]=by[a]||[]).push(e)});
@@ -657,7 +695,7 @@ function render(){
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
   $('#top').innerHTML=vTop();tick();
   const stay=S.layout==='stay'&&!S.admin;if(stay)S.view='home';
-  $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():stay?vStay():vHome();
+  $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():stay?vStay():vHome();placeHero();
   if(sameView){const v=$('#main .view');if(v)v.style.animation='none'}
   const layerKey=S.pad?'pad':S.picker?'picker':S.panel?'panel':'';
   const L=$('#layer');L.innerHTML=S.pad?vPad():S.picker?vPicker():S.panel?vPanel():'';
@@ -756,7 +794,7 @@ function act(el){
     case 'askpin':openLayer(()=>S.pad={kind:'pin',v:'',err:''});break;
     case 'setpin':if(S.pin){S.pin=null;LS.set('pin',null);render()}else openLayer(()=>S.pad={kind:'setpin',v:'',err:''});break;
     case 'key':padKey(id);break;
-    case 'ad':showSlide((S.slide+1)%ADS.length);break;
+    case 'ad':nextSlide();break;
     case 'layout':S.layout=S.layout==='stay'?'home':'stay';LS.set('layout',S.layout);if(S.mode==='demo')demoInit();render();break;
     case 'roomctl':S.roomCtl=!S.roomCtl;LS.set('roomCtl',S.roomCtl);render();break;
     case 'lang':S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);render();break;
@@ -797,7 +835,7 @@ document.addEventListener('click',ev=>{
 /* called by the Android shell */
 window.tvBack=back;
 window.tvHome=()=>{S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.admin=false;S.fk=S.layout==='stay'?null:'tab:home';render();$('#main').scrollTop=0};
-window.tvResume=()=>{loadApps();if(S.mode==='guest')gRefresh();else if(S.mode==='owner'&&!ws)haConnect();render()};
+window.tvResume=()=>{loadApps();tvLoad();if(S.mode==='guest')gRefresh();else if(S.mode==='owner'&&!ws)haConnect();render()};
 
 loadApps();applyMode();
 </script>

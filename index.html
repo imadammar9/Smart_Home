@@ -225,7 +225,7 @@ en:{home:'Home',rooms:'Rooms',security:'Security',host:'Host',settings:'Settings
  prepDone:'Arrival routine done. The unit is ready.',coDone:'Checkout done. Power is cut and the door is locked.',
  bookings:'Bookings',newBooking:'New booking',guestName:'Guest name',from:'Check-in',to:'Checkout',save:'Save booking',
  doorCode:'Door code',copyMsg:'Copy message for guest',copied:'Copied',remove:'Remove',
- inStay:'Staying now',upcoming:'Upcoming',past:'Ended',noBookings:'No bookings yet.',
+ inStay:'Staying now',upcoming:'Upcoming',past:'Ended',noBookings:'No bookings yet.', tvAds:'TV adverts',adAdd:'Add picture or video',adNote:'Shown in turn on the guest house TVs. Pictures: JPG, PNG or WebP, best at 1920 × 780. Video: MP4 or WebM, plays without sound.',adsLive:'Connect to your hub to upload adverts.',adUp:'Uploading…',adDone:'Advert added',adFail:'Upload failed',noAds:'No adverts yet. The TVs show placeholders.',picture:'Picture',video:'Video',
  guestView:'Open guest panel',guestNote:'A simple screen for a tablet inside the unit.',
  hostLiveNote:'With a live hub, routines run your hub scripts script.shc_arrival and script.shc_checkout when they exist.',
  guestPhone:'Guest phone access',qrNote:'Print this code and place it in the unit. The guest scans it and signs in with their door code on a separate guest page. Access ends at checkout.',qrDemo:'In this preview the code cannot be scanned yet. It works once the app runs on the hub.',gwOn:'The guest service is running on the hub. Bookings and codes are kept there.',gwOff:'The guest service is not installed on the hub yet, so guests cannot sign in.',guestLink:'Guest link',previewGuest:'Preview what the guest sees',
@@ -256,7 +256,7 @@ ar:{home:'الرئيسية',rooms:'الغرف',security:'الأمان',host:'ا�
  prepDone:'اكتمل تجهيز الوصول. الوحدة جاهزة.',coDone:'اكتملت المغادرة. الكهرباء مفصولة والباب مقفل.',
  bookings:'الحجوزات',newBooking:'حجز جديد',guestName:'اسم الضيف',from:'الوصول',to:'المغادرة',save:'حفظ الحجز',
  doorCode:'رمز الباب',copyMsg:'نسخ رسالة للضيف',copied:'تم النسخ',remove:'حذف',
- inStay:'مقيم الآن',upcoming:'قادم',past:'انتهى',noBookings:'لا توجد حجوزات بعد.',
+ inStay:'مقيم الآن',upcoming:'قادم',past:'انتهى',noBookings:'لا توجد حجوزات بعد.', tvAds:'إعلانات التلفاز',adAdd:'إضافة صورة أو فيديو',adNote:'تُعرض بالتناوب على تلفزيونات بيت الضيافة. الصور: JPG أو PNG أو WebP، والأفضل 1920 × 780. الفيديو: MP4 أو WebM ويعمل بدون صوت.',adsLive:'اتصل بالمركز لرفع الإعلانات.',adUp:'جارٍ الرفع…',adDone:'تمت إضافة الإعلان',adFail:'فشل الرفع',noAds:'لا توجد إعلانات بعد. تعرض التلفزيونات نماذج.',picture:'صورة',video:'فيديو',
  guestView:'فتح شاشة الضيف',guestNote:'شاشة بسيطة لجهاز لوحي داخل الوحدة.',
  hostLiveNote:'عند الربط بوحدة حقيقية، تشغّل الإجراءات سكربتات الوحدة script.shc_arrival و script.shc_checkout إن وُجدت. إرسال رموز الباب إلى القفل نفسه هو الخطوة التالية.',
  guestPhone:'دخول الضيف من الهاتف',qrNote:'اطبع هذا الرمز وضعه داخل الوحدة. يمسحه الضيف ويدخل برمز الباب الخاص به. ينتهي الدخول عند المغادرة.',qrDemo:'في هذه المعاينة لا يمكن مسح الرمز بعد. سيعمل عند تشغيل التطبيق على الوحدة المركزية.',gwOn:'خدمة الضيوف تعمل على الوحدة. الحجوزات والرموز محفوظة هناك.',gwOff:'خدمة الضيوف غير مثبتة على الوحدة بعد، لذلك لا يستطيع الضيوف الدخول.',guestLink:'رابط الضيف',previewGuest:'معاينة ما يراه الضيف',
@@ -277,7 +277,7 @@ const S={lang:LS.get('lang',(navigator.language||'en').startsWith('ar')?'ar':'en
  url:LS.get('url',''),token:LS.get('token',''),view:'home',area:null,ents:{},areas:[],entArea:{},hidden:{},
  conn:'demo',err:'',log:[],bookings:LS.get('mode','demo')==='demo'?LS.get('bookings',null):[],occupied:LS.get('occupied',true),sheet:null,
  homeName:'Studio 36',info:LS.get('info',{wifi:'Studio36-Guest',pass:'welcome36',phone:'+962 7 0000 0000'})};
-S.hubBk=false;
+S.hubBk=false;S.ads=[];S.adBusy=false;
 const guestLink=()=>S.info.link||new URL('guest.html',location.href).href;
 function qrSvg(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 const dom=id=>id.split('.')[0];
@@ -391,7 +391,7 @@ function haClose(){clearTimeout(wsRetry);if(ws){const s=ws;ws=null;try{s.close()
 function haSend(msg,cb){if(!ws||ws.readyState!==1)return false;msg.id=++wsId;if(cb)wsCb[msg.id]=cb;ws.send(JSON.stringify(msg));return true}
 function hubBookings(r){if(!r)return;S.hubBk=true;S.bookings=r.bookings||[];if(r.info&&(r.info.wifi||r.info.phone))Object.assign(S.info,r.info);soon()}
 function haBoot(){
-  S.hubBk=false;S.bookings=[];haSend({type:'shc/bookings/list'},hubBookings);
+  S.hubBk=false;S.bookings=[];haSend({type:'shc/bookings/list'},hubBookings);S.ads=[];adsLoad();
   S.ents={};S.areas=[];S.entArea={};S.hidden={};S.homeName='';
   haSend({type:'get_config'},r=>{if(r&&r.location_name){S.homeName=r.location_name;soon()}});
   haSend({type:'get_states'},r=>{(r||[]).forEach(e=>S.ents[e.entity_id]=e);soon()});
@@ -514,6 +514,17 @@ function vSecurity(){
   ${cams.length?`<section><h2>${esc(t('cameras'))}</h2>${cams.map(c=>`<div class="card"><div class="cam"><div>${ic('camera')}<br>${esc(nm(c))}<br>${esc(t('camNote'))}</div></div></div>`).join('')}</section>`:''}
   <section><h2>${esc(t('activity'))}</h2>${S.log.length?`<div class="card rows">${S.log.map(l=>{const e=S.ents[l.id];return `<div class="row"><div class="g"><b>${esc(e?nm(e):l.id)}</b><small>${esc(l.at.toLocaleTimeString(S.lang==='ar'?'ar-JO-u-nu-latn':'en-GB',{hour:'2-digit',minute:'2-digit'}))}</small></div><span class="tag ${l.bad?'bad':''}">${esc(l.txt)}</span></div>`}).join('')}</div>`:`<p class="note">${esc(t('noActivity'))}</p>`}</section>`;
 }
+/* TV adverts: files live on the hub; upload and removal need the admin token, reading does not */
+function hubBase(){let u=(S.url||'').trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//.test(u))u='http://'+u;return u}
+async function adsLoad(){if(S.mode!=='live')return;try{const r=await fetch(hubBase()+'/api/shc/tv',{cache:'no-store'});if(r.ok){S.ads=(await r.json()).ads||[];soon()}}catch(e){}}
+async function adsSend(method,path,body){
+  try{const r=await fetch(hubBase()+path,{method,headers:{Authorization:'Bearer '+S.token},body});let j={};try{j=await r.json()}catch(e){}
+    if(r.ok&&j.ads){S.ads=j.ads;return ''}return j.error||t('adFail')}catch(e){return t('adFail')}
+}
+async function adUpload(file){
+  if(!file||S.adBusy)return;const fd=new FormData();fd.append('file',file,file.name);
+  S.adBusy=true;render();const err=await adsSend('POST','/api/shc/ads',fd);S.adBusy=false;render();toast(err||t('adDone'));
+}
 function vHost(){
   seedBookings();const order={inStay:0,upcoming:1,past:2};
   const bks=S.bookings.slice().sort((a,b)=>order[bStatus(a)]-order[bStatus(b)]||a.from.localeCompare(b.from));
@@ -525,6 +536,11 @@ function vHost(){
   ${bks.length?bks.map(b=>{const st=bStatus(b);return `<div class="card form"><div class="row" style="padding:0"><div class="g"><b>${esc(b.guest)}</b><small>${esc(fmtDate(b.from))} – ${esc(fmtDate(b.to))}</small></div><span class="tag ${st==='inStay'?'ok':''}">${esc(t(st))}</span></div>
     ${st!=='past'?`<div class="row" style="padding:0;border:0"><div class="g"><small>${esc(t('doorCode'))}</small><span class="code">${esc(b.code)}</span></div></div>`:''}
     <div class="btns">${st!=='past'?`<button class="btn sm ghost" data-act="copybk" data-id="${b.id}">${esc(t('copyMsg'))}</button>`:''}<button class="btn sm ghost" data-act="delbk" data-id="${b.id}">${esc(t('remove'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('noBookings'))}</p>`}</section>
+  <section><h2>${esc(t('tvAds'))}</h2><div class="card form">
+    ${S.ads.length?`<div class="rows" style="padding:0">${S.ads.map(a=>`<div class="row">${a.kind==='image'?`<img src="${esc(hubBase()+a.src)}" alt="" style="width:72px;height:40px;object-fit:cover;border-radius:8px;flex:none">`:ic('film')}<div class="g"><b>${esc(t(a.kind==='image'?'picture':'video'))}</b></div><button class="btn sm ghost" data-act="addel" data-id="${esc(a.name)}">${esc(t('remove'))}</button></div>`).join('')}</div>`:`<p class="note">${esc(t('noAds'))}</p>`}
+    <button class="btn" data-act="adpick"${S.adBusy?' disabled':''}>${esc(t(S.adBusy?'adUp':'adAdd'))}</button>
+    <input type="file" id="adfile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+    <p class="note">${esc(t(S.mode==='live'?'adNote':'adsLive'))}</p></div></section>
   <section><h2>${esc(t('guestPhone'))}</h2><div class="card form"><div class="qr">${qrSvg(guestLink())}</div><p class="note">${esc(t('qrNote'))}</p>
     <div class="g"><small class="note">${esc(t('guestLink'))}</small><div dir="ltr" style="overflow-wrap:anywhere;font-size:13.5px">${esc(guestLink())}</div></div>
     <p class="note">${esc(S.mode==='demo'?t('qrDemo'):S.hubBk?t('gwOn'):t('gwOff'))}</p><button class="btn" data-act="gpreview">${esc(t('previewGuest'))}</button></div></section>`;
@@ -592,6 +608,8 @@ function act(a,el){
     case 'arrive':routine('arrive');return;
     case 'checkout':routine('checkout');return;
     case 'newbk':openSheet({type:'booking'});return;
+    case 'adpick':if(S.mode!=='live'){toast(t('adsLive'));break}{const f=document.getElementById('adfile');if(f)f.click()}break;
+    case 'addel':adsSend('DELETE','/api/shc/ads/'+encodeURIComponent(id)).then(err=>{if(err)toast(err);render()});break;
     case 'delbk':if(S.hubBk){haSend({type:'shc/bookings/delete',booking_id:id},hubBookings);return}S.bookings=S.bookings.filter(b=>String(b.id)!==id);if(S.mode==='demo')LS.set('bookings',S.bookings);break;
     case 'copybk':{const b=S.bookings.find(x=>String(x.id)===id);if(b){const m=t('msgGuest')(b.guest.split(' ')[0],S.homeName||'',b.code,fmtDate(b.from),fmtDate(b.to));
       (navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast(t('copied')),()=>toast(m))}return}
@@ -617,6 +635,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeShee
 document.addEventListener('input',ev=>{const el=ev.target;
   if(el.dataset.range){dragging=true;const bv=el.closest('.sheet').querySelector('.bigval');if(bv)bv.textContent=el.value+'%'}
   if(el.dataset.info){S.info[el.dataset.info]=el.value;LS.set('info',S.info)}});
+document.addEventListener('change',ev=>{if(ev.target.id==='adfile'){adUpload(ev.target.files[0]);ev.target.value=''}});
 document.addEventListener('change',ev=>{if(ev.target.dataset.info&&S.hubBk)haSend({type:'shc/info/set',info:{wifi:S.info.wifi,pass:S.info.pass,phone:S.info.phone}})});
 document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset.range)return;dragging=false;const v=Number(el.value);
   if(el.dataset.range==='bri')call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(v*2.55)});

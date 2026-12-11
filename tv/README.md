@@ -21,8 +21,15 @@ To try guest mode against the pretend hub: `python3 hub/dev_server.py`, open
   screen, then the PIN. Back or Home leaves Settings again.
 - **Residence**: Home, Rooms and Settings tabs for an owner's own TV.
 
-The ad slides, weather and currency are placeholders with sample values for now (marked "Sample" on screen).
-The stay dates are real in Guest connection: they come from the booking behind the door code.
+Where the guest house screen gets its content (Guest or Owner connection; the demo shows samples):
+- **Adverts**: pictures (JPG, PNG, WebP, best at 1920 x 780) and videos (MP4, WebM, played muted). Upload and remove
+  them in the host app, Host tab, "TV adverts". They are kept on the hub in `/config/www/shc/ads/` and every TV
+  picks them up within ten minutes. Up to 12; pictures up to 8 MB, videos up to 150 MB. With none, placeholders show.
+- **Stay**: check-in, check-out and Wi-Fi from the booking behind the door code.
+- **Weather**: the hub's own weather (Home Assistant's weather entity, so set the hub's location to Amman).
+- **Currency**: USD, EUR, GBP and SAR against the dinar. Dollar and riyal use their fixed pegs (0.709 JOD per
+  dollar, 3.75 riyals per dollar); euro and pound are refreshed by the hub every six hours from Frankfurter
+  (European Central Bank reference rates; change with `shc: rates_url:`). Shown as "Indicative": exchange shops differ.
 
 ## The three home connections (Settings, Home connection)
 - **Demo home**: pretend devices, nothing needed.
@@ -57,6 +64,7 @@ On a computer with the Android SDK: `cd tv/android && gradle assembleDebug`.
 - The debug build is signed with a throwaway key, so each new build must replace the old one by uninstalling
   first. A fixed signing key comes before any client install.
 - Typing the hub address and token uses the TV's on-screen keyboard. Pairing from the phone app would be nicer.
-- Guest house layout: adverts, weather and currency are placeholders, not live yet.
+- The hub side of adverts, weather and currency has run only on the pretend hub (`hub/dev_server.py`), not on a real Home Assistant. The currency source could not be reached from the build machine, so its reply format is unconfirmed.
+- G-Guard sets are Google TV, so becoming the home screen needs the ADB step above, tested on one real set first.
 - Guest house lock-down covers this app only. The remote's own Settings or Assistant buttons, where a remote has them, still open the TV's menus until the TV is set up as a locked single-purpose device (Android "device owner").
 - No camera view, no "now playing", no screensaver.

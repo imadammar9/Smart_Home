@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         // The page is loaded from the app's own files and talks to the hub on the home network.
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);   // advert videos start by themselves, muted
         // Only the bundled page may ever load here, because it can list and start apps.
         web.setWebViewClient(new WebViewClient() {
             @Override
