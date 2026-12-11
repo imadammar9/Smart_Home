@@ -252,6 +252,8 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 #ambient.on{opacity:1;pointer-events:auto}
 #ambient .hero{position:absolute;inset:0;border-radius:0;border:0;transform:none;box-shadow:none}
 #ambient .slide{padding:4rem 4.8rem 13.5rem}
+#ambient .slide.media{padding:0}
+#ambient .slide.media img{object-fit:contain;object-position:top}
 #ambient .hbar{top:2.2rem;inset-inline:4.8rem}
 #ambient .info{position:absolute;z-index:2;inset-inline:4.8rem;bottom:2.8rem;display:flex;justify-content:space-between;align-items:flex-end;text-shadow:0 .1rem 1rem rgba(0,0,0,.7)}
 #ambient .info b{font-size:5.4rem;font-weight:200;line-height:1;display:block}
@@ -635,7 +637,7 @@ function vHome(){
   </div>`;
 }
 /* Guest house home. The ad slides, weather and currency are placeholders until their sources are chosen. */
-const ADS=[{c:'p1',t:'ad1',s:'ad1s'},{c:'p2',t:'ad2',s:'ad2s'},{c:'p3',t:'ad3',s:'ad3s'}];
+const ADS=[{img:'img/advert-smart-home.jpg'},{c:'p2',t:'ad2',s:'ad2s'},{c:'p3',t:'ad3',s:'ad3s'}];
 const WX={temp:14,kind:'wxCloudy',icon:'suncloud',place:{en:'Amman',ar:'عمّان'},days:[['suncloud',16,8],['cloud',13,7],['rain',11,6]]};
 const FX=[['USD','0.709'],['EUR','0.83'],['GBP','0.95'],['SAR','0.189']];
 const WXC={sunny:['sun','wxClear'],'clear-night':['moon','wxClear'],partlycloudy:['suncloud','wxCloudy'],cloudy:['cloud','wxOvercast'],fog:['cloud','wxFog'],rainy:['rain','wxRain'],pouring:['rain','wxRain'],lightning:['rain','wxRain'],'lightning-rainy':['rain','wxRain'],hail:['rain','wxRain'],snowy:['cloud','wxSnow'],'snowy-rainy':['rain','wxSnow'],windy:['cloud','wxWind'],'windy-variant':['cloud','wxWind'],exceptional:['cloud','wxOvercast']};
@@ -675,7 +677,7 @@ function buildHero(){
   const real=S.tv&&S.tv.ads&&S.tv.ads.length?S.tv.ads:null,n=real?real.length:ADS.length,el=document.createElement('div');
   el.className='f hero';el.dataset.k='hero';el.dataset.act='ad';
   el.innerHTML=(real?real.map(a=>{const src=esc(hubUrl()+a.src);return `<div class="slide media">${a.kind==='video'?`<video muted playsinline preload="metadata" src="${src}"></video>`:`<img alt="" src="${src}">`}</div>`})
-    :ADS.map((a,i)=>`<div class="slide ${a.c}"><em class="tagl" style="font-style:normal">${esc(t('adTag'))} ${i+1}</em><b>${esc(t(a.t))}</b><span>${esc(t(a.s))}</span></div>`)).join('')
+    :ADS.map((a,i)=>a.img?`<div class="slide media"><img alt="" src="${a.img}"></div>`:`<div class="slide ${a.c}"><em class="tagl" style="font-style:normal">${esc(t('adTag'))} ${i+1}</em><b>${esc(t(a.t))}</b><span>${esc(t(a.s))}</span></div>`)).join('')
     +(n>1?`<div class="hbar">${'<i></i>'.repeat(n)}</div>`:'');
   el.querySelectorAll('video').forEach(v=>{v.addEventListener('ended',nextSlide);v.addEventListener('error',nextSlide)});
   return el;
