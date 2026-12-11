@@ -74,7 +74,7 @@ class H(SimpleHTTPRequestHandler):
             if p == "/api/shc/guest/logout": GW.logout(tok); return self.send({"ok": True})
             if p == "/api/shc/guest/state":
                 b = GW.session(tok)
-                return self.send({"home": "Studio 36", "guest": b["guest"].split(" ")[0], "until": b["to"], "info": GW.info,
+                return self.send({"home": "Studio 36", "guest": b["guest"].split(" ")[0], "from": b["from"], "until": b["to"], "info": GW.info,
                                   "entities": [{"entity_id": k, "area": None, **HOME[k]} for k in sorted(GUEST)]})
             if p == "/api/shc/guest/call":
                 GW.session(tok)

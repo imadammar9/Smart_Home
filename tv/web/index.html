@@ -90,6 +90,48 @@ h2{font-size:1.25rem;font-weight:600;color:var(--muted);margin-top:.6rem}
 .tile.wide{width:auto;flex:1;height:auto;min-height:7rem;flex-direction:row;align-items:center;gap:1.2rem}
 .tile.wide .ic{margin:0}
 
+/* ----- guest house home: ad space, stay, weather, currency ----- */
+.shelf{display:grid;grid-template-columns:1fr 17.6rem 17.6rem;grid-template-rows:1fr 1fr;gap:1.4rem;height:23.4rem;padding-top:.8rem;margin-bottom:.6rem}
+.hero{grid-row:1/3;border-radius:2rem;overflow:hidden;background:#141316;border:1px solid var(--line);scroll-margin-top:12rem}
+.hero.foc{transform:scale(1.018)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;display:flex;flex-direction:column;justify-content:flex-end;gap:.5rem;padding:2.6rem 2.8rem;background:center/cover no-repeat}
+.slide.on{opacity:1}
+.slide.p1{background-image:radial-gradient(90% 120% at 85% 10%,#6b4f2a 0%,transparent 60%),linear-gradient(135deg,#221a12,#0f0e10)}
+.slide.p2{background-image:radial-gradient(90% 120% at 15% 0%,#24424a 0%,transparent 60%),linear-gradient(135deg,#12191c,#0f0e10)}
+.slide.p3{background-image:radial-gradient(90% 120% at 80% 100%,#4a2a3c 0%,transparent 60%),linear-gradient(135deg,#1c1218,#0f0e10)}
+.slide .tagl{align-self:flex-start;font-size:.9rem;font-weight:600;color:var(--accent);padding:.3rem .8rem;border-radius:99rem;border:1px solid var(--accent-soft);background:rgba(0,0,0,.25);margin-bottom:auto}
+.slide b{font-size:3rem;line-height:1.08;font-weight:700;max-width:34rem}
+:root:not([lang="ar"]) .slide b{letter-spacing:-.025em}
+.slide span{font-size:1.3rem;color:var(--muted);max-width:32rem}
+.hdots{position:absolute;bottom:1.3rem;inset-inline-end:1.8rem;display:flex;gap:.4rem}
+.hdots i{width:.5rem;height:.5rem;border-radius:99rem;background:rgba(255,255,255,.3);transition:width .4s var(--ease),background .4s}
+.hdots i.on{width:1.5rem;background:var(--accent)}
+.card{border-radius:1.6rem;background:var(--surface);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge);padding:1.2rem 1.5rem;display:flex;flex-direction:column;min-width:0;min-height:0}
+.card .ey{font-size:.95rem;font-weight:600;color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.card .ey em{font-style:normal;font-weight:500;color:var(--muted);font-size:.85rem}
+.stayc{grid-column:2/4}
+.stayc .dates{display:flex;align-items:center;gap:1.1rem;margin:auto 0}
+.stayc .d small{display:block;font-size:.95rem;color:var(--muted)}
+.stayc .d b{font-size:1.9rem;font-weight:700;line-height:1.15;white-space:nowrap}
+[lang="ar"] .stayc .d b{font-size:1.6rem}
+.stayc .dates svg{color:var(--accent);width:1.8rem;height:1.8rem}
+[dir="rtl"] .stayc .dates svg{transform:scaleX(-1)}
+.stayc .ft{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:1rem;color:var(--muted)}
+.stayc .ft span{display:inline-flex;align-items:center;gap:.4rem}
+.stayc .ft svg{width:1.15rem;height:1.15rem;color:var(--accent)}
+.wx .now{display:flex;align-items:center;gap:.8rem;margin:auto 0}
+.wx .now svg{width:2.4rem;height:2.4rem;color:var(--accent)}
+.wx .now b{font-size:2.4rem;font-weight:700;line-height:1}
+.wx .now small{font-size:.95rem;color:var(--muted);display:block}
+.wx .days{display:flex;gap:1.4rem;font-size:.9rem;color:var(--muted)}
+.wx .days span{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.wx .days svg{width:1.1rem;height:1.1rem}
+.wx .days b{color:var(--ink);font-weight:600}
+.fx .rates{margin-top:auto;display:flex;flex-direction:column;gap:.35rem}
+.fx .rates div{display:flex;justify-content:space-between;font-size:1.05rem}
+.fx .rates div span{color:var(--muted)}
+.fx .rates div b{font-weight:600}
+
 /* ----- rooms ----- */
 .rooms{display:grid;grid-template-columns:17rem 1fr;gap:2.6rem;padding-top:1.4rem}
 .rail{display:flex;flex-direction:column;gap:.6rem}
@@ -103,8 +145,8 @@ h2{font-size:1.25rem;font-weight:600;color:var(--muted);margin-top:.6rem}
 .sens .pill{font-size:1rem;padding:.5rem 1rem}
 
 /* ----- settings ----- */
-.set{max-width:54rem;margin:0 auto;width:100%;padding-top:1.4rem;display:flex;flex-direction:column;gap:.8rem}
-.opt{display:flex;align-items:center;gap:1.2rem;padding:1.05rem 1.5rem;border-radius:1.2rem;background:var(--surface);border:1px solid var(--line);min-height:4.4rem}
+.set{max-width:54rem;margin:0 auto;width:100%;padding-top:1rem;display:flex;flex-direction:column;gap:.6rem}
+.opt{display:flex;align-items:center;gap:1.2rem;padding:.8rem 1.5rem;border-radius:1.2rem;background:var(--surface);border:1px solid var(--line);min-height:4rem}
 .opt>svg{color:var(--accent)}
 .opt .g{flex:1;min-width:0}
 .opt .g b{display:block;font-weight:600;font-size:1.2rem}
@@ -197,7 +239,14 @@ en:{
  chooseApps:'Choose apps',chooseAppsSub:n=>n?`${n} on the home screen`:'Showing all TV apps',pickerSub:'Apps appear in the order you tick them. Back when done.',
  pin:'Settings PIN',pinOn:'On',pinOff:'Off',pinHelp:'Keeps guests out of Settings.',
  device:'TV settings',deviceSub:'Wi-Fi, display, sound, accounts',signOut:'Sign out guest',about:'About',press:'Press OK to change',pressEdit:'Press OK to type',
- pvOnly:'Available on the TV itself'
+ pvOnly:'Available on the TV itself',
+ layout:'Screen layout',layoutHome:'Residence',layoutStay:'Guest house',layoutHelp:'Guest house shows the stay, weather, currency and ad space, and hides everything else from guests.',
+ roomCtl:'Room controls on this TV',roomCtlHelp:'Scenes, lights, curtains and air conditioning on the guest screen.',yes:'Shown',no:'Hidden',
+ yourStay:'Your stay',checkIn:'Check-in',checkOut:'Check-out',nightsLeft:n=>n<=0?'Check-out today':n===1?'1 night left':`${n} nights left`,stayGate:'Enter your door code to see your stay.',
+ weather:'Weather',sample:'Sample',currency:'Currency',perJod:'Jordanian dinar',yourRoom:'Your room',
+ wxClear:'Clear',wxCloudy:'Partly cloudy',wxRain:'Rain',
+ adTag:'Ad space',ad1:'Your advert here',ad1s:'Full-width picture or video, 1920 × 780.',ad2:'Second advert',ad2s:'Adverts rotate every few seconds.',ad3:'Third advert',ad3s:'Restaurants, tours, airport transfers.',
+ adminHint:'Installer: press Up five times at the top of the guest screen to open Settings.'
 },
 ar:{
  home:'الرئيسية',rooms:'الغرف',settings:'الإعدادات',morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',
@@ -221,7 +270,14 @@ ar:{
  chooseApps:'اختيار التطبيقات',chooseAppsSub:n=>n?`${n} على الشاشة الرئيسية`:'عرض كل تطبيقات التلفاز',pickerSub:'تظهر التطبيقات بترتيب اختيارها. اضغط رجوع عند الانتهاء.',
  pin:'رمز الإعدادات',pinOn:'مفعّل',pinOff:'غير مفعّل',pinHelp:'يمنع الضيوف من دخول الإعدادات.',
  device:'إعدادات التلفاز',deviceSub:'الشبكة والعرض والصوت والحسابات',signOut:'تسجيل خروج الضيف',about:'حول',press:'اضغط موافق للتغيير',pressEdit:'اضغط موافق للكتابة',
- pvOnly:'متاح على التلفاز نفسه'
+ pvOnly:'متاح على التلفاز نفسه',
+ layout:'تصميم الشاشة',layoutHome:'سكن خاص',layoutStay:'بيت ضيافة',layoutHelp:'وضع بيت الضيافة يعرض الإقامة والطقس والعملات ومساحة الإعلان، ويخفي كل شيء آخر عن الضيوف.',
+ roomCtl:'التحكم بالغرفة على هذا التلفاز',roomCtlHelp:'المشاهد والإضاءة والستائر والتكييف على شاشة الضيف.',yes:'ظاهر',no:'مخفي',
+ yourStay:'إقامتك',checkIn:'الوصول',checkOut:'المغادرة',nightsLeft:n=>n<=0?'المغادرة اليوم':n===1?'بقيت ليلة واحدة':`بقيت ${n} ليالٍ`,stayGate:'أدخل رمز الباب لعرض تفاصيل إقامتك.',
+ weather:'الطقس',sample:'نموذج',currency:'العملات',perJod:'الدينار الأردني',yourRoom:'غرفتك',
+ wxClear:'صافٍ',wxCloudy:'غائم جزئياً',wxRain:'مطر',
+ adTag:'مساحة إعلانية',ad1:'إعلانك هنا',ad1s:'صورة أو فيديو بعرض كامل، 1920 × 780.',ad2:'الإعلان الثاني',ad2s:'تتبدل الإعلانات كل بضع ثوانٍ.',ad3:'الإعلان الثالث',ad3s:'مطاعم، جولات، توصيل للمطار.',
+ adminHint:'للفني: اضغط للأعلى خمس مرات في أعلى شاشة الضيف لفتح الإعدادات.'
 }
 };
 const IC={
@@ -245,7 +301,13 @@ warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
 globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
 grid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
 tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
-back:'<path d="M9 6l-6 6 6 6M3 12h18"/>'
+back:'<path d="M9 6l-6 6 6 6M3 12h18"/>',
+arrow:'<path d="M4 12h16M14 6l6 6-6 6"/>',
+cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18z"/>',
+suncloud:'<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M9 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 9 20z"/>',
+rain:'<path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.spark}</svg>`;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -255,7 +317,7 @@ const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('shctv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('shctv.'+k):localStorage.setItem('shctv.'+k,JSON.stringify(v))}catch(e){}}};
 const NATIVE=window.SHCNative||null;
 const S={lang:LS.get('lang',(navigator.language||'').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),url:LS.get('url',''),token:LS.get('token',''),
-  gtok:LS.get('gtok',null),pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
+  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),roomCtl:LS.get('roomCtl',true),admin:false,slide:0,from:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
   ents:{},areas:[],entArea:{},hidden:{},homeName:'',guest:null,until:null,info:{},conn:'demo',err:'',
   mem:{},panel:null,pad:null,picker:false,unlocked:false,confirm:false,apps:[],flash:null};
 const t=(k,...a)=>{const v=(T[S.lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
@@ -273,6 +335,7 @@ function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show')
 /* ---------- demo home (Studio 36) ---------- */
 function demoInit(){
   S.homeName='Studio 36';S.conn='demo';S.ents={};S.entArea={};S.hidden={};
+  if(S.layout==='stay'){const d=n=>{const x=new Date(Date.now()+n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};S.guest='Lina';S.from=d(-1);S.until=d(3);S.info={wifi:'Studio36-Guest',pass:'welcome36'}}else{S.guest=null;S.from=null;S.until=null;S.info={}}
   S.areas=[{id:'living',name:'Living',name_ar:'المعيشة'},{id:'bedroom',name:'Bedroom',name_ar:'غرفة النوم'},{id:'kitchen',name:'Kitchen',name_ar:'المطبخ'},{id:'bath',name:'Bathroom',name_ar:'الحمام'},{id:'entry',name:'Entrance',name_ar:'المدخل'}];
   const E=(id,area,state,en,ar,attrs)=>{S.ents[id]={entity_id:id,state,attributes:Object.assign({friendly_name:en,name_ar:ar},attrs||{})};if(area)S.entArea[id]=area};
   const dim={supported_color_modes:['brightness'],brightness:153},oo={supported_color_modes:['onoff']};
@@ -370,13 +433,13 @@ async function gApi(path,body){
   if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
   try{const r=await fetch(hubUrl()+'/api/shc/guest/'+path,o);let j={};try{j=await r.json()}catch(e){}return [r.status,j]}catch(e){return [0,{}]}
 }
-function gSignedOut(){S.gtok=null;LS.set('gtok',null);S.guest=null;S.until=null;S.info={};S.ents={};S.areas=[];S.entArea={};gLast=''}
+function gSignedOut(){S.gtok=null;LS.set('gtok',null);S.guest=null;S.from=null;S.until=null;S.info={};S.ents={};S.areas=[];S.entArea={};gLast=''}
 async function gRefresh(){
   if(S.mode!=='guest')return;
   if(!S.gtok){const [st,j]=await gApi('hello');S.conn=st===200?'online':'offline';if(j.home)S.homeName=j.home;render();return}
   const [st,j]=await gApi('state');
   if(st===200){S.conn='online';const raw=JSON.stringify(j);if(raw===gLast)return;gLast=raw;
-    S.homeName=j.home||S.homeName;S.guest=j.guest;S.until=j.until;S.info=j.info||{};S.ents={};S.entArea={};const seen={};
+    S.homeName=j.home||S.homeName;S.guest=j.guest;S.from=j.from||null;S.until=j.until;S.info=j.info||{};S.ents={};S.entArea={};const seen={};
     (j.entities||[]).forEach(e=>{S.ents[e.entity_id]=e;if(e.area){S.entArea[e.entity_id]=e.area;seen[e.area]=1}});
     S.areas=Object.keys(seen).map(a=>({id:a,name:a.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())}));
   }else if(st===401){gSignedOut()}else{S.conn='offline'}
@@ -451,9 +514,10 @@ function vTop(){
   const tab=(k,icn)=>`<div class="f tab${S.view===k?' sel':''}${S.fk==='tab:'+k?' foc':''}" data-k="tab:${k}" data-act="tab" data-id="${k}">${ic(icn)}<span>${esc(t(k))}</span></div>`;
   const temp=list('sensor').find(e=>e.attributes.device_class==='temperature'&&!isNaN(parseFloat(e.state)));
   const pill=S.conn==='demo'?`<span class="pill demo"><i></i>${esc(t('demo'))}</span>`:S.conn==='online'?'':`<span class="pill ${S.conn==='offline'?'bad':''}"><i></i>${esc(t(S.conn))}</span>`;
+  const stay=S.layout==='stay'&&!S.admin,day=new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
   return `<div class="brand">${esc(S.homeName||'Smart Home Co.')}</div>
-  <div class="tabs">${tab('home','home')}${tab('rooms','rooms')}${tab('settings','settings')}</div>
-  <div class="meta">${pill}${temp?`<span class="num">${Math.round(parseFloat(temp.state)*10)/10}°</span>`:''}<b class="num" id="clock"></b></div>`;
+  ${stay?'<div></div>':`<div class="tabs">${tab('home','home')}${tab('rooms','rooms')}${tab('settings','settings')}</div>`}
+  <div class="meta">${pill}${stay?`<span>${esc(day)}</span>`:temp?`<span class="num">${Math.round(parseFloat(temp.state)*10)/10}°</span>`:''}<b class="num" id="clock"></b></div>`;
 }
 function vHome(){
   const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
@@ -480,6 +544,41 @@ function vHome(){
   ${ctl.length?`<h2>${esc(t('controls'))}</h2><div class="row" data-row="ctl">${ctl.map(e=>tile(e,'h:'+e.entity_id)).join('')}</div>`:''}
   </div>`;
 }
+/* Guest house home. The ad slides, weather and currency are placeholders until their sources are chosen. */
+const ADS=[{c:'p1',t:'ad1',s:'ad1s'},{c:'p2',t:'ad2',s:'ad2s'},{c:'p3',t:'ad3',s:'ad3s'}];
+const WX={temp:14,kind:'wxCloudy',icon:'suncloud',place:{en:'Amman',ar:'عمّان'},days:[['suncloud',16,8],['cloud',13,7],['rain',11,6]]};
+const FX=[['USD','0.709'],['EUR','0.83'],['GBP','0.95'],['SAR','0.189']];
+const dShort=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(loc(),S.lang==='ar'?{day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})}catch(e){return s}};
+function vStay(){
+  const gate=S.mode==='guest'&&!S.gtok,apps=shownApps();
+  const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
+  const sc=list('scene').filter(e=>!e.entity_id.endsWith('.away')).sort((a,b)=>so(a)-so(b)),ctl=['climate','cover','light'].flatMap(d=>list(d)).slice(0,12);
+  const nights=S.until?Math.round((new Date(S.until+'T12:00:00')-new Date(new Date().toDateString()+' 12:00'))/864e5):0;
+  const dn=i=>new Date(Date.now()+i*864e5).toLocaleDateString(loc(),{weekday:'short'});
+  const stay=S.until?`<div class="dates"><div class="d"><small>${esc(t('checkIn'))}</small><b>${esc(S.from?dShort(S.from):'—')}</b></div>${ic('arrow')}<div class="d"><small>${esc(t('checkOut'))}</small><b>${esc(dShort(S.until))}</b></div></div>
+      <div class="ft"><span>${ic('moon')}${esc(t('nightsLeft',nights))}</span>${S.info&&S.info.wifi?`<span>${ic('wifi')}<span class="num">${esc(S.info.wifi)}${S.info.pass?' · '+esc(S.info.pass):''}</span></span>`:''}</div>`
+    :`<div class="dates"><div class="d"><b style="white-space:normal;font-size:1.4rem">${esc(t('stayGate'))}</b></div></div>`;
+  return `<div class="view">
+  <div class="shelf">
+    <div class="f hero${S.fk==='hero'?' foc':''}" data-k="hero" data-act="ad">${ADS.map((a,i)=>`<div class="slide ${a.c}${i===S.slide?' on':''}"><em class="tagl" style="font-style:normal">${esc(t('adTag'))} ${i+1}</em><b>${esc(t(a.t))}</b><span>${esc(t(a.s))}</span></div>`).join('')}
+      <div class="hdots">${ADS.map((a,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('')}</div></div>
+    <div class="card stayc"><div class="ey"><span>${esc(S.guest?t('welcome')+(S.lang==='ar'?'، ':', ')+S.guest:t('yourStay'))}</span></div>${stay}</div>
+    <div class="card wx"><div class="ey"><span>${esc(t('weather'))} · ${esc(WX.place[S.lang]||WX.place.en)}</span><em>${esc(t('sample'))}</em></div>
+      <div class="now">${ic(WX.icon)}<div><b class="num">${WX.temp}°</b><small>${esc(t(WX.kind))}</small></div></div>
+      <div class="days">${WX.days.slice(1).map((d,i)=>`<span>${esc(dn(i+1))}${ic(d[0])}<b class="num">${d[1]}°</b></span>`).join('')}</div></div>
+    <div class="card fx"><div class="ey"><span>${esc(t('currency'))}</span><em>${esc(t('sample'))}</em></div>
+      <div class="rates">${FX.map(r=>`<div><span class="num">1 ${r[0]}</span><b class="num">${r[1]} JOD</b></div>`).join('')}</div></div>
+  </div>
+  ${alertsHtml()}
+  <h2>${esc(t('apps'))}</h2>
+  ${apps.length?`<div class="row" data-row="apps">${apps.map(a=>appCard(a,'app:'+a.p)).join('')}</div>`:`<p class="note" style="padding:1.4rem 0">${esc(t('noApps'))}</p>`}
+  ${!S.roomCtl?'':gate?`<h2>${esc(t('yourRoom'))}</h2><div class="row" data-row="gate"><div class="f scene${S.fk==='gate'?' foc':''}" style="width:27rem" data-k="gate" data-act="code">${ic('key')}<span>${esc(t('guestGate'))}</span></div></div>`
+    :(sc.length||ctl.length)?`<h2>${esc(t('yourRoom'))}</h2><div class="row" data-row="ctl">${sc.map(e=>{const k='sc:'+e.entity_id;return `<div class="f scene${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" style="height:9.2rem" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`}).join('')}${ctl.map(e=>tile(e,'h:'+e.entity_id)).join('')}</div>`:''}
+  </div>`;
+}
+/* adverts change by themselves; only two classes move, nothing is redrawn */
+setInterval(()=>{const sl=document.querySelectorAll('.hero .slide');if(!sl.length||S.pad||S.picker||S.panel)return;showSlide((S.slide+1)%sl.length)},8000);
+function showSlide(n){S.slide=n;document.querySelectorAll('.hero .slide').forEach((x,i)=>x.classList.toggle('on',i===n));document.querySelectorAll('.hdots i').forEach((x,i)=>x.classList.toggle('on',i===n))}
 function vRooms(){
   if(S.mode==='guest'&&!S.gtok)return `<div class="view"><div class="gate">${ic('key')}<p>${esc(t('guestGateSub'))}</p><div class="f btn${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${esc(t('guestGate'))}</div></div></div>`;
   const by={};Object.values(S.ents).forEach(e=>{if(S.hidden[e.entity_id])return;const d=dom(e.entity_id);if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(by[a]=by[a]||[]).push(e)});
@@ -505,6 +604,8 @@ function vSettings(){
   const st=S.mode==='demo'?'':`<span class="pill ${S.conn==='online'?'ok':S.conn==='offline'?'bad':''}"><i></i>${esc(S.err?t(S.err):t(S.conn))}</span>`;
   return `<div class="view"><div class="set">
   ${opt('s:lang','globe',t('language'),t('press'),`<span class="v">${esc(t('langName'))}</span>`,'lang')}
+  ${opt('s:layout','tv',t('layout'),t('layoutHelp'),`<span class="v">${esc(t(S.layout==='stay'?'layoutStay':'layoutHome'))}</span>`,'layout')}
+  ${S.layout==='stay'?opt('s:room','light',t('roomCtl'),t('roomCtlHelp'),`<span class="v">${esc(t(S.roomCtl?'yes':'no'))}</span>`,'roomctl'):''}
   ${opt('s:mode','home',t('mode'),t('modeHelp'),`${st}<span class="v">${esc(modeName)}</span>`,'mode')}
   ${S.mode!=='demo'?opt('s:url','wifi',t('hub'),t('pressEdit'),`<input data-in="url" value="${esc(S.url)}" placeholder="192.168.1.10:8123" tabindex="-1" autocomplete="off" spellcheck="false">`,'edit'):''}
   ${S.mode==='owner'?opt('s:token','key',t('token'),S.token?t('tokenSet'):t('tokenNone'),`<input data-in="token" type="password" value="${esc(S.token)}" tabindex="-1" autocomplete="off">`,'edit'):''}
@@ -512,6 +613,7 @@ function vSettings(){
   ${opt('s:apps','grid',t('chooseApps'),t('chooseAppsSub',shownApps().length&&S.picked.length?shownApps().length:0),'','picker')}
   ${opt('s:pin','lock',t('pin'),t('pinHelp'),`<span class="v">${esc(t(S.pin?'pinOn':'pinOff'))}</span>`,'setpin')}
   ${opt('s:dev','tv',t('device'),NATIVE?t('deviceSub'):t('pvOnly'),'','device')}
+  ${S.layout==='stay'?`<p class="note">${esc(t('adminHint'))}</p>`:''}
   <p class="note">Smart Home Co. TV ${esc(NATIVE?safe(()=>NATIVE.version(),''):'preview')}</p>
   </div></div>`;
 }
@@ -551,10 +653,11 @@ function vPicker(){
 /* ---------- render (keeps scroll positions; focus is a class, so nothing flickers) ---------- */
 function render(){
   const keep={};document.querySelectorAll('[data-row]').forEach(r=>keep[r.dataset.row]=[r.scrollLeft,r.scrollTop]);
-  const sameView=render.v===S.view+S.lang;render.v=S.view+S.lang;
+  const vk=S.view+S.lang+S.layout+S.admin,sameView=render.v===vk;render.v=vk;
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
   $('#top').innerHTML=vTop();tick();
-  $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():vHome();
+  const stay=S.layout==='stay'&&!S.admin;if(stay)S.view='home';
+  $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():stay?vStay():vHome();
   if(sameView){const v=$('#main .view');if(v)v.style.animation='none'}
   const layerKey=S.pad?'pad':S.picker?'picker':S.panel?'panel':'';
   const L=$('#layer');L.innerHTML=S.pad?vPad():S.picker?vPicker():S.panel?vPanel():'';
@@ -578,7 +681,7 @@ function focusEl(el,quiet){
   if(el.closest('#top'))$('#main').scrollTop=0;else el.scrollIntoView({block:'nearest',inline:'nearest',behavior:quiet?'auto':'smooth'});
   if(quiet)return;
   const a=el.dataset.act;
-  if(a==='tab'&&S.view!==el.dataset.id){S.view=el.dataset.id;S.unlocked=false;render()}
+  if(a==='tab'&&S.view!==el.dataset.id){S.view=el.dataset.id;if(!S.admin)S.unlocked=false;render()}
   else if(a==='room'&&S.area!==el.dataset.id){S.area=el.dataset.id;render()}
 }
 function move(dir){
@@ -595,7 +698,9 @@ function move(dir){
     if(vert)orth=Math.abs((a.left+a.right)-(b.left+b.right))/2;
     else{const ov=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);orth=ov>0?0:-ov+Math.abs((a.top+a.bottom)-(b.top+b.bottom))/2}
     c.push({el,prim,orth})}
-  if(!c.length)return;
+  if(!c.length){if(dir==='up'&&S.layout==='stay'&&!S.admin&&sc===document.body){const now=Date.now();move.ups=(move.ups||[]).filter(x=>now-x<3000);move.ups.push(now);
+      if(move.ups.length>=5){move.ups=[];if(S.pin)openLayer(()=>S.pad={kind:'pin',v:'',err:''});else{S.admin=true;S.unlocked=true;S.view='settings';S.fk=null;render()}}}
+    return}
   /* up and down always land on the nearest row; left and right prefer what is level with you */
   if(vert){const near=Math.min(...c.map(x=>x.prim)),rem=parseFloat(getComputedStyle(document.documentElement).fontSize);c=c.filter(x=>x.prim<=near+rem);c.sort((x,y)=>x.orth-y.orth)}
   else c.sort((x,y)=>(x.prim+x.orth*4)-(y.prim+y.orth*4));
@@ -618,6 +723,7 @@ function openLayer(set){S.stack.push(S.fk);set();S.fk=null;render()}
 function closeLayer(){S.panel=null;S.pad=null;S.picker=false;S.confirm=false;S.fk=S.stack.pop()||'tab:'+S.view;render();const el=scope().querySelector('.foc');if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}
 function back(){
   if(S.pad||S.picker||S.panel){if(S.picker)LS.set('apps',S.picked);closeLayer();return}
+  if(S.layout==='stay'){if(S.admin||$('#main').scrollTop>0){S.admin=false;S.unlocked=false;S.view='home';S.fk=null;render();$('#main').scrollTop=0}return}
   if(S.view!=='home'||S.fk!=='tab:home'){S.view='home';S.unlocked=false;S.fk='tab:home';render();$('#main').scrollTop=0}
 }
 function padKey(k){
@@ -626,7 +732,7 @@ function padKey(k){
   if(p.v.length>=len||p.busy)return;p.v+=k;render();
   if(p.v.length<len)return;
   if(p.kind==='setpin'){S.pin=p.v;LS.set('pin',S.pin);S.unlocked=true;closeLayer()}
-  else if(p.kind==='pin'){if(p.v===S.pin){S.unlocked=true;closeLayer();S.fk=null;render()}else{p.v='';p.err='pinBad';render()}}
+  else if(p.kind==='pin'){if(p.v===S.pin){S.unlocked=true;if(S.layout==='stay'){S.admin=true;S.view='settings'}closeLayer();S.fk=null;render()}else{p.v='';p.err='pinBad';render()}}
   else{p.busy=true;gApi('login',{code:p.v}).then(([st,j])=>{if(!S.pad)return;p.busy=false;
     if(st===200&&j.token){S.gtok=j.token;LS.set('gtok',j.token);closeLayer();S.fk=null;gRefresh()}
     else{p.v='';p.err=st===401?'badCode':st===429?'tooMany':'cantReach';render()}})}
@@ -650,6 +756,9 @@ function act(el){
     case 'askpin':openLayer(()=>S.pad={kind:'pin',v:'',err:''});break;
     case 'setpin':if(S.pin){S.pin=null;LS.set('pin',null);render()}else openLayer(()=>S.pad={kind:'setpin',v:'',err:''});break;
     case 'key':padKey(id);break;
+    case 'ad':showSlide((S.slide+1)%ADS.length);break;
+    case 'layout':S.layout=S.layout==='stay'?'home':'stay';LS.set('layout',S.layout);if(S.mode==='demo')demoInit();render();break;
+    case 'roomctl':S.roomCtl=!S.roomCtl;LS.set('roomCtl',S.roomCtl);render();break;
     case 'lang':S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);render();break;
     case 'mode':S.mode={demo:'owner',owner:'guest',guest:'demo'}[S.mode];LS.set('mode',S.mode);applyMode();break;
     case 'edit':{const i=el.querySelector('input');if(i){i.focus();i.select()}break}
@@ -687,7 +796,7 @@ document.addEventListener('click',ev=>{
 });
 /* called by the Android shell */
 window.tvBack=back;
-window.tvHome=()=>{S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.fk='tab:home';render();$('#main').scrollTop=0};
+window.tvHome=()=>{S.panel=null;S.pad=null;S.picker=false;S.stack=[];S.view='home';S.unlocked=false;S.admin=false;S.fk=S.layout==='stay'?null:'tab:home';render();$('#main').scrollTop=0};
 window.tvResume=()=>{loadApps();if(S.mode==='guest')gRefresh();else if(S.mode==='owner'&&!ws)haConnect();render()};
 
 loadApps();applyMode();

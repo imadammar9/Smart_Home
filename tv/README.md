@@ -14,6 +14,16 @@ Open `tv/web/index.html` in a browser. Arrow keys move, Enter is OK, Escape is B
 To try guest mode against the pretend hub: `python3 hub/dev_server.py`, open
 `http://localhost:8123/local/shc/tv/web/index.html`, then Settings, Home connection, Guest. Demo code `482913`.
 
+## Two screen layouts (Settings, Screen layout)
+- **Guest house** (the default): for rental TVs. One screen only: a large ad space with rotating slides, the stay
+  (check-in, check-out, nights left, Wi-Fi), weather, currency, the allowed apps, and optionally the room controls.
+  No tabs and no Settings for guests. The installer opens Settings by pressing Up five times at the top of the
+  screen, then the PIN. Back or Home leaves Settings again.
+- **Residence**: Home, Rooms and Settings tabs for an owner's own TV.
+
+The ad slides, weather and currency are placeholders with sample values for now (marked "Sample" on screen).
+The stay dates are real in Guest connection: they come from the booking behind the door code.
+
 ## The three home connections (Settings, Home connection)
 - **Demo home**: pretend devices, nothing needed.
 - **Owner**: full control over the Home Assistant websocket, like the phone app. Needs the hub address and a
@@ -47,4 +57,6 @@ On a computer with the Android SDK: `cd tv/android && gradle assembleDebug`.
 - The debug build is signed with a throwaway key, so each new build must replace the old one by uninstalling
   first. A fixed signing key comes before any client install.
 - Typing the hub address and token uses the TV's on-screen keyboard. Pairing from the phone app would be nicer.
+- Guest house layout: adverts, weather and currency are placeholders, not live yet.
+- Guest house lock-down covers this app only. The remote's own Settings or Assistant buttons, where a remote has them, still open the TV's menus until the TV is set up as a locked single-purpose device (Android "device owner").
 - No camera view, no "now playing", no screensaver.

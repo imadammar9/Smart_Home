@@ -73,7 +73,7 @@ class Runtime:
             entities.append({"entity_id": eid, "state": st.state, "area": self.area_of(eid),
                              "attributes": {k: st.attributes[k] for k in ATTRS if k in st.attributes}})
         return {"home": self.hass.config.location_name, "guest": booking["guest"].split(" ")[0],
-                "until": booking["to"], "info": self.gw.info, "entities": entities}
+                "from": booking["from"], "until": booking["to"], "info": self.gw.info, "entities": entities}
 
 
 class _View(HomeAssistantView):
