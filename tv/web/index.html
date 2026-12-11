@@ -5,28 +5,31 @@
 <title>Smart Home Co. TV</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-/* TV launcher. Same direction as the phone app: deep graphite, warm bronze glow, champagne gold accent,
-   large tight type. Sized in rem where 1rem = 1/96 of the screen width (20px on a 1080p TV).
+/* TV launcher. Dark, luminous glass, one accent colour, large tight type. Four colour palettes ([data-theme]). Sized in rem where 1rem = 1/96 of the screen width (20px on a 1080p TV).
    No backdrop blur: TV boxes are slow at it. Focus is drawn by the .foc class, moved by the remote. */
 :root{
-  --bg:#0A0A0C; --glow1:#3B2D1E; --glow2:#15171C;
-  --surface:rgba(255,255,255,.07); --surface-2:#1B1A1D; --field:rgba(255,255,255,.08);
-  --ink:#F6F3EE; --muted:rgba(246,243,238,.6); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
-  --accent:#DDBB82; --accent-2:#B8935A; --accent-ink:#1A1306; --accent-soft:rgba(221,187,130,.14);
-  --on-bg:#F7F4EE; --on-ink:#161517; --on-muted:rgba(22,21,23,.6);
+  --bg:#05080F; --g1:#12305c; --g2:#0c3f52; --g3:#1f1d4d; --g4:#0a1830; --arg:124,196,255; --raise:#1B2434;
+  --surface:rgba(255,255,255,.07); --surface-2:#121824; --field:rgba(255,255,255,.08);
+  --ink:#F4F6FA; --muted:rgba(244,246,250,.62); --line:rgba(255,255,255,.09); --edge:rgba(255,255,255,.14);
+  --accent:#7CC4FF; --accent-2:#3E8EE6; --accent-ink:#04121F; --accent-soft:rgba(var(--arg),.14);
+  --on-bg:#EDF4FF; --on-ink:#0B1320; --on-muted:rgba(11,19,32,.62);
   --crit:#FF7468; --crit-bg:rgba(255,116,104,.14); --ok:#7FD8A8;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
   --pad:4.8rem;
   /* luminous glass without blur: a soft fill and a lit edge that catches gold at one corner */
-  --glass:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035)) padding-box,linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 38%,rgba(221,187,130,.26)) border-box;
-  --halo:0 0 0 .15rem var(--accent),0 0 0 .55rem rgba(221,187,130,.10),0 1.6rem 3.6rem rgba(0,0,0,.65),0 0 4.6rem rgba(221,187,130,.30);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.105),rgba(255,255,255,.035)) padding-box,linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 38%,rgba(var(--arg),.26)) border-box;
+  --halo:0 0 0 .15rem var(--accent),0 0 0 .55rem rgba(var(--arg),.10),0 1.6rem 3.6rem rgba(0,0,0,.65),0 0 4.6rem rgba(var(--arg),.30);
 }
+[data-theme="aurora"]{--bg:#08060F;--g1:#3a1f6b;--g2:#0f3d4d;--g3:#5a1f52;--g4:#151033;--arg:179,161,255;--raise:#221C3A;--surface-2:#17132A;--accent:#B3A1FF;--accent-2:#7C5CFF;--accent-ink:#0E0824;--on-bg:#F1EDFF;--on-ink:#140E26;--on-muted:rgba(20,14,38,.62)}
+[data-theme="emerald"]{--bg:#050A08;--g1:#0f3b2c;--g2:#123a40;--g3:#25351a;--g4:#0a1f18;--arg:127,227,181;--raise:#1A2620;--surface-2:#111A16;--accent:#7FE3B5;--accent-2:#35B886;--accent-ink:#03170E;--on-bg:#ECF8F1;--on-ink:#0A1611;--on-muted:rgba(10,22,17,.62)}
+[data-theme="mono"]{--bg:#000;--g1:#2a2a30;--g2:#1a1f29;--g3:#232327;--g4:#121214;--arg:255,255,255;--raise:#222225;--surface-2:#151517;--accent:#FFFFFF;--accent-2:#C9CCD3;--accent-ink:#0A0A0C;--on-bg:#FFFFFF;--on-ink:#0B0B0D;--on-muted:rgba(11,11,13,.62)}
+[data-theme="mono"] .tile.on .ic{background:#0B0B0D;color:#fff}
 *{box-sizing:border-box}
 html{font-size:calc(100vw / 96);color-scheme:dark}
 body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.2rem;line-height:1.35;-webkit-font-smoothing:antialiased;cursor:default;user-select:none;-webkit-user-select:none}
-.bg{position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:radial-gradient(55% 50% at 22% 0%,#45331f 0%,transparent 62%),radial-gradient(42% 46% at 96% 18%,#12303d 0%,transparent 62%),radial-gradient(55% 50% at 78% 108%,#2a1c33 0%,transparent 62%),radial-gradient(40% 40% at 0% 100%,#101a24 0%,transparent 60%);animation:drift 46s ease-in-out infinite alternate}
-.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,rgba(10,10,12,.55) 100%)}
+.bg{position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:radial-gradient(55% 50% at 22% 0%,var(--g1) 0%,transparent 62%),radial-gradient(42% 46% at 96% 18%,var(--g2) 0%,transparent 62%),radial-gradient(55% 50% at 78% 108%,var(--g3) 0%,transparent 62%),radial-gradient(40% 40% at 0% 100%,var(--g4) 0%,transparent 60%);animation:drift 46s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 100%)}
 @keyframes drift{to{transform:translate3d(6%,3%,0) scale(1.08)}}
 svg.i{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2,p{margin:0}
@@ -65,18 +68,28 @@ h2{font-size:1rem;font-weight:600;color:var(--muted);margin-top:.5rem;display:fl
 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 [dir="rtl"] h2::after{background:linear-gradient(270deg,var(--line),transparent)}
 :root:not([lang="ar"]) h2{letter-spacing:.14em;text-transform:uppercase}
+.cats{display:flex;align-items:center;gap:.6rem;margin-top:.5rem}
+.cats .lbl{font-size:1rem;font-weight:600;color:var(--muted);margin-inline-end:.8rem}
+:root:not([lang="ar"]) .cats .lbl{letter-spacing:.14em;text-transform:uppercase}
+.chip{display:inline-flex;align-items:center;gap:.45rem;height:2.5rem;padding:0 1rem;border-radius:99rem;font-size:1rem;font-weight:600;color:var(--muted);border:1px solid transparent}
+.chip svg{width:1.15rem;height:1.15rem}
+.chip small{font-size:.85rem;color:var(--accent)}
+.chip.sel{color:var(--ink);background:var(--glass)}
+.chip.sel svg{color:var(--accent)}
+.chip.foc{background:var(--on-bg);color:var(--on-ink);transform:scale(1.06)}
+.chip.foc svg,.chip.foc small{color:inherit}
 .row{display:flex;gap:1.4rem;overflow:hidden;padding:1.1rem var(--pad) 1.4rem;margin:0 calc(-1 * var(--pad));scroll-behavior:smooth}
 .alert{background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit);border-radius:1.2rem;padding:.9rem 1.3rem;display:flex;gap:.8rem;align-items:center;font-weight:600;margin-top:.8rem}
 
 .scene{flex:none;width:13.4rem;height:6.6rem;border-radius:1.5rem;padding:1.1rem 1.2rem;display:flex;flex-direction:column;justify-content:space-between;font-size:1.3rem;font-weight:600}
 .scene svg{width:2rem;height:2rem;color:var(--accent)}
-.scene.foc{background:linear-gradient(145deg,#2a231a,#1b1a1d)}
+.scene.foc{background:linear-gradient(145deg,var(--raise),var(--surface-2))}
 .scene.done{animation:pulse .6s var(--ease)}
 @keyframes pulse{40%{background:var(--accent);color:var(--accent-ink)}}
 
 .app{flex:none;width:17rem;display:flex;flex-direction:column;gap:.7rem;transition:transform .28s var(--ease)}
-.app .art{position:relative;height:9.56rem;border-radius:1.3rem;overflow:hidden;background:linear-gradient(150deg,#2b2a2f,#141416) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;transition:box-shadow .28s var(--ease)}
-.app .art.ico{background-size:4.4rem;background-color:#1d1c20}
+.app .art{position:relative;height:9.56rem;border-radius:1.3rem;overflow:hidden;background:linear-gradient(150deg,var(--raise),var(--surface-2)) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;transition:box-shadow .28s var(--ease)}
+.app .art.ico{background-size:4.4rem;background-color:var(--surface-2)}
 .app .mono{font-size:3.2rem;font-weight:700;color:var(--accent);opacity:.9}
 .app .lbl{font-size:1.05rem;font-weight:600;text-align:center;color:var(--muted);opacity:0;transform:translateY(-.3rem);transition:opacity .25s,transform .25s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app.foc{transform:scale(1.1);box-shadow:none}
@@ -89,11 +102,13 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .stay .app .lbl{font-size:.95rem}
 .stay .row{padding:1rem var(--pad) 1rem}
 .stay .f{scroll-margin:1rem 6rem}
+.stay .cats{margin-top:-.5rem}
+.stay .cats+.row{padding-top:.8rem}
 .app.foc .lbl{opacity:1;transform:none;color:var(--ink)}
 .app .tick{position:absolute;top:.6rem;inset-inline-end:.6rem;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem}
 .app.off .art{opacity:.4}
-.app .art.h1{background-image:linear-gradient(150deg,#3a2c1c,#151416)} .app .art.h2{background-image:linear-gradient(150deg,#1f2a33,#131416)}
-.app .art.h3{background-image:linear-gradient(150deg,#2d2233,#141316)} .app .art.h4{background-image:linear-gradient(150deg,#1f2e27,#131514)}
+.app .art.h1{background-image:linear-gradient(150deg,var(--g1),var(--surface-2) 85%)} .app .art.h2{background-image:linear-gradient(150deg,var(--g2),var(--surface-2) 85%)}
+.app .art.h3{background-image:linear-gradient(150deg,var(--g3),var(--surface-2) 85%)} .app .art.h4{background-image:linear-gradient(150deg,var(--raise),var(--surface-2) 85%)}
 
 .tile{flex:none;width:14.2rem;height:9.2rem;border-radius:1.5rem;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .tile .ic{width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--muted);margin-bottom:auto}
@@ -114,14 +129,14 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 
 /* ----- guest house home: ad space, stay, weather, currency ----- */
 .shelf{display:grid;grid-template-columns:1fr 17.6rem 17.6rem;grid-template-rows:9.4rem 1fr;gap:1.2rem;height:19rem;padding-top:.4rem;margin-bottom:.5rem}
-.hero{grid-row:1/3;border-radius:2rem;overflow:hidden;background:#141316;border:1px solid var(--line);scroll-margin-top:12rem}
+.hero{grid-row:1/3;border-radius:2rem;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);scroll-margin-top:12rem}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -6rem 6rem -3rem rgba(0,0,0,.45)}
 .hero.foc{transform:scale(1.018)}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;display:flex;flex-direction:column;justify-content:flex-end;gap:.5rem;padding:2.6rem 2.8rem;background:center/cover no-repeat}
 .slide.on{opacity:1}
-.slide.p1{background-image:radial-gradient(90% 120% at 85% 10%,#6b4f2a 0%,transparent 60%),linear-gradient(135deg,#221a12,#0f0e10)}
-.slide.p2{background-image:radial-gradient(90% 120% at 15% 0%,#24424a 0%,transparent 60%),linear-gradient(135deg,#12191c,#0f0e10)}
-.slide.p3{background-image:radial-gradient(90% 120% at 80% 100%,#4a2a3c 0%,transparent 60%),linear-gradient(135deg,#1c1218,#0f0e10)}
+.slide.p1{background-image:radial-gradient(90% 120% at 85% 10%,var(--g1) 0%,transparent 60%),linear-gradient(135deg,var(--surface-2),var(--bg))}
+.slide.p2{background-image:radial-gradient(90% 120% at 15% 0%,var(--g2) 0%,transparent 60%),linear-gradient(135deg,var(--surface-2),var(--bg))}
+.slide.p3{background-image:radial-gradient(90% 120% at 80% 100%,var(--g3) 0%,transparent 60%),linear-gradient(135deg,var(--surface-2),var(--bg))}
 .slide .tagl{align-self:flex-start;font-size:.9rem;font-weight:600;color:var(--accent);padding:.3rem .8rem;border-radius:99rem;border:1px solid var(--accent-soft);background:rgba(0,0,0,.25);margin-bottom:auto}
 .slide b{font-size:2.7rem;line-height:1.08;font-weight:700;max-width:34rem}
 :root:not([lang="ar"]) .slide b{letter-spacing:-.025em}
@@ -185,7 +200,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .opt .v{color:var(--accent);font-weight:600;font-size:1.15rem;max-width:24rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opt input{background:var(--field);border:1px solid transparent;border-radius:.8rem;padding:.6rem .9rem;font:inherit;font-size:1.1rem;color:var(--ink);width:24rem;direction:ltr}
 .opt input:focus{outline:none;border-color:var(--accent)}
-.opt.foc{transform:scale(1.025);background:#242226}
+.opt.foc{transform:scale(1.025);background:var(--raise)}
 .note{font-size:1rem;color:var(--muted);padding:0 1.5rem}
 .gate{margin:6rem auto 0;display:flex;flex-direction:column;align-items:center;gap:1.4rem;text-align:center;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem 1.8rem;border-radius:99rem;font-weight:600;font-size:1.2rem;color:var(--ink);min-height:3.6rem}
@@ -211,7 +226,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .slider .hd{display:flex;justify-content:space-between;font-weight:600;margin-bottom:.9rem}
 .slider .tr{height:.7rem;border-radius:99rem;background:var(--field);overflow:hidden}
 .slider .tr i{display:block;height:100%;border-radius:99rem;background:var(--muted);transition:width .25s var(--ease)}
-.slider.foc{transform:scale(1.03);background:#242226}
+.slider.foc{transform:scale(1.03);background:var(--raise)}
 .slider.foc .tr i{background:linear-gradient(90deg,var(--accent-2),var(--accent))}
 .hint{margin-top:auto;color:var(--muted);font-size:1rem}
 
@@ -282,6 +297,9 @@ en:{
  pin:'Settings PIN',pinOn:'On',pinOff:'Off',pinHelp:'Keeps guests out of Settings.',
  device:'TV settings',deviceSub:'Wi-Fi, display, sound, accounts',signOut:'Sign out guest',about:'About',press:'Press OK to change',pressEdit:'Press OK to type',
  pvOnly:'Available on the TV itself',
+ colours:'Colours',coloursHelp:'The look of every screen on this TV.',thMidnight:'Midnight blue',thAurora:'Aurora violet',thEmerald:'Emerald',thMono:'Black and white',
+ scope:'This TV controls',scopeHelp:'A living room TV can control the whole home. A bedroom TV controls only its own room.',wholeHome:'Whole home',
+ catLight:'Lights',catClimate:'Climate',catCover:'Curtains',catSecurity:'Security',catPower:'Appliances',
  layout:'Screen layout',layoutHome:'Residence',layoutStay:'Guest house',layoutHelp:'Guest house shows the stay, weather, currency and ad space, and hides everything else from guests.',
  roomCtl:'Room controls on this TV',roomCtlHelp:'Scenes, lights, curtains and air conditioning on the guest screen.',yes:'Shown',no:'Hidden',
  yourStay:'Your stay',checkIn:'Check-in',checkOut:'Check-out',nightsLeft:n=>n<=0?'Check-out today':n===1?'1 night left':`${n} nights left`,stayGate:'Enter your door code to see your stay.',
@@ -314,6 +332,9 @@ ar:{
  pin:'رمز الإعدادات',pinOn:'مفعّل',pinOff:'غير مفعّل',pinHelp:'يمنع الضيوف من دخول الإعدادات.',
  device:'إعدادات التلفاز',deviceSub:'الشبكة والعرض والصوت والحسابات',signOut:'تسجيل خروج الضيف',about:'حول',press:'اضغط موافق للتغيير',pressEdit:'اضغط موافق للكتابة',
  pvOnly:'متاح على التلفاز نفسه',
+ colours:'الألوان',coloursHelp:'مظهر كل الشاشات على هذا التلفاز.',thMidnight:'أزرق ليلي',thAurora:'بنفسجي',thEmerald:'زمردي',thMono:'أبيض وأسود',
+ scope:'هذا التلفاز يتحكم في',scopeHelp:'تلفاز غرفة المعيشة يتحكم في المنزل كله. تلفاز غرفة النوم يتحكم في غرفته فقط.',wholeHome:'المنزل كله',
+ catLight:'الإضاءة',catClimate:'التكييف',catCover:'الستائر',catSecurity:'الأمان',catPower:'الأجهزة',
  layout:'تصميم الشاشة',layoutHome:'سكن خاص',layoutStay:'بيت ضيافة',layoutHelp:'وضع بيت الضيافة يعرض الإقامة والطقس والعملات ومساحة الإعلان، ويخفي كل شيء آخر عن الضيوف.',
  roomCtl:'التحكم بالغرفة على هذا التلفاز',roomCtlHelp:'المشاهد والإضاءة والستائر والتكييف على شاشة الضيف.',yes:'ظاهر',no:'مخفي',
  yourStay:'إقامتك',checkIn:'الوصول',checkOut:'المغادرة',nightsLeft:n=>n<=0?'المغادرة اليوم':n===1?'بقيت ليلة واحدة':`بقيت ${n} ليالٍ`,stayGate:'أدخل رمز الباب لعرض تفاصيل إقامتك.',
@@ -361,13 +382,18 @@ const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('shctv.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem('shctv.'+k):localStorage.setItem('shctv.'+k,JSON.stringify(v))}catch(e){}}};
 const NATIVE=window.SHCNative||null;
 const S={lang:LS.get('lang',(navigator.language||'').startsWith('ar')?'ar':'en'),mode:LS.get('mode','demo'),url:LS.get('url',''),token:LS.get('token',''),
-  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),roomCtl:LS.get('roomCtl',true),admin:false,ambient:false,slide:0,from:null,tv:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
+  gtok:LS.get('gtok',null),layout:LS.get('layout','stay'),theme:LS.get('theme','midnight'),scope:LS.get('scope','house'),cat:null,roomCtl:LS.get('roomCtl',true),admin:false,ambient:false,slide:0,from:null,tv:null,pin:LS.get('pin',null),picked:LS.get('apps',[]),view:'home',area:null,fk:'tab:home',stack:[],
   ents:{},areas:[],entArea:{},hidden:{},homeName:'',guest:null,until:null,info:{},conn:'demo',err:'',
   mem:{},panel:null,pad:null,picker:false,unlocked:false,confirm:false,apps:[],flash:null};
 const t=(k,...a)=>{const v=(T[S.lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
 const dom=id=>id.split('.')[0];
 const nm=e=>(S.lang==='ar'&&e.attributes.name_ar)||e.attributes.friendly_name||e.entity_id;
-const list=d=>Object.values(S.ents).filter(e=>dom(e.entity_id)===d&&!S.hidden[e.entity_id]).sort((a,b)=>a.entity_id.localeCompare(b.entity_id));
+const THEMES=['midnight','aurora','emerald','mono'];if(THEMES.includes(location.hash.slice(1)))S.theme=location.hash.slice(1);if(!THEMES.includes(S.theme))S.theme=THEMES[0];
+/* which devices this TV may show: the whole home, or only the room the TV is in */
+const scoped=()=>S.scope!=='house'&&S.areas.some(a=>a.id===S.scope);
+const inScopeArea=a=>!scoped()||a===S.scope;
+const inScope=id=>!scoped()||S.entArea[id]===S.scope;
+const list=(d,all)=>Object.values(S.ents).filter(e=>dom(e.entity_id)===d&&!S.hidden[e.entity_id]&&(all||inScope(e.entity_id))).sort((a,b)=>a.entity_id.localeCompare(b.entity_id));
 const dimmable=e=>(e.attributes.supported_color_modes||[]).some(m=>m!=='onoff');
 const pct=e=>Math.round((e.attributes.brightness||0)/255*100);
 const isOn=e=>{const d=dom(e.entity_id),s=e.state;if(s==='unavailable')return false;if(d==='cover')return s!=='closed';if(d==='climate')return s!=='off';if(d==='lock')return s==='unlocked';return s==='on'};
@@ -401,8 +427,8 @@ function demoInit(){
   E('sensor.living_hum','living','44','Humidity','الرطوبة',{device_class:'humidity',unit_of_measurement:'%'});
   E('scene.welcome','','scening','Welcome','ترحيب',{});
   E('scene.evening','','scening','Evening','مساء',{});
-  E('scene.movie','','scening','Movie','فيلم',{});
-  E('scene.sleep','','scening','Sleep','نوم',{});
+  E('scene.movie','living','scening','Movie','فيلم',{});
+  E('scene.sleep','bedroom','scening','Sleep','نوم',{});
   E('scene.away','','scening','Leaving','مغادرة',{});
 }
 const seasonMode=()=>{const m=new Date().getMonth();return (m>=10||m<=2)?'heat':'cool'};
@@ -554,8 +580,22 @@ function tile(e,key,mini){
 }
 const SCI={welcome:'spark',evening:'sun',movie:'film',sleep:'moon',away:'leave'};
 function alertsHtml(){
-  return list('binary_sensor').filter(e=>e.state==='on'&&ALERT.includes(e.attributes.device_class))
+  return list('binary_sensor',true).filter(e=>e.state==='on'&&ALERT.includes(e.attributes.device_class))
     .map(a=>`<div class="alert" role="alert">${ic('warn')}<span>${esc(t(a.attributes.device_class==='moisture'?'leak':a.attributes.device_class))} · ${esc(nm(a))}</span></div>`).join('');
+}
+const CATS=[['scene',['scene'],'spark','scenes'],['light',['light'],'light','catLight'],['climate',['climate'],'climate','catClimate'],['cover',['cover'],'cover','catCover'],['security',['lock'],'lock','catSecurity'],['power',['switch'],'switch','catPower']];
+const SCO=['welcome','evening','movie','sleep','away'],sceneOrd=e=>{const i=SCO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
+const sceneBtn=(e,mini)=>{const k='sc:'+e.entity_id;return `<div class="f scene${mini?' mini':''}${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`};
+/* controls grouped by kind: a strip of categories, and one row showing the chosen category */
+function catStrip(ids,mini){
+  const cs=CATS.filter(c=>ids.includes(c[0])).map(c=>({id:c[0],ic:c[2],name:t(c[3]),es:c[1].flatMap(d=>list(d))})).filter(c=>c.es.length);
+  if(!cs.length)return '';
+  const cur=cs.find(c=>c.id===S.cat)||cs[0];S.cat=cur.id;
+  const a=scoped()&&S.areas.find(x=>x.id===S.scope),label=a?areaName(a):t(mini?'yourRoom':'controls');
+  let es=cur.es;if(cur.id==='scene'){es=es.slice().sort((x,y)=>sceneOrd(x)-sceneOrd(y));if(mini)es=es.filter(e=>!e.entity_id.endsWith('.away'))}
+  return `<div class="cats"><span class="lbl">${esc(label)}</span>${cs.map(c=>{const k='cat:'+c.id,n=c.id==='scene'||c.id==='security'?0:c.es.filter(isOn).length;
+    return `<div class="f chip${c.id===cur.id?' sel':''}${S.fk===k?' foc':''}" data-k="${k}" data-act="cat" data-id="${c.id}">${ic(c.ic)}<span>${esc(c.name)}</span>${n?`<small class="num">${n}</small>`:''}</div>`}).join('')}</div>
+  <div class="row" data-row="ctl-${cur.id}">${es.slice(0,14).map(e=>cur.id==='scene'?sceneBtn(e,mini):tile(e,'h:'+e.entity_id,mini)).join('')}</div>`;
 }
 function greeting(){const h=new Date().getHours();return t(h<12?'morning':h<17?'afternoon':'evening')}
 const areaName=a=>(S.lang==='ar'&&a.name_ar)||a.name;
@@ -572,8 +612,7 @@ function vTop(){
   <div class="meta">${pill}${stay?`<span>${esc(day)}</span>`:temp?`<span class="num">${Math.round(parseFloat(temp.state)*10)/10}°</span>`:''}<b class="num" id="clock"></b></div>`;
 }
 function vHome(){
-  const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
-  const gate=S.mode==='guest'&&!S.gtok,sc=list('scene').sort((a,b)=>so(a)-so(b)),lights=list('light'),locks=list('lock'),cl=list('climate')[0];
+  const gate=S.mode==='guest'&&!S.gtok,sc=list('scene').sort((a,b)=>sceneOrd(a)-sceneOrd(b)),lights=list('light'),locks=list('lock'),cl=list('climate')[0];
   const on=lights.filter(l=>l.state==='on').length;
   const head=S.mode==='guest'?(S.guest?`${t('welcome')}${S.lang==='ar'?'، ':', '}${S.guest}`:(S.homeName?t('welcomeTo',S.homeName):t('welcome'))):greeting();
   let sub='';
@@ -586,14 +625,13 @@ function vHome(){
     if(S.info&&S.info.wifi)sub+=`<span>${ic('wifi')}<span class="num">${esc(S.info.wifi)}${S.info.pass?' · '+esc(S.info.pass):''}</span></span>`;
   }
   const apps=shownApps();
-  const ctl=CTRL.flatMap(d=>list(d)).slice(0,14);
   return `<div class="view">
   <div class="greet"><h1>${esc(head)}</h1><p>${sub}</p>${alertsHtml()}</div>
   ${gate?`<div class="row" data-row="gate"><div class="f scene${S.fk==='gate'?' foc':''}" style="width:27rem" data-k="gate" data-act="code">${ic('key')}<span>${esc(t('guestGate'))}</span></div></div>`
-    :sc.length?`<div class="row" data-row="scenes">${sc.map(e=>{const k='sc:'+e.entity_id;return `<div class="f scene${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`}).join('')}</div>`:''}
+    :sc.length?`<div class="row" data-row="scenes">${sc.map(e=>sceneBtn(e)).join('')}</div>`:''}
   <h2>${esc(t('apps'))}</h2>
   ${apps.length?`<div class="row" data-row="apps">${apps.map(a=>appCard(a,'app:'+a.p)).join('')}</div>`:`<p class="note" style="padding:1.4rem 0">${esc(t('noApps'))}</p>`}
-  ${ctl.length?`<h2>${esc(t('controls'))}</h2><div class="row" data-row="ctl">${ctl.map(e=>tile(e,'h:'+e.entity_id)).join('')}</div>`:''}
+  ${gate?'':catStrip(['light','climate','cover','security','power'],false)}
   </div>`;
 }
 /* Guest house home. The ad slides, weather and currency are placeholders until their sources are chosen. */
@@ -605,8 +643,6 @@ const todayIso=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMo
 const dShort=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(loc(),S.lang==='ar'?{day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})}catch(e){return s}};
 function vStay(){
   const gate=S.mode==='guest'&&!S.gtok,apps=shownApps();
-  const SO=['welcome','evening','movie','sleep','away'],so=e=>{const i=SO.indexOf(e.entity_id.split('.')[1]);return i<0?99:i};
-  const sc=list('scene').filter(e=>!e.entity_id.endsWith('.away')).sort((a,b)=>so(a)-so(b)),ctl=['climate','cover','light'].flatMap(d=>list(d)).slice(0,12);
   const nights=S.until?Math.round((new Date(S.until+'T12:00:00')-new Date(new Date().toDateString()+' 12:00'))/864e5):0;
   const stay=S.until?`<div class="dates"><div class="d"><small>${esc(t('checkIn'))}</small><b>${esc(S.from?dShort(S.from):'—')}</b></div>${ic('arrow')}<div class="d"><small>${esc(t('checkOut'))}</small><b>${esc(dShort(S.until))}</b></div></div>
       <div class="ft"><span>${ic('moon')}${esc(t('nightsLeft',nights))}</span>${S.info&&S.info.wifi?`<span>${ic('wifi')}<span class="num">${esc(S.info.wifi)}${S.info.pass?' · '+esc(S.info.pass):''}</span></span>`:''}</div>`
@@ -630,7 +666,7 @@ function vStay(){
   <h2>${esc(t('apps'))}</h2>
   ${apps.length?`<div class="row" data-row="apps">${apps.map(a=>appCard(a,'app:'+a.p)).join('')}</div>`:`<p class="note" style="padding:1.4rem 0">${esc(t('noApps'))}</p>`}
   ${!S.roomCtl?'':gate?`<h2>${esc(t('yourRoom'))}</h2><div class="row" data-row="gate"><div class="f scene mini${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${ic('key')}<span>${esc(t('guestGate'))}</span></div></div>`
-    :(sc.length||ctl.length)?`<h2>${esc(t('yourRoom'))}</h2><div class="row" data-row="ctl">${sc.map(e=>{const k='sc:'+e.entity_id;return `<div class="f scene mini${S.fk===k?' foc':''}${S.flash===e.entity_id?' done':''}" data-k="${k}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(SCI[e.entity_id.split('.')[1]]||'spark')}<span>${esc(nm(e))}</span></div>`}).join('')}${ctl.map(e=>tile(e,'h:'+e.entity_id,true)).join('')}</div>`:''}
+    :catStrip(['scene','light','climate','cover'],true)}
   </div>`;
 }
 /* The advert area is built once and kept across redraws, so a playing video is not restarted. */
@@ -671,8 +707,8 @@ function ambientOff(){if(!S.ambient)return;S.ambient=false;$('#ambient').classLi
 function vRooms(){
   if(S.mode==='guest'&&!S.gtok)return `<div class="view"><div class="gate">${ic('key')}<p>${esc(t('guestGateSub'))}</p><div class="f btn${S.fk==='gate'?' foc':''}" data-k="gate" data-act="code">${esc(t('guestGate'))}</div></div></div>`;
   const by={};Object.values(S.ents).forEach(e=>{if(S.hidden[e.entity_id])return;const d=dom(e.entity_id);if(!CTRL.includes(d)&&d!=='sensor'&&d!=='binary_sensor')return;const a=S.entArea[e.entity_id]||'_other';(by[a]=by[a]||[]).push(e)});
-  const areas=S.areas.filter(a=>by[a.id]&&by[a.id].some(e=>CTRL.includes(dom(e.entity_id))));
-  if(by._other&&by._other.some(e=>CTRL.includes(dom(e.entity_id))))areas.push({id:'_other',name:t('other')});
+  const areas=S.areas.filter(a=>inScopeArea(a.id)&&by[a.id]&&by[a.id].some(e=>CTRL.includes(dom(e.entity_id))));
+  if(!scoped()&&by._other&&by._other.some(e=>CTRL.includes(dom(e.entity_id))))areas.push({id:'_other',name:t('other')});
   if(!areas.find(a=>a.id===S.area))S.area=areas[0]?areas[0].id:null;
   const es=(by[S.area]||[]).slice().sort((a,b)=>CTRL.indexOf(dom(a.entity_id))-CTRL.indexOf(dom(b.entity_id))||a.entity_id.localeCompare(b.entity_id));
   const ctrl=es.filter(e=>CTRL.includes(dom(e.entity_id))),sens=S.area==='_other'?[]:es.filter(e=>!CTRL.includes(dom(e.entity_id))).slice(0,8);
@@ -694,6 +730,8 @@ function vSettings(){
   return `<div class="view"><div class="set">
   ${opt('s:lang','globe',t('language'),t('press'),`<span class="v">${esc(t('langName'))}</span>`,'lang')}
   ${opt('s:layout','tv',t('layout'),t('layoutHelp'),`<span class="v">${esc(t(S.layout==='stay'?'layoutStay':'layoutHome'))}</span>`,'layout')}
+  ${opt('s:theme','spark',t('colours'),t('coloursHelp'),`<span class="v">${esc(t('th'+S.theme[0].toUpperCase()+S.theme.slice(1)))}</span>`,'theme')}
+  ${S.areas.length?opt('s:scope','rooms',t('scope'),t('scopeHelp'),`<span class="v">${esc(scoped()?areaName(S.areas.find(a=>a.id===S.scope)):t('wholeHome'))}</span>`,'scope'):''}
   ${S.layout==='stay'?opt('s:room','light',t('roomCtl'),t('roomCtlHelp'),`<span class="v">${esc(t(S.roomCtl?'yes':'no'))}</span>`,'roomctl'):''}
   ${opt('s:mode','home',t('mode'),t('modeHelp'),`${st}<span class="v">${esc(modeName)}</span>`,'mode')}
   ${S.mode!=='demo'?opt('s:url','wifi',t('hub'),t('pressEdit'),`<input data-in="url" value="${esc(S.url)}" placeholder="192.168.1.10:8123" tabindex="-1" autocomplete="off" spellcheck="false">`,'edit'):''}
@@ -743,7 +781,7 @@ function vPicker(){
 function render(){
   const keep={};document.querySelectorAll('[data-row]').forEach(r=>keep[r.dataset.row]=[r.scrollLeft,r.scrollTop]);
   const vk=S.view+S.lang+S.layout+S.admin,sameView=render.v===vk;render.v=vk;
-  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  document.documentElement.dataset.theme=S.theme;document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
   $('#top').innerHTML=vTop();tick();
   const stay=S.layout==='stay'&&!S.admin;if(stay)S.view='home';
   $('#main').innerHTML=S.view==='rooms'?vRooms():S.view==='settings'?vSettings():stay?vStay():vHome();$('#main').style.paddingBottom=stay&&S.view==='home'?'1rem':'';$('#main').style.paddingTop=stay&&S.view==='home'?'':'1.2rem';placeHero();
@@ -773,14 +811,16 @@ function focusEl(el,quiet){
   const a=el.dataset.act;
   if(a==='tab'&&S.view!==el.dataset.id){S.view=el.dataset.id;if(!S.admin)S.unlocked=false;render()}
   else if(a==='room'&&S.area!==el.dataset.id){S.area=el.dataset.id;render()}
+  else if(a==='cat'&&S.cat!==el.dataset.id){S.cat=el.dataset.id;render()}
 }
 function move(dir){
   const sc=scope(),cur=sc.querySelector('.foc'),els=[...sc.querySelectorAll('.f')].filter(e=>e.offsetParent!==null);
   if(!cur){if(els[0])focusEl(els[0]);return}
   if(cur.dataset.k==='hero'&&(dir==='left'||dir==='right')){((dir==='right')!==(document.documentElement.dir==='rtl')?nextSlide:prevSlide)();return}
-  const a=cur.getBoundingClientRect(),vert=dir==='up'||dir==='down',grp=cur.closest('.rail,.grid');let c=[];
+  const a=cur.getBoundingClientRect(),vert=dir==='up'||dir==='down',grp=cur.closest('.rail,.grid'),line=cur.closest('.row,.cats');let c=[];
   for(const el of els){if(el===cur)continue;
     if(vert&&grp&&!grp.contains(el)&&!el.closest('#top'))continue;   /* a column does not leak into its neighbour */
+    if(!vert&&line&&!line.contains(el))continue;   /* left and right stay inside a row */
     const b=el.getBoundingClientRect();let prim,orth;
     if(dir==='left'){if(b.right>a.left+4)continue;prim=a.left-b.right}
     else if(dir==='right'){if(b.left<a.right-4)continue;prim=b.left-a.right}
@@ -798,7 +838,7 @@ function move(dir){
   let best=c[0].el;
   if(dir==='down'&&cur.closest('.tabs')){const r=document.querySelector('.rail .sel');if(r)best=r}
   /* entering another row: go back to where you were in it, else its first item (the open tab, for the tab bar) */
-  const box=el=>el.closest('.row,.tabs,.rail'),to=box(best);
+  const box=el=>el.closest('.row,.tabs,.rail,.cats'),to=box(best);
   if((dir==='up'||dir==='down')&&to&&to!==box(cur)){
     const mem=S.mem[to.dataset.row||to.className],back=mem&&[...to.querySelectorAll('.f')].find(x=>x.dataset.k===mem);
     best=back||to.querySelector('.f.sel')||to.querySelector('.f')||best}
@@ -849,6 +889,9 @@ function act(el){
     case 'key':padKey(id);break;
     case 'ad':nextSlide();break;
     case 'layout':S.layout=S.layout==='stay'?'home':'stay';LS.set('layout',S.layout);if(S.mode==='demo')demoInit();render();break;
+    case 'theme':S.theme=THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];LS.set('theme',S.theme);render();break;
+    case 'scope':{const o=['house',...S.areas.map(x=>x.id)];S.scope=o[(o.indexOf(scoped()?S.scope:'house')+1)%o.length];LS.set('scope',S.scope);S.cat=null;render();break}
+    case 'cat':move('down');break;
     case 'roomctl':S.roomCtl=!S.roomCtl;LS.set('roomCtl',S.roomCtl);render();break;
     case 'lang':S.lang=S.lang==='ar'?'en':'ar';LS.set('lang',S.lang);render();break;
     case 'mode':S.mode={demo:'owner',owner:'guest',guest:'demo'}[S.mode];LS.set('mode',S.mode);applyMode();break;

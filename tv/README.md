@@ -24,6 +24,15 @@ To try guest mode against the pretend hub: `python3 hub/dev_server.py`, open
   no button pressed the adverts fill the whole screen with a large clock; any button brings the guest screen back.
 - **Residence**: Home, Rooms and Settings tabs for an owner's own TV.
 
+## Colours, grouped controls and what each TV controls
+- **Colours** (Settings): four palettes, Midnight blue (default), Aurora violet, Emerald, Black and white. Adding
+  `#aurora` (or another name) to the page address previews one without saving it.
+- **Grouped controls**: controls sit under a strip of categories (Scenes, Lights, Climate, Curtains, Security,
+  Appliances). Moving onto a category shows its devices in the row below; the number is how many are on.
+- **This TV controls** (Settings): Whole home for a living room TV, or one room for a bedroom TV. A room TV shows
+  only that room's devices and scenes, on Home and on Rooms. Smoke and leak alerts always show. This is a display
+  choice on the TV, not a security limit: what a guest may control is still decided by the hub.
+
 Where the guest house screen gets its content (Guest or Owner connection; the demo shows samples):
 - **Adverts**: pictures (JPG, PNG, WebP, best at 1920 x 780) and videos (MP4, WebM, played muted). Upload and remove
   them in the host app, Host tab, "TV adverts". They are kept on the hub in `/config/www/shc/ads/` and every TV
