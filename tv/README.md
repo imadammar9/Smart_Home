@@ -19,6 +19,9 @@ To try guest mode against the pretend hub: `python3 hub/dev_server.py`, open
   (check-in, check-out, nights left, Wi-Fi), weather, currency, the allowed apps, and optionally the room controls.
   No tabs and no Settings for guests. The installer opens Settings by pressing Up five times at the top of the
   screen, then the PIN. Back or Home leaves Settings again.
+- **Guest convenience**: the screen opens with the first app selected, so one press of OK starts it. Everything
+  fits on one screen with no scrolling. On the ad space, Left and Right browse the adverts. After four minutes with
+  no button pressed the adverts fill the whole screen with a large clock; any button brings the guest screen back.
 - **Residence**: Home, Rooms and Settings tabs for an owner's own TV.
 
 Where the guest house screen gets its content (Guest or Owner connection; the demo shows samples):
