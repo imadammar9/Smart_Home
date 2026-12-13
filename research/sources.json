@@ -1,0 +1,747 @@
+{
+ "built": "2026-12-05",
+ "origin": "Research document 'Smart Home App Design Collection' and its 91 cited links",
+ "status_values": {
+  "read": "opened and studied",
+  "partial": "opened but incomplete, or a duplicate of another source",
+  "unread": "could not be opened"
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "Apple Home, App Store US",
+   "url": "https://apps.apple.com/us/app/home/id1110145103",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "2.2 rating. Local and offline praised; clutter, no per-person camera or device sharing criticised. Guest access for locks, activity history, energy view."
+  },
+  {
+   "n": 2,
+   "title": "Google Home, App Store",
+   "url": "https://apps.apple.com/us/app/google-home/id680819774",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.6 rating. Home status at a glance, dashboards, camera history, Gemini requests. Slow thermostat control, 681 MB."
+  },
+  {
+   "n": 3,
+   "title": "Mobbin vs Screensdesign",
+   "url": "https://theapplaunchpad.com/blog/mobbin-vs-screensdesign/",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "Mobbin for cross-platform flows and Figma export; Screensdesign for iOS apps with revenue context.",
+   "caveat": "Written by a competitor of both; this page says Mobbin has 1,000+ apps while directories quote 400K to 600K screenshots."
+  },
+  {
+   "n": 4,
+   "title": "Freebiesbug smart home starter kit",
+   "url": "https://freebiesbug.com/figma-freebies/smart-home-app/",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "Three Figma screens: summary, temperature, energy. Gradients and glows."
+  },
+  {
+   "n": 5,
+   "title": "Home Assistant demo",
+   "url": "https://demo.home-assistant.io/",
+   "category": "home-assistant",
+   "status": "partial",
+   "takeaway": "Live clickable dashboard. Opened in a browser but its text could not be extracted."
+  },
+  {
+   "n": 6,
+   "title": "Google Home, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.chromecast.app",
+   "category": "competitor-app",
+   "status": "partial",
+   "takeaway": "Same app as source 2; the iOS listing was read."
+  },
+  {
+   "n": 7,
+   "title": "Google Home device control redesign (9to5Google)",
+   "url": "https://9to5google.com/2025/11/11/google-home-device-control-updates-preview/",
+   "category": "ux-pattern",
+   "status": "read",
+   "takeaway": "Tile drag sets brightness, separate power button, off state changes shape, colour presets in a row, overflow sheet, local Matter control."
+  },
+  {
+   "n": 8,
+   "title": "Seeed Studio: 8 best Home Assistant dashboards",
+   "url": "https://www.seeedstudio.com/blog/2026/01/09/best-home-assistant-dashboards/",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Match design to the screen; conditional visibility; one dashboard that adapts by context; start with one area and perfect it."
+  },
+  {
+   "n": 9,
+   "title": "Appthetics: good home app UI design patterns",
+   "url": "https://www.appthetics.com/blog/good-home-app-ui-design-patterns",
+   "category": "ux-pattern",
+   "status": "read",
+   "takeaway": "The core pattern guide: home order, card anatomy, alert ranking with safe actions, sentence automations, roles, permissions in context.",
+   "caveat": "Vendor blog that promotes its own design tool."
+  },
+  {
+   "n": 10,
+   "title": "Liquid Glass Tile Card V2",
+   "url": "https://community.home-assistant.io/t/liquid-glass-tile-card-v2-an-ios-26-liquid-glass-tile-card-for-your-dashboard/1016733",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Frosted multi-row tile: toggle, bar, ring; lens knob; haptic ticks; live lamp colour; power subtext."
+  },
+  {
+   "n": 11,
+   "title": "Samsung SmartThings, Levant site",
+   "url": "https://www.samsung.com/levant/smartthings/",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Home Insight, AI Energy Mode, 3D Map View, Matter, Thread and Zigbee hub inside TVs.",
+   "caveat": "Home Insight is limited to Korea and the USA."
+  },
+  {
+   "n": 12,
+   "title": "Home Assistant: live dashboard demos on any page",
+   "url": "https://contributors.home-assistant.io/blog/2026/11/06/live-dashboard-demos-on-any-page/",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "embed.js renders real cards against a mocked backend; useful for sales demos."
+  },
+  {
+   "n": 13,
+   "title": "openHAB floorplan pages",
+   "url": "https://www.openhab.org/docs/ui/floorplan-pages.html",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "Markers with icon, tooltip and action over an image, zoom and pan."
+  },
+  {
+   "n": 14,
+   "title": "openHAB pages introduction",
+   "url": "https://openhab-docs-preview.netlify.app/docs/tutorial/pages_intro.html",
+   "category": "open-source-platform",
+   "status": "read",
+   "takeaway": "Pages, sitemaps, HABPanel for wall tablets, chatbot; user and administrator roles."
+  },
+  {
+   "n": 15,
+   "title": "Easy Floorplan",
+   "url": "https://github.com/nicosandller/easy-floorplan",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "SVG plan with visual editor, light pools, presence ripples, sun dimming, animated doors. MIT.",
+   "caveat": "The research document mentions 3D views and HUD callouts; the page read describes 2D only."
+  },
+  {
+   "n": 16,
+   "title": "House Plan card",
+   "url": "https://github.com/Matysh/houseplan-card",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "Rooms bound to hub areas, lamp glow, 2.5D, vacuum path, kiosk mode, locks safe from accidental taps. MIT."
+  },
+  {
+   "n": 17,
+   "title": "Apple Home, App Store Switzerland",
+   "url": "https://apps.apple.com/ch/app/home/id1110145103?l=en-GB",
+   "category": "competitor-app",
+   "status": "partial",
+   "takeaway": "Same listing as source 1 for another country; not read separately."
+  },
+  {
+   "n": 18,
+   "title": "SmartThings, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.samsung.android.oneconnect",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.6 rating. New Home tab, faster local control, offline diagnostics, routine insights. Disconnects and login loops in reviews."
+  },
+  {
+   "n": 19,
+   "title": "Video: Goodbye to HomeKit, Apple Home in 2026",
+   "url": "https://www.youtube.com/watch?v=rvJNjvKyvwE",
+   "category": "competitor-app",
+   "status": "unread",
+   "takeaway": "Not read. The research document cites it for the end of the original HomeKit architecture on 10 February 2026.",
+   "caveat": "Date unconfirmed by us."
+  },
+  {
+   "n": 20,
+   "title": "Google Home download page",
+   "url": "https://home.google.com/us/get-app",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Download page only; links to web app, release notes and public preview."
+  },
+  {
+   "n": 21,
+   "title": "Amazon Alexa, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.amazon.dee.app",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.4 rating. Redesigned Home with quick controls, customisable device views. Reviews dislike Alexa Plus changes."
+  },
+  {
+   "n": 22,
+   "title": "Amazon Alexa, App Store Hungary",
+   "url": "https://apps.apple.com/hu/app/amazon-alexa/id944011620",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.5 rating. Users ask for their own language."
+  },
+  {
+   "n": 23,
+   "title": "Samsung SmartThings, US site",
+   "url": "https://www.samsung.com/us/samsung-smartthings/",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "No subscription. Limits: 200 devices, 20 rooms, 20 members per location."
+  },
+  {
+   "n": 24,
+   "title": "Hue with SmartThings",
+   "url": "https://www.philips-hue.com/en-us/explore-hue/works-with/samsung-smartthings",
+   "category": "integration",
+   "status": "read",
+   "takeaway": "Hue lights controlled in SmartThings, on TV and fridge screens; music sync from Galaxy devices."
+  },
+  {
+   "n": 25,
+   "title": "SmartThings partner page",
+   "url": "https://partners.smartthings.com/smartthings-app",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Service categories: air, pets, cooking, energy, clothing, home care. Map View."
+  },
+  {
+   "n": 26,
+   "title": "Philips Hue, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.philips.lighting.hue2",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.4 rating. Rooms and zones, scenes from photos, security centre, widgets. Buried settings and inconsistent automations in reviews."
+  },
+  {
+   "n": 27,
+   "title": "Philips Hue app page",
+   "url": "https://www.philips-hue.com/en-in/explore-hue/apps/philips-hue-app",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "30+ designer scenes, picture to light, wake and sleep, home and away, sunset routines, random timing."
+  },
+  {
+   "n": 28,
+   "title": "Aqara Home, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.lumiunited.aqarahome.play",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.5 rating. Reviews: forced account, lock connection drops, Matter confusion.",
+   "caveat": "The research document quotes 4.3 stars; the page showed 4.5."
+  },
+  {
+   "n": 29,
+   "title": "Aqara Home, Google Play in Arabic",
+   "url": "https://play.google.com/store/apps/details/Aqara_Home?id=com.lumiunited.aqarahome.play&hl=ar",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Arabic terms used: home, rooms, scenes, automation, accessories. Arabic reviewers: door takes four taps, ask for Arabic in the app."
+  },
+  {
+   "n": 30,
+   "title": "Aqara Home, Google Play in Swiss German",
+   "url": "https://play.google.com/store/apps/details/Aqara_Home?id=com.lumiunited.aqarahome.play&hl=gsw",
+   "category": "competitor-app",
+   "status": "partial",
+   "takeaway": "Same listing as source 28 in another language; not read separately."
+  },
+  {
+   "n": 31,
+   "title": "ecobee, App Store",
+   "url": "https://apps.apple.com/us/app/ecobee-by-generac/id916985674",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.8 rating. Comfort, security and backup power together. Sync delays and manual reconnects in reviews."
+  },
+  {
+   "n": 32,
+   "title": "ecobee, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.ecobee.athenamobile&hl=en",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.4 rating. Maintenance reminders and Home, Away, Vacation modes praised."
+  },
+  {
+   "n": 33,
+   "title": "ecobee, Google Play (regional)",
+   "url": "https://play.google.com/store/apps/details?id=com.ecobee.athenamobile&hl=en_CA&gl=ES",
+   "category": "competitor-app",
+   "status": "partial",
+   "takeaway": "Same listing as source 32; not read separately."
+  },
+  {
+   "n": 34,
+   "title": "ecobee SmartBuildings, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.ecobee.sb&hl=en",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Multi-site thermostat management. 3.1 rating: too many taps, no grouping or tags."
+  },
+  {
+   "n": 35,
+   "title": "ecobee: how to use the app",
+   "url": "https://support.ecobee.com/s/articles/How-to-use-the-ecobee-app",
+   "category": "competitor-app",
+   "status": "unread",
+   "takeaway": "Page failed to load."
+  },
+  {
+   "n": 36,
+   "title": "ecobee on Aptoide",
+   "url": "https://ecobee3.en.aptoide.com/app",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "Old listing; step-by-step install, schedules, door and window alerts."
+  },
+  {
+   "n": 37,
+   "title": "Tuya Smart, Google Play",
+   "url": "https://play.google.com/store/apps/details?id=com.tuya.smart&hl=en",
+   "category": "competitor-app",
+   "status": "read",
+   "takeaway": "4.6 rating. Repositioned as an AI living assistant with many unrelated tools. Reviews: devices offline, wrong state, fragmented apps."
+  },
+  {
+   "n": 38,
+   "title": "CNET: best smart displays of 2026",
+   "url": "https://www.cnet.com/home/smart-home/best-smart-displays/",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "Echo Show 11 best overall; HomeView best for Apple; Echo Hub best control panel but slow and no dark mode; ads resented; 7-inch too small from a distance."
+  },
+  {
+   "n": 39,
+   "title": "PCMag: best smart displays",
+   "url": "https://www.pcmag.com/picks/the-best-smart-displays",
+   "category": "smart-display",
+   "status": "partial",
+   "takeaway": "Opened as an older regional edition (2023 models). Echo Show 15 as a wall control panel with widgets and face profiles.",
+   "caveat": "Not the 2026 edition the document cites."
+  },
+  {
+   "n": 40,
+   "title": "T3: Apple HomeView launch",
+   "url": "https://www.t3.com/home-living/smart-home/apples-gbp299-homeview-hub-is-officially-here-with-two-designs-and-four-colour-options",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "7-inch, $299, tabletop or wall, six profiles, nine camera feeds, Matter, launched 13 November 2026."
+  },
+  {
+   "n": 41,
+   "title": "Apple: Explore HomeView",
+   "url": "https://support.apple.com/en-jo/guide/apple-homeview/dev0fa173cd8/homeview",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "Faces with widgets, hands-free Siri, personal Home Screen after recognition."
+  },
+  {
+   "n": 42,
+   "title": "Apple: HomeView user guide",
+   "url": "https://support.apple.com/en-jo/guide/apple-homeview/welcome/homeview",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "Home Modular face, Control Center, Live Activities, intercom, sound recognition, guest access controls."
+  },
+  {
+   "n": 43,
+   "title": "Apple: set up HomeView",
+   "url": "https://support.apple.com/guide/apple-homeview/set-up-homeview-dev69766e653/homeview",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "Setup by holding an iPhone near it; only the home owner can set up; profile, face and voice recognition."
+  },
+  {
+   "n": 44,
+   "title": "Apple: control your smart home on HomeView (Arabic)",
+   "url": "https://support.apple.com/ar-eg/guide/apple-homeview/dev7b201986c/homeview",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "Three entry points: face, Home app tiles, Siri. Temperature tile opens humidity, air quality and related shades and scenes."
+  },
+  {
+   "n": 45,
+   "title": "Video: top smart displays 2025 to 2026",
+   "url": "https://www.youtube.com/watch?v=35Oy9chnrbw",
+   "category": "smart-display",
+   "status": "unread",
+   "takeaway": "Not read."
+  },
+  {
+   "n": 46,
+   "title": "Google Nest Hub Max",
+   "url": "https://store.google.com/product/google_nest_hub_max?hl=en-US",
+   "category": "smart-display",
+   "status": "read",
+   "takeaway": "10-inch, $229, face match shows personal content, built-in camera."
+  },
+  {
+   "n": 47,
+   "title": "Dribbble shot: smart home mobile app",
+   "url": "https://dribbble.com/shots/21876346-Smart-Home-Mobile-App-UI-UX-Design",
+   "category": "inspiration",
+   "status": "unread",
+   "takeaway": "Page returned no readable content."
+  },
+  {
+   "n": 48,
+   "title": "Mobbin on Creators Toolbox",
+   "url": "https://creatorstoolbox.com/products/mobbin",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "600,000+ searchable screenshots by flow, screen type and pattern."
+  },
+  {
+   "n": 49,
+   "title": "Mobbin on Awwwards",
+   "url": "https://www.awwwards.com/inspiration/mobbin-ui-ux-library",
+   "category": "design-resource",
+   "status": "partial",
+   "takeaway": "Page does not name Mobbin; mentions 50,000+ screenshots."
+  },
+  {
+   "n": 50,
+   "title": "Mobbin on DesignZig",
+   "url": "https://collections.designzig.com/mobbin/",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "400,000+ screenshots, flows and pattern libraries."
+  },
+  {
+   "n": 51,
+   "title": "Page Flows",
+   "url": "https://pageflows.com/",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "Recorded and annotated user flows from well-known apps; about $99 a year."
+  },
+  {
+   "n": 52,
+   "title": "Dribbble tag: smart home UI",
+   "url": "https://dribbble.com/tags/smart-home-ui",
+   "category": "inspiration",
+   "status": "unread",
+   "takeaway": "Page returned no readable content."
+  },
+  {
+   "n": 53,
+   "title": "Dribbble tag: smart home app UI",
+   "url": "https://dribbble.com/tags/smart-home-app-ui",
+   "category": "inspiration",
+   "status": "unread",
+   "takeaway": "Not readable."
+  },
+  {
+   "n": 54,
+   "title": "Dribbble search: smart home UX",
+   "url": "https://dribbble.com/search/smart-home-ux",
+   "category": "inspiration",
+   "status": "unread",
+   "takeaway": "Not readable."
+  },
+  {
+   "n": 55,
+   "title": "Muzli: 30 examples of smart home apps",
+   "url": "https://medium.muz.li/30-inspiring-examples-of-smart-home-app-617311d96303",
+   "category": "inspiration",
+   "status": "read",
+   "takeaway": "2016 list of concept shots: thermostat dials, room cards, watch and curtain control. Images only."
+  },
+  {
+   "n": 56,
+   "title": "RonDesignLab: SmartHome+ case study",
+   "url": "https://rondesignlab.com/cases/smarthome-home-automation-app-design",
+   "category": "case-study",
+   "status": "read",
+   "takeaway": "Spatial zone selection, widget controls, scene presets, drag devices into rooms, resident-to-attendant requests.",
+   "caveat": "72%, 35% and 41% figures are the agency's own, no sample size."
+  },
+  {
+   "n": 57,
+   "title": "Pixso: 8 smart home app styles",
+   "url": "https://pixso.net/articles/smart-home-app/",
+   "category": "inspiration",
+   "status": "read",
+   "takeaway": "Eight visual styles; dark and warm, and black and white minimal, read as premium."
+  },
+  {
+   "n": 58,
+   "title": "Medium: smart home control system case study",
+   "url": "https://medium.com/@prakhar.suraj2005/ui-ux-case-study-smart-home-control-system-b529fd7dd7be",
+   "category": "case-study",
+   "status": "read",
+   "takeaway": "Interviews: profiles per person, touch over voice, offline mode essential, suggestions must be overridable. Critique of Alexa's home screen."
+  },
+  {
+   "n": 59,
+   "title": "DEV: designing a smart home app",
+   "url": "https://dev.to/manishaghosh66/ux-case-study-designing-a-smart-home-app-3hec",
+   "category": "case-study",
+   "status": "read",
+   "takeaway": "Personas and four test findings: automation templates, reordering, security prominence, guided tips."
+  },
+  {
+   "n": 60,
+   "title": "Reddit: Behance smart home redesign",
+   "url": "https://www.reddit.com/r/homeassistant/comments/ej5cfc/httpswwwbehancenetgallery88433905redesignsmarthome/",
+   "category": "case-study",
+   "status": "unread",
+   "takeaway": "Reddit is blocked for our tools."
+  },
+  {
+   "n": 61,
+   "title": "Shutterstock: Apple Home app images",
+   "url": "https://www.shutterstock.com/search/apple-home-app",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "Stock photos and device mock-ups for marketing."
+  },
+  {
+   "n": 62,
+   "title": "Free Figma Templates: smart home watch UI",
+   "url": "https://www.freefigmatemplates.com/gallery/smart-home-watch-ui",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "Phone and watch screens: login, dashboard, rooms, add device."
+  },
+  {
+   "n": 63,
+   "title": "Untitled UI",
+   "url": "https://www.untitledui.com/",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "Large paid Figma kit and React components with Tailwind."
+  },
+  {
+   "n": 64,
+   "title": "MDI off fallback",
+   "url": "https://community.home-assistant.io/t/mdi-off-fallback-for-home-assistant/1019920",
+   "category": "ux-pattern",
+   "status": "read",
+   "takeaway": "Adds a slash to off icons that lack an off variant; icon background circle signals a tap action."
+  },
+  {
+   "n": 65,
+   "title": "TitanUI: smart home dashboard Figma",
+   "url": "https://www.titanui.com/102681-smart-home-dashboard-ui-figma/",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "One dashboard template, personal use."
+  },
+  {
+   "n": 66,
+   "title": "Video: design a smart home app in Figma",
+   "url": "https://www.youtube.com/watch?v=6aE9ItSIh2c",
+   "category": "ui-kit",
+   "status": "unread",
+   "takeaway": "Not read. The related Figma community file is blocked to our tools as well."
+  },
+  {
+   "n": 67,
+   "title": "Uizard Homelogy template",
+   "url": "https://uizard.io/templates/mobile-app-templates/smart-home-mobile-app/",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "Entry, add device, multi-room home, family user screens."
+  },
+  {
+   "n": 68,
+   "title": "shadcn/ui",
+   "url": "https://ui.shadcn.com/",
+   "category": "ui-kit",
+   "status": "read",
+   "takeaway": "Open-source accessible components for React and Tailwind."
+  },
+  {
+   "n": 69,
+   "title": "UX Pilot",
+   "url": "https://uxpilot.ai/",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "AI wireframes, screens and flows with Figma export."
+  },
+  {
+   "n": 70,
+   "title": "Free Mockup",
+   "url": "https://www.free-mockup.com/",
+   "category": "design-resource",
+   "status": "read",
+   "takeaway": "Free device frames and mock-up files."
+  },
+  {
+   "n": 71,
+   "title": "Home Assistant icons",
+   "url": "https://www.home-assistant.io/docs/frontend/icons/",
+   "category": "icons",
+   "status": "read",
+   "takeaway": "Material Design Icons; every entity has a default icon."
+  },
+  {
+   "n": 72,
+   "title": "Material Icons (MUI)",
+   "url": "https://mui.com/material-ui/material-icons/",
+   "category": "icons",
+   "status": "read",
+   "takeaway": "2,100+ icons in filled, outlined, rounded, two-tone and sharp."
+  },
+  {
+   "n": 73,
+   "title": "Phosphor Icons",
+   "url": "https://phosphoricons.com/",
+   "category": "icons",
+   "status": "partial",
+   "takeaway": "Flexible icon family, version 2; details need a browser."
+  },
+  {
+   "n": 74,
+   "title": "Hass-Custom-Icons",
+   "url": "https://github.com/MattFryer/Hass-Custom-Icons",
+   "category": "icons",
+   "status": "read",
+   "takeaway": "Brand and service icons with the cust: prefix. GPL-3.0."
+  },
+  {
+   "n": 75,
+   "title": "SmartHomeScene: custom icons",
+   "url": "https://smarthomescene.com/guides/how-to-add-custom-icons-in-home-assistant/",
+   "category": "icons",
+   "status": "read",
+   "takeaway": "How to load icon packs; brand, Hue and KNX forum packs."
+  },
+  {
+   "n": 76,
+   "title": "openHAB UI overview",
+   "url": "https://www.openhab.org/docs/ui/",
+   "category": "open-source-platform",
+   "status": "read",
+   "takeaway": "Overview tab plus automatic Location, Equipment and Properties tabs from one model; page visibility by role."
+  },
+  {
+   "n": 77,
+   "title": "Home Assistant Tile card",
+   "url": "https://www.home-assistant.io/dashboards/tile/",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Icon tap toggles, body tap opens detail, features below or inline, state content options."
+  },
+  {
+   "n": 78,
+   "title": "Home Assistant Sections view",
+   "url": "https://www.home-assistant.io/dashboards/sections/",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Section grid, conditional visibility, per-section theme, pinned footer, drag and drop."
+  },
+  {
+   "n": 79,
+   "title": "Community: themes for tile card",
+   "url": "https://community.home-assistant.io/t/themes-for-tile-card-and-other-cards/869502",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Section-level theming shipped in 2026.5; card-mod is slow and fails when casting."
+  },
+  {
+   "n": 80,
+   "title": "openHAB layout pages",
+   "url": "https://openhab-docs-preview.netlify.app/docs/ui/layout-pages.html",
+   "category": "open-source-platform",
+   "status": "read",
+   "takeaway": "Responsive layouts for phones, fixed grids for wall tablets."
+  },
+  {
+   "n": 81,
+   "title": "Bubble Card",
+   "url": "https://github.com/Clooos/bubble-card",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Pop-up sheets, state-triggered pop-ups, room buttons reordered by motion, module store."
+  },
+  {
+   "n": 82,
+   "title": "Reddit: native dashboard vs Mushroom and Bubble",
+   "url": "https://www.reddit.com/r/homeassistant/comments/1w3ojd6/native_ha_dashboard_vs_mushroombubble_card/",
+   "category": "home-assistant",
+   "status": "unread",
+   "takeaway": "Reddit is blocked for our tools."
+  },
+  {
+   "n": 83,
+   "title": "Mushroom cards",
+   "url": "https://github.com/piitaya/lovelace-mushroom",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Simple consistent cards, visual editor, no dependencies, deliberately limited customisation."
+  },
+  {
+   "n": 84,
+   "title": "UI Lovelace Minimalist",
+   "url": "https://ui-lovelace-minimalist.netlify.app/usage",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Card anatomy, chips with emoji, colour by category."
+  },
+  {
+   "n": 85,
+   "title": "Mushroom cards guide",
+   "url": "https://smarthomeassistant.co.uk/articles/home-automation/home-assistant-mushroom-cards-guide",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Chips strip as a status bar; group a room's cards; give climate and alarm their own row."
+  },
+  {
+   "n": 86,
+   "title": "Material You theme",
+   "url": "https://community.home-assistant.io/t/material-you-theme-and-utilities-a-fully-featured-implementation-of-material-design-3-expressive-for-home-assistant/623242",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Material 3 look, 28px corners, colours from one base colour."
+  },
+  {
+   "n": 87,
+   "title": "Custom Card Features",
+   "url": "https://github.com/Nerwyn/custom-card-features",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Buttons with momentary mode, selectors, sliders, spinboxes, toggles, haptics."
+  },
+  {
+   "n": 88,
+   "title": "CloudApp.dev: six themes compared",
+   "url": "https://www.cloudapp.dev/home-assistant-themes-six-compared",
+   "category": "home-assistant",
+   "status": "read",
+   "takeaway": "Catppuccin, Graphite and Material You install cleanly; Frosted Glass and LCARS need card-mod; author built a custom theme."
+  },
+  {
+   "n": 89,
+   "title": "HA Interactive Floorplan",
+   "url": "https://github.com/Padraiggg/Padraigggs-ha-interactive-floorplan",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "Tappable light zones with blur, real lamp colour, blinking camera dot, live demo. MIT."
+  },
+  {
+   "n": 90,
+   "title": "ha-floorplan",
+   "url": "https://experiencelovelace.github.io/ha-floorplan/",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "Maps entities onto any SVG."
+  },
+  {
+   "n": 91,
+   "title": "GitHub topic: ha-floorplan",
+   "url": "https://github.com/topics/ha-floorplan",
+   "category": "floorplan",
+   "status": "read",
+   "takeaway": "floorplan-studio, HA-floorplanner-gui, heatmap generator."
+  }
+ ]
+}
