@@ -128,11 +128,12 @@ nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:0;right:
 nav div{pointer-events:auto;max-width:400px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:7px;border-radius:32px;background:var(--surface-2);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge),0 18px 50px rgba(0,0,0,.28)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;font-size:10.5px;font-weight:600;color:var(--muted);border-radius:25px;transition:transform .1s ease-out,background .3s var(--ease),color .3s var(--ease)}
 nav button.sel{color:var(--accent);background:var(--accent-soft)}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s ease both}
-.sheet{position:relative;background:var(--surface-2);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge),0 -20px 60px rgba(0,0,0,.35);width:100%;max-width:520px;border-radius:34px 34px 0 0;padding:30px 22px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:20px;max-height:88%;overflow:auto;animation:rise .42s var(--ease) both}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:10;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+.sheet{position:relative;background:var(--surface-2);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--edge),0 -20px 60px rgba(0,0,0,.35),0 50vh 0 0 var(--surface-2);width:100%;max-width:520px;border-radius:34px 34px 0 0;padding:30px 22px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:20px;max-height:88%;overflow:auto;touch-action:none;will-change:transform}
 .sheet::before{content:"";position:absolute;top:10px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--muted);opacity:.45}
 .sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-@keyframes rise{from{transform:translateY(40%);opacity:0}}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+#app.enter>*{animation:enter .38s var(--ease) both}
 @keyframes fade{from{opacity:0}}
 .x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .x svg{width:16px;height:16px;stroke-width:2.2}
@@ -144,6 +145,16 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .bigval{font-size:64px;line-height:1;font-weight:200;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;min-width:2.3ch}
 .stepper{display:flex;align-items:center;justify-content:center;gap:26px;padding:6px 0}
 .stepper button{width:58px;height:58px;border-radius:50%;background:var(--field);color:var(--ink);font-size:28px;font-weight:300;line-height:1;transition:transform .1s ease-out}
+nav::before{content:"";position:absolute;left:0;right:0;top:-34px;bottom:calc(-14px - env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 35%,transparent);z-index:-1;pointer-events:none}
+.tile,.scene,.chip,.btn,nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.scene{transition:transform .1s ease-out,background .35s var(--ease),color .35s var(--ease)}
+.scene.fired{background:var(--on-bg);color:var(--on-ink);border-color:transparent}
+.scene.fired svg{color:inherit}
+.vs{align-self:center;position:relative;width:128px;height:272px;border-radius:40px;background:var(--field);overflow:hidden;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 1px var(--line);-webkit-user-select:none;user-select:none;will-change:transform}
+.vs:active{cursor:grabbing}
+.vs-fill{position:absolute;left:0;right:0;bottom:0;background:var(--on-bg);pointer-events:none}
+.vs-ic{position:absolute;left:50%;bottom:22px;margin-left:-13px;color:#fff;mix-blend-mode:difference;pointer-events:none}
+.vs-ic svg{width:26px;height:26px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 108px);left:50%;transform:translateX(-50%);background:var(--on-bg);color:var(--on-ink);padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:20;max-width:88%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:fade .25s ease both}
 .qr{align-self:center;width:190px;max-width:100%;background:#fff;border-radius:20px;padding:12px;line-height:0;box-shadow:var(--shadow)}.qr svg{width:100%;height:auto}
 .gframe{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 0}.gframe .btn{align-self:center;margin-bottom:10px}.gframe iframe{flex:1;border:0;width:100%;border-top:1px solid var(--line)}
@@ -403,10 +414,16 @@ function haBoot(){
   haSend({type:'config/entity_registry/list'},r=>{entReg=r||[];join()});
   render();
 }
+/* Show the result the moment the finger lands; the hub's next state event confirms or corrects it. Locks and covers wait for the real state. */
+function predict(d,svc,data){[].concat(data.entity_id||[]).forEach(id=>{const e=S.ents[id];if(!e)return;
+  if((d==='light'||d==='switch')&&(svc==='turn_on'||svc==='turn_off')){e.state=svc==='turn_on'?'on':'off';if(data.brightness!=null)e.attributes=Object.assign({},e.attributes,{brightness:data.brightness})}
+  else if(d==='climate'&&svc==='set_temperature')e.attributes=Object.assign({},e.attributes,{temperature:data.temperature});
+  else if(d==='climate'&&svc==='set_hvac_mode')e.state=data.hvac_mode});soon()}
 function call(d,svc,data){
   if(S.mode==='demo'){demoCall(d,svc,data);soon();return}
   const sd=Object.assign({},data),target={entity_id:sd.entity_id};delete sd.entity_id;
-  if(!haSend({type:'call_service',domain:d,service:svc,service_data:sd,target}))toast(t('offline'));
+  if(!haSend({type:'call_service',domain:d,service:svc,service_data:sd,target})){toast(t('offline'));return}
+  predict(d,svc,data);
 }
 
 /* ---------- activity + alerts ---------- */
@@ -490,7 +507,7 @@ function vHome(){
     <div class="stat${lk&&lk.state==='unlocked'?' warn':''}"><b>${lk?ic(lk.state==='locked'?'lock':'unlock'):'–'}</b><span>${esc(lk?stateText(lk):t('door'))}</span></div>
     <div class="stat"><b>${esc(pwv)}</b><span>${esc(t('power'))}</span></div>
   </div>
-  ${sc.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${sc.map(e=>`<button class="scene" data-act="scene" data-id="${esc(e.entity_id)}">${ic(e.attributes.icon_key||'spark')}<span>${esc(nm(e))}</span></button>`).join('')}</div></section>`:''}
+  ${sc.length?`<section><h2>${esc(t('scenes'))}</h2><div class="scenes">${sc.map(e=>`<button class="scene${S.fired===e.entity_id?' fired':''}" data-act="scene" data-id="${esc(e.entity_id)}">${ic(e.attributes.icon_key||'spark')}<span>${esc(nm(e))}</span></button>`).join('')}</div></section>`:''}
   ${cl?`<section><h2>${esc(t('temperature'))}</h2><div class="grid">${list('climate').map(tile).join('')}</div></section>`:''}
   <section><h2>${esc(t('onNow'))}</h2>${onNow.length?`<div class="grid">${onNow.map(tile).join('')}</div><button class="btn ghost" data-act="alloff">${ic('switch')}${esc(t('allOff'))}</button>`:`<p class="note">${esc(t('nothingOn'))}</p>`}</section>`;
 }
@@ -547,46 +564,124 @@ function render(){
   const app=document.getElementById('app'),nav=document.getElementById('nav');
   const ae=document.activeElement;if(ae&&app.contains(ae)&&ae.tagName==='INPUT')return; // do not disturb typing
   const chips=document.getElementById('chips'),sl=chips?chips.scrollLeft:0;
+  const was={};app.querySelectorAll('.tile[data-id]').forEach(el=>was[el.dataset.id]=el.classList.contains('on'));
   {app.innerHTML=({home:vHome,rooms:vRooms,security:vSecurity,host:vHost,settings:vSettings})[S.view]();nav.style.display='';
     nav.innerHTML='<div>'+['home','rooms','security','host','settings'].map(v=>`<button class="${S.view===v?'sel':''}" data-act="nav" data-id="${v}" ${S.view===v?'aria-current="page"':''}>${ic(v==='security'?'shield':v==='host'?'key':v)}<span>${esc(t(v))}</span></button>`).join('')+'</div>'}
   const c2=document.getElementById('chips');if(c2)c2.scrollLeft=sl;
+  app.querySelectorAll('.tile[data-id]').forEach(el=>{const b=was[el.dataset.id],n=el.classList.contains('on');if(b===undefined||b===n)return;el.classList.toggle('on',b);void el.offsetWidth;el.classList.toggle('on',n)});
+  if(lastView!==S.view){lastView=S.view;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
   if(S.sheet&&!dragging)renderSheet();
 }
+let lastView=null;
 
 /* ---------- sheets ---------- */
 let dragging=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const tick=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+/* A spring has no fixed duration: it starts from where things are, takes the finger's velocity, and can be stopped at any frame. */
+function spring(from,to,v0,update,done,response,damping){
+  const w=2*Math.PI/(response||.34),z=damping||1;let x=from-to,v=v0||0,last=performance.now(),raf=0;
+  const step=()=>{const now=performance.now(),dt=Math.min(.12,(now-last)/1000),n=Math.max(1,Math.ceil(dt/.006)),s=dt/n;last=now;
+    for(let i=0;i<n;i++){const a=-w*w*x-2*z*w*v;v+=a*s;x+=v*s}
+    if(Math.abs(x)<.4&&Math.abs(v)<4){update(to);done&&done();return}
+    update(to+x);raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);return ()=>cancelAnimationFrame(raf)}
+const project=v=>(v/1000)*.998/(1-.998);                             // where a flick is heading
+const rubber=(over,dim)=>(over*dim*.55)/(dim+.55*Math.abs(over));    // soft edge
+const sh={y:0,stop:null,closing:false};
+const shEl=()=>document.querySelector('#over .sheet');
+function shSet(y){sh.y=y;const el=shEl();if(!el)return;el.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`;const hh=el.offsetHeight||1;el.parentNode.style.background=`rgba(0,0,0,${(.5*Math.max(0,Math.min(1,1-y/hh))).toFixed(3)})`}
+function shTo(target,v,done,damping){if(sh.stop){sh.stop();sh.stop=null}
+  if(RM.matches){shSet(target);done&&done();return}
+  sh.stop=spring(sh.y,target,v,shSet,()=>{sh.stop=null;done&&done()},.34,damping)}
 function renderSheet(){
-  const o=document.getElementById('over');if(!S.sheet){o.innerHTML='';return}
+  const o=document.getElementById('over');if(!S.sheet){if(!sh.closing)o.innerHTML='';return}
   let body='',title='';
   if(S.sheet.type==='booking'){title=t('newBooking');
     body=`<form class="form" id="bkform"><label class="f" for="b-n">${esc(t('guestName'))}<input id="b-n" required autocomplete="off"></label><div class="two"><label class="f" for="b-f">${esc(t('from'))}<input id="b-f" type="date" required value="${addDays(1)}"></label><label class="f" for="b-t">${esc(t('to'))}<input id="b-t" type="date" required value="${addDays(3)}"></label></div><button class="btn" type="submit">${esc(t('save'))}</button></form>`}
   else{const e=S.ents[S.sheet.id];if(!e){S.sheet=null;o.innerHTML='';return}
     const d=dom(e.entity_id),a=e.attributes,id=esc(e.entity_id);title=nm(e);
-    if(d==='light')body=`<div class="bigval">${e.state==='on'?pct(e)+'%':esc(t('off'))}</div><label class="f" for="r-b">${esc(t('brightness'))}<input id="r-b" type="range" min="1" max="100" value="${e.state==='on'?pct(e):50}" data-range="bri" data-id="${id}"></label><button class="btn ghost" data-act="toggle" data-id="${id}">${esc(e.state==='on'?t('off'):t('on'))}</button>`;
-    else if(d==='cover')body=`<div class="bigval">${a.current_position!=null?a.current_position+'%':esc(stateText(e))}</div>${a.current_position!=null?`<label class="f" for="r-p">${esc(t('position'))}<input id="r-p" type="range" min="0" max="100" value="${a.current_position}" data-range="pos" data-id="${id}"></label>`:''}<div class="btns"><button class="btn" data-act="cover" data-s="open_cover" data-id="${id}">${esc(t('openAll'))}</button><button class="btn ghost" data-act="cover" data-s="stop_cover" data-id="${id}">${esc(t('stop'))}</button><button class="btn" data-act="cover" data-s="close_cover" data-id="${id}">${esc(t('closeAll'))}</button></div>`;
+    if(d==='light')body=`<div class="bigval">${e.state==='on'?pct(e)+'%':esc(t('off'))}</div><div class="vs" role="slider" tabindex="0" aria-label="${esc(t('brightness'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${e.state==='on'?pct(e):0}" data-val="${e.state==='on'?pct(e):0}" data-range="bri" data-id="${id}"><div class="vs-fill" style="height:${e.state==='on'?pct(e):0}%"></div><span class="vs-ic">${ic('light')}</span></div><button class="btn ghost" data-act="toggle" data-id="${id}">${esc(e.state==='on'?t('off'):t('on'))}</button>`;
+    else if(d==='cover')body=`<div class="bigval">${a.current_position!=null?a.current_position+'%':esc(stateText(e))}</div>${a.current_position!=null?`<div class="vs" role="slider" tabindex="0" aria-label="${esc(t('position'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a.current_position}" data-val="${a.current_position}" data-range="pos" data-id="${id}"><div class="vs-fill" style="height:${a.current_position}%"></div><span class="vs-ic">${ic('cover')}</span></div>`:''}<div class="btns"><button class="btn" data-act="cover" data-s="open_cover" data-id="${id}">${esc(t('openAll'))}</button><button class="btn ghost" data-act="cover" data-s="stop_cover" data-id="${id}">${esc(t('stop'))}</button><button class="btn" data-act="cover" data-s="close_cover" data-id="${id}">${esc(t('closeAll'))}</button></div>`;
     else if(d==='climate')body=`<p class="note" style="text-align:center">${esc(t('now'))} ${a.current_temperature!=null?esc(a.current_temperature)+'°':'–'}</p><div class="stepper"><button data-act="temp" data-id="${id}" data-d="-1" aria-label="-">−</button><div class="bigval">${a.temperature!=null?esc(a.temperature)+'°':'–'}</div><button data-act="temp" data-id="${id}" data-d="1" aria-label="+">+</button></div><div class="seg">${(a.hvac_modes||['off']).map(m=>`<button class="${e.state===m?'sel':''}" data-act="hvac" data-s="${esc(m)}" data-id="${id}">${esc(T[S.lang][m]?t(m):m)}</button>`).join('')}</div>`;
     else if(d==='lock')body=e.state==='unlocked'?`<button class="btn" data-act="lock" data-id="${id}">${esc(t('lockDoor'))}</button>`:`<p class="note">${esc(t('unlockAsk'))}</p><div class="btns"><button class="btn ghost" data-act="close">${esc(t('cancel'))}</button><button class="btn danger" data-act="unlock" data-id="${id}">${esc(t('unlockDoor'))}</button></div>`;
   }
   o.innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="${esc(t('cancel'))}">${ic('x')}</button></header>${body}</div></div>`;
+  shSet(sh.y);
 }
-const openSheet=s=>{S.sheet=s;renderSheet()},closeSheet=()=>{S.sheet=null;dragging=false;renderSheet()};
+function openSheet(s){S.sheet=s;sh.closing=false;sh.y=0;renderSheet();const el=shEl();if(!el)return;shSet(el.offsetHeight);shTo(0,0)}
+function closeSheet(v){const el=shEl();S.sheet=null;dragging=false;if(!el){sh.closing=false;return}
+  sh.closing=true;shTo(el.offsetHeight+40,v||0,()=>{sh.closing=false;if(!S.sheet)document.getElementById('over').innerHTML=''})}
+function dropSheet(){S.sheet=null;sh.closing=false;if(sh.stop){sh.stop();sh.stop=null}document.getElementById('over').innerHTML=''}
+
+/* Sheet follows the finger 1:1, resists when pulled up, and a flick down throws it away. */
+let sd=null;
+document.addEventListener('pointerdown',ev=>{
+  const el=ev.target.closest&&ev.target.closest('.sheet');
+  if(!el||sh.closing||!S.sheet||ev.target.closest('input,button,select,a,.vs'))return;
+  if(sh.stop){sh.stop();sh.stop=null}
+  sd={id:ev.pointerId,off:ev.clientY-sh.y,h:el.offsetHeight,hist:[[ev.timeStamp,ev.clientY]]};
+  try{el.setPointerCapture(ev.pointerId)}catch(e){}});
+document.addEventListener('pointermove',ev=>{if(!sd||ev.pointerId!==sd.id)return;
+  let y=ev.clientY-sd.off;if(y<0)y=-rubber(-y,sd.h);shSet(y);
+  sd.hist.push([ev.timeStamp,ev.clientY]);if(sd.hist.length>8)sd.hist.shift()});
+function sheetRelease(ev){if(!sd||ev.pointerId!==sd.id)return;
+  const hs=sd.hist,b=hs[hs.length-1],a=hs.find(s=>b[0]-s[0]<=110)||b,dt=(b[0]-a[0])/1000,v=dt>.008?(b[1]-a[1])/dt:0,hh=sd.h;sd=null;
+  if(v>=0&&sh.y+project(v)>hh*.45){tick();closeSheet(v)}else shTo(0,v,null,.82)}
+document.addEventListener('pointerup',sheetRelease);document.addEventListener('pointercancel',sheetRelease);
+
+/* Tall slider: drag anywhere on it, it moves by how far the finger moves (never jumps to the finger). */
+let vd=null;
+function vsApply(el,val){val=Math.max(0,Math.min(100,Math.round(val)));el.dataset.val=val;el.setAttribute('aria-valuenow',val);el.querySelector('.vs-fill').style.height=val+'%';
+  const bv=el.closest('.sheet').querySelector('.bigval');if(bv)bv.textContent=val+'%';return val}
+function vsSend(el,final){const v=+el.dataset.val,id=el.dataset.id,now=performance.now();
+  if(el.dataset.range==='bri'){if(!final&&now-(el._t||0)<140)return;el._t=now;
+    if(v<1)call('light','turn_off',{entity_id:id});else call('light','turn_on',{entity_id:id,brightness:Math.max(1,Math.round(v*2.55))})}
+  else if(final)call('cover','set_cover_position',{entity_id:id,position:v})}
+document.addEventListener('pointerdown',ev=>{const el=ev.target.closest&&ev.target.closest('.vs');if(!el)return;ev.preventDefault();
+  vd={el,id:ev.pointerId,y0:ev.clientY,v0:+el.dataset.val,h:el.offsetHeight,moved:0,edge:false};dragging=true;el.style.transition='';
+  try{el.setPointerCapture(ev.pointerId)}catch(e){}});
+document.addEventListener('pointermove',ev=>{if(!vd||ev.pointerId!==vd.id)return;
+  const dy=vd.y0-ev.clientY;vd.moved=Math.max(vd.moved,Math.abs(dy));
+  const raw=vd.v0+dy/vd.h*100,over=raw>100?raw-100:raw<0?raw:0;vsApply(vd.el,raw);
+  vd.el.style.transform=over?`translate3d(0,${(-Math.sign(over)*rubber(Math.abs(over)/100*vd.h,vd.h)*.3).toFixed(1)}px,0)`:'';
+  if(over&&!vd.edge){vd.edge=true;tick()}else if(!over)vd.edge=false;
+  vsSend(vd.el,false)});
+function vsRelease(ev){if(!vd||ev.pointerId!==vd.id)return;const el=vd.el;
+  if(vd.moved<4&&ev.type==='pointerup'){const r=el.getBoundingClientRect();vsApply(el,(r.bottom-ev.clientY)/r.height*100)}
+  el.style.transition='transform .4s var(--ease)';el.style.transform='';vd=null;vsSend(el,true);dragging=false;soon()}
+document.addEventListener('pointerup',vsRelease);document.addEventListener('pointercancel',vsRelease);
+document.addEventListener('keydown',ev=>{const el=ev.target.closest&&ev.target.closest('.vs');if(!el)return;
+  const step={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5,PageUp:20,PageDown:-20,Home:-100,End:100}[ev.key];if(!step)return;ev.preventDefault();
+  vsApply(el,+el.dataset.val+step);const id=el.dataset.id,kind=el.dataset.range;vsSend(el,true);
+  setTimeout(()=>{const n=document.querySelector(`.vs[data-id="${CSS.escape(id)}"][data-range="${kind}"]`);n&&n.focus()},90)});
+
+/* Touch and hold a dimmable light to open its brightness. */
+let lp=null,lpFired=false;
+document.addEventListener('pointerdown',ev=>{const tl=ev.target.closest&&ev.target.closest('.tile[data-act="toggle"]');if(!tl||ev.target.closest('.more'))return;
+  const e=S.ents[tl.dataset.id];if(!e||dom(e.entity_id)!=='light'||!dimmable(e))return;
+  lp={x:ev.clientX,y:ev.clientY,t:setTimeout(()=>{lp=null;lpFired=true;tick();openSheet({id:tl.dataset.id})},430)}});
+document.addEventListener('pointermove',ev=>{if(lp&&Math.hypot(ev.clientX-lp.x,ev.clientY-lp.y)>10){clearTimeout(lp.t);lp=null}});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.t);lp=null}if(lpFired)setTimeout(()=>lpFired=false,500)}));
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.tile,.vs,.sheet'))ev.preventDefault()});
+document.addEventListener('touchstart',()=>{},{passive:true});   // lets iOS show the pressed state the instant a finger lands
 
 /* ---------- actions ---------- */
 function act(a,el){
   const id=el.dataset.id,e=id&&S.ents[id];
   switch(a){
-    case 'nav':S.view=id;S.sheet=null;renderSheet();window.scrollTo(0,0);break;
+    case 'nav':if(S.view!==id)tick();S.view=id;dropSheet();window.scrollTo(0,0);break;
     case 'area':S.area=id;break;
-    case 'toggle':if(e)call(dom(id),e.state==='on'?'turn_off':'turn_on',{entity_id:id});break;
+    case 'toggle':if(e){tick();call(dom(id),e.state==='on'?'turn_off':'turn_on',{entity_id:id})}break;
     case 'sheet':openSheet({id});return;
-    case 'scene':call('scene','turn_on',{entity_id:id});if(e)toast(nm(e));break;
+    case 'scene':tick();call('scene','turn_on',{entity_id:id});S.fired=id;clearTimeout(act.ft);act.ft=setTimeout(()=>{S.fired=null;render()},1100);break;
     case 'alloff':['light','switch'].forEach(d=>{const ids=list(d).filter(x=>x.state==='on').map(x=>x.entity_id);if(ids.length)call(d,'turn_off',{entity_id:ids})});break;
     case 'cover':call('cover',el.dataset.s,{entity_id:id});break;
     case 'covertoggle':if(e)call('cover',e.state==='closed'?'open_cover':'close_cover',{entity_id:id});break;
     case 'temp':if(e){const a2=e.attributes,cur=a2.temperature!=null?a2.temperature:23,v=Math.max(a2.min_temp||16,Math.min(a2.max_temp||30,cur+Number(el.dataset.d)));if(e.state==='off')call('climate','turn_on',{entity_id:id});call('climate','set_temperature',{entity_id:id,temperature:v})}break;
     case 'hvac':call('climate','set_hvac_mode',{entity_id:id,hvac_mode:el.dataset.s});break;
-    case 'lock':call('lock','lock',{entity_id:id});S.sheet=null;renderSheet();break;
-    case 'unlock':call('lock','unlock',{entity_id:id});S.sheet=null;renderSheet();break;
+    case 'lock':tick();call('lock','lock',{entity_id:id});closeSheet();break;
+    case 'unlock':tick();call('lock','unlock',{entity_id:id});closeSheet();break;
     case 'close':closeSheet();return;
     case 'scrim':return;
     case 'arrive':routine('arrive');return;
@@ -609,18 +704,15 @@ function setMode(m){S.mode=m;LS.set('mode',m);S.err='';S.log=[];S.area=null;haCl
   if(m==='demo'){demoLoad()}else{S.ents={};S.areas=[];S.entArea={};S.conn='offline';if(!S.url&&/^https?:/.test(location.protocol)&&location.pathname.startsWith('/local/'))S.url=location.origin;haConnect()}
   render()}
 document.addEventListener('click',ev=>{
+  if(lpFired){lpFired=false;return}
   const el=ev.target.closest('[data-act]');if(!el)return;
   if(el.dataset.act==='scrim'){if(ev.target===el)closeSheet();return}
   act(el.dataset.act,el)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.sheet)closeSheet();
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('div[data-act]')){ev.preventDefault();act(ev.target.dataset.act,ev.target)}});
 document.addEventListener('input',ev=>{const el=ev.target;
-  if(el.dataset.range){dragging=true;const bv=el.closest('.sheet').querySelector('.bigval');if(bv)bv.textContent=el.value+'%'}
   if(el.dataset.info){S.info[el.dataset.info]=el.value;LS.set('info',S.info)}});
 document.addEventListener('change',ev=>{if(ev.target.dataset.info&&S.hubBk)haSend({type:'shc/info/set',info:{wifi:S.info.wifi,pass:S.info.pass,phone:S.info.phone}})});
-document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset.range)return;dragging=false;const v=Number(el.value);
-  if(el.dataset.range==='bri')call('light','turn_on',{entity_id:el.dataset.id,brightness:Math.round(v*2.55)});
-  else call('cover','set_cover_position',{entity_id:el.dataset.id,position:v})});
 document.addEventListener('submit',ev=>{ev.preventDefault();
   if(ev.target.id!=='bkform')return;
   const n=document.getElementById('b-n').value.trim(),f=document.getElementById('b-f').value,to=document.getElementById('b-t').value;if(!n||!f||!to||to<f)return;
