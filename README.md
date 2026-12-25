@@ -6,6 +6,7 @@ Plain HTML, CSS and JavaScript. No build step.
 |---|---|
 | `index.html` | Host / owner app: home, rooms, security, bookings, settings. Installs to the phone home screen. |
 | `guest.html` | Guest page, fully separate. Opened by the QR code. Signs in with the door code. Holds no host access. |
+| `home/` | Light website for Omar's own home: signs in through Home Assistant's login, cards can be added, renamed and reordered. Copy the folder to `/config/www/home/`, open `/local/home/index.html`. Bump `VERSION` in `home/index.html` on every change, so phones drop their cached copy. |
 | `hub/custom_components/shc/` | Home Assistant integration: checks door codes, keeps bookings, limits guests to guest devices. |
 | `hub/dev_server.py` | Pretend hub for testing on a laptop, using the same rules as the real integration. |
 | `hub/tests/` | Tests for the guest rules: `python3 -m pytest hub/tests` |

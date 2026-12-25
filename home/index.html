@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12110f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Home">
+<meta name="referrer" content="same-origin">
+<title>My Home</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Same warm palette as the Smart Home Co. app (index.html in the repo root). */
+:root{--bg:#12110f;--panel:#1e1c19;--panel-2:#292622;--ink:#f6f3ee;--muted:#b9b2a7;--line:#3a3630;--accent:#ddbb82;--accent-ink:#1a1306;--bad:#ff9a8f;--lamp:transparent;color-scheme:dark}
+[data-theme=light]{--bg:#f4f1eb;--panel:#fffdf9;--panel-2:#ebe5da;--ink:#1b1a18;--muted:#625c53;--line:#d9d1c3;--accent:#7f5c20;--accent-ink:#fff;--bad:#a82a20;color-scheme:light}
+[data-theme=blue]{--bg:#0d1420;--panel:#172133;--panel-2:#202d44;--ink:#eef3fb;--muted:#a9b6ca;--line:#2f3f5b;--accent:#9cc3ff;--accent-ink:#081426}
+[data-theme=green]{--bg:#0d1612;--panel:#16231d;--panel-2:#1f3028;--ink:#eef6f1;--muted:#a6b9ae;--line:#2d443a;--accent:#8fd9b0;--accent-ink:#06170e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,p{margin:0}
+main{max-width:1080px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:26px;letter-spacing:-.02em;overflow-wrap:anywhere}
+header>div{flex:1;min-width:0}
+#status{color:var(--muted);font-size:15px}
+#status.bad{color:var(--bad)}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;background:var(--panel-2);font-weight:600}
+.btn.main{background:var(--accent);color:var(--accent-ink)}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.45}
+#msg{color:var(--bad);min-height:0}
+#msg:not(:empty){padding:12px 16px;margin-bottom:14px;border:1px solid var(--bad);border-radius:14px}
+
+#grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.card{position:relative;border-radius:22px;background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.card .hit{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;width:100%;min-height:124px;padding:16px;text-align:left;border-radius:22px}
+.card svg.ic{width:28px;height:28px;color:var(--muted)}
+.card.on svg.ic{color:var(--accent)}
+.card.on{background:var(--panel-2);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.card .nm{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.card .stt{display:block;color:var(--muted);font-size:15px}
+.card.gone .hit{opacity:.55}
+.card input[type=range]{width:calc(100% - 32px);margin:0 16px 16px;height:28px;accent-color:var(--accent)}
+
+.card.big{grid-column:1/-1;align-items:center;padding:8px 16px 20px;text-align:center;overflow:hidden;isolation:isolate}
+.card.big.on{background:var(--panel);box-shadow:none}
+.card.big::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 36%,var(--lamp),transparent 68%);opacity:0;transition:opacity .5s}
+.card.big.on::before{opacity:.3}
+.card.big .hit{align-items:center;justify-content:center;text-align:center;gap:6px;max-width:340px;padding:0 0 8px}
+.lamp{width:min(270px,70vw);height:auto;display:block;overflow:visible}
+.lamp .cord{stroke:var(--line);stroke-width:2}
+.lamp .body{stroke:var(--line);stroke-width:15;fill:none}
+.lamp .glow{stroke:var(--lamp);fill:none;opacity:0;transition:opacity .4s,stroke .4s}
+.card.on .lamp .glow{opacity:1}
+.lamp .halo{filter:blur(12px)}
+.card.on .lamp .halo{opacity:.55}
+.big .nm{font-size:22px}
+.big .stt{font-size:17px}
+.big input[type=range]{max-width:420px;margin:10px 0 4px}
+.tones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:460px;margin-top:10px}
+.tones button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:86px;padding:12px 6px;border-radius:16px;background:var(--panel-2);font-size:15px;line-height:1.2;border:2px solid transparent}
+.tones i{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.tones [aria-pressed=true]{border-color:var(--accent);font-weight:650}
+.tones button:disabled{opacity:.5}
+.link{min-height:44px;margin-top:8px;padding:0 12px;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+
+.tools{display:flex;gap:8px;justify-content:center;padding:0 10px 14px;width:100%}
+.tools button{flex:0 0 40px;padding:0;min-height:44px;border-radius:12px;background:var(--bg);font-size:15px;font-weight:600}
+.tools button:nth-child(2){flex:1;max-width:130px}
+.tools button:disabled{opacity:.35}
+.add{min-height:124px;border-radius:22px;border:2px dashed var(--line);font-weight:600;color:var(--muted)}
+
+dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:min(520px,100%);max-width:100%;max-height:88dvh;border-radius:24px;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog form,dialog .in{display:grid;gap:16px;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+dialog h2{font-size:21px}
+label{display:grid;gap:6px;color:var(--muted);font-size:15px}
+label>input:not([type=checkbox]),select{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--ink);font-size:17px}
+.check input{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.themes button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.themes [aria-pressed=true]{border-color:var(--accent)}
+#picks{display:grid;gap:6px;max-height:46dvh;overflow:auto}
+#picks button{display:flex;flex-direction:column;align-items:flex-start;padding:10px 14px;min-height:54px;border-radius:12px;background:var(--panel-2);text-align:left;overflow-wrap:anywhere}
+#picks small{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:15px}
+#signin{max-width:420px;margin:12vh auto 0;display:grid;gap:20px;justify-items:stretch;text-align:center}
+#signin .lamp{margin:auto}
+#signin .check{justify-content:center}
+@media (max-width:560px){dialog{margin:auto 0 0;border-radius:24px 24px 0 0;width:100%}}
+@media (min-width:640px){#grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media (min-width:900px){
+  #grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(140px,auto)}
+  .card.big{grid-column:span 3;grid-row:span 3}
+  .card:not(.big),.add{grid-column:span 1}
+  #grid.solo{display:block;max-width:600px;margin:auto}
+  #grid.solo .add{width:100%;margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="signin" hidden>
+    <svg class="lamp" viewBox="0 0 270 210" aria-hidden="true"></svg>
+    <div><h1>My Home</h1><p class="note">Sign in with your Home Assistant username and password.</p></div>
+    <label class="check"><input type="checkbox" id="keep" checked>Keep me signed in on this device</label>
+    <button class="btn main" id="go">Sign in</button>
+    <p id="smsg" role="alert" style="color:var(--bad)"></p>
+  </section>
+  <section id="app" hidden>
+    <header>
+      <div><h1 id="title"></h1><p id="status" role="status"></p></div>
+      <button class="btn" id="edit">Edit</button>
+      <button class="btn" id="settings" hidden>Settings</button>
+    </header>
+    <p id="msg" role="alert"></p>
+    <div id="grid"></div>
+  </section>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+const VERSION='1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- What the page knows about ---------- */
+// The crown light has no colour channel: turning it off and on steps through three whites.
+// Home Assistant counts the steps, and a script there steps to the colour asked for.
+const STEPS={'switch.switcher_2':{select:'input_select.crown_light_colour',script:'crown_light_set_colour',
+  tones:[['White','White','#dcebff'],['Yellowish white','Warm white','#ffe2a8'],['Yellow','Reading','#ffb638']]}};
+const DEFAULT={title:'My Home',theme:'dark',cards:[{id:'switch.switcher_2',name:'Crown light',size:'big'}]};
+const TOGGLE=['light','switch','fan','input_boolean','cover'], RUN=['scene','script'], READ=['sensor','binary_sensor'];
+const KINDS={light:'Light',switch:'Switch',fan:'Fan',input_boolean:'Switch',cover:'Curtain or blind',scene:'Scene',script:'Script',sensor:'Sensor',binary_sensor:'Sensor'};
+const ICONS={
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-3-2-3-7 0-7s4 4 0 7zM14 12c2-3 7-3 7 0s-4 4-7 0zM12 14c3 2 3 7 0 7s-4-4 0-7zM10 12c-2 3-7 3-7 0s4-4 7 0z"/>',
+  blind:'<path d="M4 4h16M6 4v13h12V4M6 8h12M6 12h12M12 17v4"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  gauge:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/>'};
+const ICON_FOR={light:'bulb',switch:'bulb',fan:'fan',input_boolean:'plug',cover:'blind',scene:'play',script:'play',sensor:'gauge',binary_sensor:'gauge'};
+const dom=id=>id.split('.')[0];
+const lamp='<ellipse class="glow halo" cx="135" cy="138" rx="108" ry="44" stroke-width="44"/><path class="cord" fill="none" d="M135 0v42M135 42L31 130M135 42l104 88"/><ellipse class="body" cx="135" cy="138" rx="108" ry="44"/><ellipse class="glow" cx="135" cy="138" rx="108" ry="44" stroke-width="13"/>';
+document.querySelector('#signin .lamp').innerHTML=lamp;
+
+/* ---------- Sign in with Home Assistant's own login ---------- */
+const PAGE=location.origin+location.pathname, CLIENT=location.origin+'/';
+const safe=f=>{try{return f()}catch{return null}};
+const box=()=>safe(()=>localStorage.getItem('home.auth'))?localStorage:sessionStorage;
+const auth={get:()=>safe(()=>JSON.parse(box().getItem('home.auth'))),
+  set(v,keep){safe(()=>(keep?localStorage:sessionStorage).setItem('home.auth',JSON.stringify(v)))},
+  clear(){safe(()=>localStorage.removeItem('home.auth'));safe(()=>sessionStorage.removeItem('home.auth'))}};
+let access=null, accessUntil=0;
+async function token(body){
+  const r=await fetch('/auth/token',{method:'POST',body:new URLSearchParams({client_id:CLIENT,...body})});
+  if(r.status===400||r.status===403) throw Object.assign(new Error('Your sign-in has ended. Please sign in again.'),{signin:true});
+  if(!r.ok) throw new Error('Home Assistant is not ready');
+  const j=await r.json(); access=j.access_token; accessUntil=Date.now()+(j.expires_in-60)*1000; return j;
+}
+function login(){
+  const state=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem('home.state',JSON.stringify({state,keep:$('keep').checked}));
+  location.assign('/auth/authorize?'+new URLSearchParams({response_type:'code',client_id:CLIENT,redirect_uri:PAGE,state}));
+}
+function showSignin(text=''){stop();auth.clear();access=null;$('dlg').close();$('app').hidden=true;$('signin').hidden=false;$('smsg').textContent=text}
+async function signout(){
+  const a=auth.get();
+  if(a) await fetch('/auth/revoke',{method:'POST',body:new URLSearchParams({token:a.refresh})}).catch(()=>{});
+  showSignin();
+}
+async function start(){
+  const q=new URLSearchParams(location.search);
+  if(q.has('code')){
+    const s=safe(()=>JSON.parse(sessionStorage.getItem('home.state')))||{}; safe(()=>sessionStorage.removeItem('home.state'));
+    history.replaceState(null,'',PAGE);
+    if(!s.state||s.state!==q.get('state')) return showSignin('That sign-in could not be checked. Please try again.');
+    try{const j=await token({grant_type:'authorization_code',code:q.get('code')});auth.set({refresh:j.refresh_token},s.keep)}
+    catch{return showSignin('Sign-in did not finish. Please try again.')}
+  }
+  if(!auth.get()) return showSignin();
+  $('signin').hidden=true;$('app').hidden=false;draw();connect();
+}
+
+/* ---------- Live connection ---------- */
+const S={}; // entity id -> {s: state, a: attributes}
+let conf=safe(()=>JSON.parse(localStorage.getItem('home.conf')))||DEFAULT;
+let ws=null, ready=false, seq=1, wait=new Map(), subId=0, timer=0, tries=0, pinger=0, attempt=0;
+let editing=false; const busy=new Map(); // entity id -> text shown while a command runs
+function stop(){attempt++;clearTimeout(timer);clearInterval(pinger);ready=false;if(ws){ws.onclose=ws.onmessage=null;ws.close();ws=null}fail()}
+function fail(){for(const w of wait.values()){clearTimeout(w.t);w.no(new Error('The connection dropped'))}wait.clear()}
+function send(m,ms=15000){return new Promise((ok,no)=>{
+  if(!ws||ws.readyState!==1) return no(new Error('Not connected'));
+  const id=seq++; wait.set(id,{ok,no,t:setTimeout(()=>{wait.delete(id);no(new Error('No answer from home'))},ms)});
+  if(m.type==='subscribe_entities') subId=id;
+  ws.send(JSON.stringify({id,...m}));
+})}
+function retry(){
+  clearInterval(pinger);clearTimeout(timer);ready=false;ws=null;fail();draw();
+  timer=setTimeout(connect,Math.min(30000,1500*2**tries++));
+}
+async function connect(){
+  stop(); const mine=attempt, a=auth.get(); if(!a) return showSignin();
+  draw();
+  try{if(!access||Date.now()>accessUntil) await token({grant_type:'refresh_token',refresh_token:a.refresh})}
+  catch(e){if(mine!==attempt) return; return e.signin?showSignin(e.message):retry()}
+  if(mine!==attempt) return;
+  const s=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/websocket'); seq=1;
+  s.onclose=()=>{if(ws===s) retry()};
+  s.onmessage=async e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='auth_required') s.send(JSON.stringify({type:'auth',access_token:access}));
+    else if(m.type==='auth_invalid'){access=null;s.close()}
+    else if(m.type==='auth_ok'){
+      try{
+        const saved=await send({type:'frontend/get_user_data',key:'smart_home_page'});
+        if(saved.value&&!editing) setConf(saved.value);
+        await send({type:'subscribe_entities'});
+      }catch{s.close()}
+    }
+    else if(m.type==='event'&&m.id===subId){entities(m.event);if(!ready){ready=true;tries=0;pinger=setInterval(()=>send({type:'ping'},8000).catch(()=>s.close()),25000)}draw()}
+    else if(m.type==='result'||m.type==='pong'){const w=wait.get(m.id);if(!w)return;wait.delete(m.id);clearTimeout(w.t);
+      m.type==='pong'||m.success?w.ok(m.result):w.no(new Error(m.error?.message||'Something went wrong'))}
+  };
+}
+function entities(ev){
+  if(ev.a&&!ready) for(const k in S) delete S[k];
+  for(const [id,x] of Object.entries(ev.a||{})) S[id]={s:x.s,a:x.a||{}};
+  for(const [id,x] of Object.entries(ev.c||{})){const e=S[id]||(S[id]={a:{}});
+    if(x['+']){if('s' in x['+'])e.s=x['+'].s;Object.assign(e.a,x['+'].a)}
+    for(const k of x['-']?.a||[]) delete e.a[k]}
+  for(const id of ev.r||[]) delete S[id];
+}
+async function call(id,domain,service,data,text,target=id){
+  if(busy.has(id)) return; busy.set(id,text||'Working…'); $('msg').textContent=''; draw();
+  try{await send({type:'call_service',domain,service,service_data:data||{},...(target?{target:{entity_id:target}}:{})},40000)}
+  catch(e){$('msg').textContent='That did not work. '+e.message+'.'}
+  busy.delete(id); draw();
+}
+
+/* ---------- Saved layout ---------- */
+// Kept on the Home Assistant user, so every device with the same login shows the same page.
+function setConf(c){conf={...DEFAULT,...c,cards:Array.isArray(c.cards)?c.cards:[]};safe(()=>localStorage.setItem('home.conf',JSON.stringify(conf)))}
+async function save(){
+  setConf(conf);draw();
+  try{await send({type:'frontend/set_user_data',key:'smart_home_page',value:conf});$('msg').textContent=''}
+  catch{$('msg').textContent='Your change was not saved. Check the connection and try again.'}
+}
+
+/* ---------- Drawing ---------- */
+const known=e=>e&&e.s!=='unavailable'&&e.s!=='unknown';
+const isOn=(id,e)=>known(e)&&(dom(id)==='cover'?e.s!=='closed':RUN.includes(dom(id))?false:e.s==='on');
+const dims=(id,e)=>dom(id)==='light'&&(e?.a.supported_color_modes||[]).some(m=>m!=='onoff');
+const pct=e=>Math.max(1,Math.round((e.a.brightness||0)/2.55));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g,' ');
+const tone=id=>{const st=STEPS[id];return st&&S[st.select]&&st.tones.find(t=>t[0]===S[st.select].s)};
+function stateText(id,e){
+  if(busy.has(id)) return busy.get(id);
+  if(!e) return ready?'Not found':'…';
+  if(e.s==='unavailable') return 'Offline';
+  const d=dom(id);
+  if(RUN.includes(d)) return 'Tap to run';
+  if(d==='sensor') return e.s==='unknown'?'No reading yet':e.s+(e.a.unit_of_measurement?' '+e.a.unit_of_measurement:'');
+  if(e.s==='on'){if(tone(id)) return 'On, '+tone(id)[1].toLowerCase();if(dims(id,e)) return 'On, '+pct(e)+'%'}
+  return cap(e.s);
+}
+function card(c,i){
+  const id=c.id, e=S[id], d=dom(id), on=isOn(id,e), live=ready&&known(e)||ready&&RUN.includes(d)&&e&&e.s!=='unavailable';
+  const st=S[STEPS[id]?.select]?STEPS[id]:null, off=!live||busy.has(id), name=c.name||e?.a.friendly_name||id, big=c.size==='big';
+  const text=esc(stateText(id,e)), can=TOGGLE.includes(d)||RUN.includes(d);
+  let h=`<article class="card${big?' big':''}${on?' on':''}${ready&&!live?' gone':''}" style="--lamp:${(tone(id)||[,,'#ffdf9e'])[2]}">`;
+  const inner=(big?`<svg class="lamp" viewBox="0 0 270 210" aria-hidden="true">${lamp}</svg>`:`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[c.icon]||ICONS[ICON_FOR[d]]||ICONS.gauge}</svg>`)
+    +`<span><span class="nm">${esc(name)}</span><span class="stt">${text}</span></span>`;
+  h+=can&&!editing?`<button class="hit" data-k="hit-${i}" data-act="tap" data-i="${i}"${RUN.includes(d)?'':` aria-pressed="${on}"`}${off?' disabled':''}>${inner}</button>`:`<div class="hit">${inner}</div>`;
+  if(!editing){
+    if(dims(id,e)&&on) h+=`<input type="range" min="1" max="100" value="${pct(e)}" data-k="dim-${i}" data-i="${i}" aria-label="${esc(name)} brightness"${off?' disabled':''}>`;
+    if(st&&big) h+=`<div class="tones" role="group" aria-label="Colour">${st.tones.map((t,n)=>`<button data-k="tone-${i}-${n}" data-act="tone" data-i="${i}" data-n="${n}" style="--c:${t[2]}" aria-pressed="${on&&tone(id)===t}"${off?' disabled':''}><i></i>${esc(t[1])}</button>`).join('')}</div>
+      <button class="link" data-k="fix-${i}" data-act="fix" data-i="${i}"${off?' disabled':''}>Wrong colour shown?</button>`;
+  }else h+=`<div class="tools"><button data-k="up-${i}" data-act="up" data-i="${i}" aria-label="Move ${esc(name)} earlier"${i?'':' disabled'}>←</button><button data-k="card-${i}" data-act="card" data-i="${i}" aria-label="Change ${esc(name)}">Change</button><button data-k="down-${i}" data-act="down" data-i="${i}" aria-label="Move ${esc(name)} later"${i<conf.cards.length-1?'':' disabled'}>→</button></div>`;
+  return h+'</article>';
+}
+let sliding=false;
+function draw(){
+  if($('app').hidden||sliding) return;
+  document.documentElement.dataset.theme=conf.theme;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  $('title').textContent=conf.title; document.title=conf.title;
+  $('status').className=!ready&&tries>1?'bad':'';
+  $('status').textContent=ready?(editing?'Editing. Changes save as you go.':'Connected'):tries>1?'Can’t reach home. Check that the Mac is awake and online.':'Connecting…';
+  $('edit').textContent=editing?'Done':'Edit'; $('edit').disabled=!ready&&!editing; $('settings').hidden=!editing;
+  const focus=document.activeElement?.dataset?.k;
+  $('grid').classList.toggle('solo',conf.cards.length<2);
+  $('grid').innerHTML=conf.cards.map(card).join('')+(editing||!conf.cards.length?'<button class="add" data-k="add" data-act="add">+ Add a device</button>':'');
+  if(focus) document.querySelector(`[data-k="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+}
+
+/* ---------- Taps ---------- */
+$('grid').onclick=ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const i=+b.dataset.i, c=conf.cards[i], id=c?.id, d=id&&dom(id), on=c&&isOn(id,S[id]);
+  const act={
+    tap(){RUN.includes(d)?call(id,d,'turn_on'):d==='cover'?call(id,d,on?'close_cover':'open_cover'):call(id,d,on?'turn_off':'turn_on',null,on?'Turning off…':'Turning on…')},
+    tone(){const s=STEPS[id],t=s.tones[+b.dataset.n];call(id,'script',s.script,{colour:t[0]},'Changing to '+t[1].toLowerCase()+'…',null)},
+    fix(){fixDialog(id)}, card(){cardDialog(i)}, add(){addDialog()},
+    up(){swap(i,i-1)}, down(){swap(i,i+1)}};
+  act[b.dataset.act]?.();
+};
+function swap(a,b){[conf.cards[a],conf.cards[b]]=[conf.cards[b],conf.cards[a]];save()}
+$('grid').addEventListener('input',e=>{if(e.target.type==='range')sliding=true});
+$('grid').addEventListener('change',e=>{if(e.target.type!=='range')return;sliding=false;const id=conf.cards[+e.target.dataset.i].id;call(id,'light','turn_on',{brightness_pct:+e.target.value})});
+$('edit').onclick=()=>{editing=!editing;draw()};
+$('settings').onclick=settingsDialog;
+$('go').onclick=login;
+
+/* ---------- Dialogs ---------- */
+const dlg=$('dlg');
+dlg.onclick=e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()};
+function open(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function fixDialog(id){
+  const s=STEPS[id];
+  open(`<div class="in"><h2>Which colour do you see?</h2><p class="note">This only corrects the page. The light won’t change.</p><div class="tones">${s.tones.map((t,n)=>`<button data-n="${n}" style="--c:${t[2]}"><i></i>${esc(t[1])}</button>`).join('')}</div><button class="btn" data-close>Cancel</button></div>`);
+  dlg.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{dlg.close();call(id,'input_select','select_option',{option:s.tones[+b.dataset.n][0]},'Correcting…',s.select)});
+}
+function cardDialog(i){
+  const c=conf.cards[i], ic=c.icon||ICON_FOR[dom(c.id)];
+  const names={bulb:'Bulb',plug:'Plug',fan:'Fan',blind:'Blind',play:'Play',gauge:'Gauge'};
+  open(`<form method="dialog"><h2>Change card</h2><label>Name<input id="cn" maxlength="40" value="${esc(c.name||S[c.id]?.a.friendly_name||'')}"></label>
+    <label>Size<select id="cs"><option value="small">Small</option><option value="big"${c.size==='big'?' selected':''}>Large</option></select></label>
+    <label>Icon on the small card<select id="ci">${Object.entries(names).map(([k,v])=>`<option value="${k}"${k===ic?' selected':''}>${v}</option>`).join('')}</select></label>
+    <div class="row"><button type="button" class="btn bad" id="cx">Remove</button><button class="btn main">Save</button></div></form>`);
+  $('cx').onclick=()=>{dlg.close();conf.cards.splice(i,1);save()};
+  dlg.querySelector('form').onsubmit=()=>{Object.assign(c,{name:$('cn').value.trim(),size:$('cs').value,icon:$('ci').value});save()};
+}
+function addDialog(){
+  open('<div class="in"><h2>Add a device</h2><label>Search<input id="q" type="search" autocomplete="off"></label><div id="picks"></div><button class="btn" data-close>Cancel</button></div>');
+  const list=()=>{
+    const q=$('q').value.trim().toLowerCase(), have=new Set(conf.cards.map(c=>c.id)), order=[...TOGGLE,...RUN,...READ];
+    const all=Object.entries(S).filter(([id,e])=>KINDS[dom(id)]&&!have.has(id)&&(id+' '+(e.a.friendly_name||'')).toLowerCase().includes(q))
+      .sort((a,b)=>order.indexOf(dom(a[0]))-order.indexOf(dom(b[0]))||(a[1].a.friendly_name||a[0]).localeCompare(b[1].a.friendly_name||b[0]));
+    $('picks').innerHTML=all.slice(0,80).map(([id,e])=>`<button data-id="${esc(id)}">${esc(e.a.friendly_name||id)}<small>${KINDS[dom(id)]}${e.s==='unavailable'?', offline':''}</small></button>`).join('')
+      +(all.length>80?'<p class="note">Search to see more.</p>':all.length?'':'<p class="note">Nothing matches. New devices appear here after you add them in Home Assistant.</p>');
+  };
+  $('q').oninput=list; list();
+  $('picks').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;dlg.close();conf.cards.push({id,name:S[id]?.a.friendly_name||'',size:STEPS[id]?'big':'small'});save()};
+}
+function settingsDialog(){
+  const th=[['dark','Warm'],['light','Light'],['blue','Blue'],['green','Green']]; let pick=conf.theme;
+  open(`<form method="dialog"><h2>Settings</h2><label>Page name<input id="pt" maxlength="40" required value="${esc(conf.title)}"></label>
+    <div class="note" id="thl">Colours</div><div class="themes" role="group" aria-labelledby="thl">${th.map(([k,v])=>`<button type="button" data-theme="${k}" aria-pressed="${k===pick}">${v}</button>`).join('')}</div>
+    <p class="note">These changes show on every device signed in with your login.</p>
+    <button class="btn main">Save</button><div class="row"><button type="button" class="btn bad" id="so">Sign out on this device</button></div></form>`);
+  dlg.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{pick=b.dataset.theme;dlg.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('so').onclick=()=>{editing=false;signout()};
+  dlg.querySelector('form').onsubmit=()=>{conf.title=$('pt').value.trim()||DEFAULT.title;conf.theme=pick;save()};
+}
+
+/* ---------- Coming back to the page ---------- */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('app').hidden){tries=0;ready&&ws?.readyState===1?send({type:'ping'},4000).catch(connect):connect()}});
+addEventListener('online',()=>{if(!$('app').hidden){tries=0;connect()}});
+// Home Assistant lets browsers keep this file for a month, so check for a newer one.
+fetch(PAGE,{cache:'no-cache'}).then(r=>r.text()).then(t=>{const v=t.match(/const VERSION='(\w+)'/);if(v&&v[1]!==VERSION&&!safe(()=>sessionStorage.getItem('home.v'+v[1]))&&!location.search){safe(()=>sessionStorage.setItem('home.v'+v[1],1));location.reload()}}).catch(()=>{});
+start();
+</script>
+</body>
+</html>
